@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dustline Rally · admin</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><b>Dustline Rally</b><span>admin</span></div>
+  <nav class="abas" id="abas"></nav>
+  <div class="topo-dir"><span id="erros" class="erros" hidden></span><span id="resumo" class="resumo"></span></div>
+</header>
+<main id="paineis"></main>
+<div id="detalhe" class="detalhe" hidden></div>
+<div id="aviso" class="aviso" hidden></div>
+<script>
+// erros de carga dos módulos do jogo aparecem no topo, em vez de sumirem no console
+window.__adminErros = [];
+window.addEventListener('error', function (e) { window.__adminErros.push((e.filename || '').split('/').pop() + ':' + (e.lineno || '?') + ' ' + e.message); });
+</script>
+<!--__MODULOS__-->
+<!--__ADMIN_JS__-->
+</body>
+</html>

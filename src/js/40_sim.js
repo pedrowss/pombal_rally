@@ -243,6 +243,7 @@ function stepRun(run, inp, fx) {
       run.state = 'done'; run.doneT = 0;
       if (fx) fx.finish(run);
     }
+    if (tr.names) { const k = run.nameI || 0; if (k < tr.names.length && car.fi >= tr.names[k].i - 6) { run.nameI = k + 1; if (fx) fx.msg(tr.names[k].nome); } }
     // wrong way
     const head = angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]);
     if (Math.abs(head) > 2.0 && car.vf > 30) run.wrongT += dt; else run.wrongT = 0;

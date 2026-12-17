@@ -64,3 +64,13 @@ Fora do Claude essa API não existe, e o jogo usa só o `localStorage`, sem erro
 2. `python3 build.py`
 3. Abra `dist/index.html` para testar
 4. Publique `dist/index.html` onde quiser (GitHub Pages, Netlify, Cloudflare Pages...): é um único arquivo estático.
+
+## Admin (catálogo de componentes)
+
+O `build.py` gera também `dist/admin.html`, uma página à parte que não entra no jogo. Com o servidor no ar, abra http://localhost:8000/admin.html
+
+- Mostra um cartão para cada modelo, carro, superfície e tema, lidos direto do código do jogo (`MODEL_DEFS`, `CARS`, `SURFS`, `COUNTRIES`). O que for acrescentado em `src/js/` aparece sozinho.
+- O identificador de cada componente é `família:nome`, com o nome do código: `modelo:cabin_red`, `carro:pikku`, `superficie:tarmac`, `tema:fi`. Clique nele para copiar.
+- "Comentar" guarda um rascunho no navegador (`localStorage`, chave `rally.admin.comentarios.v1`). "Copiar comentários" monta um texto com uma linha por comentário, para colar no chat.
+- O código fica em `src/admin/` (`admin.html`, `admin.css` e os `.js`, juntados em ordem alfabética). O admin carrega os módulos do `ORDER.txt`, menos os dois blobs em base64 e os que ligam o jogo (`70_ui`, `90_main`, `99_gallery`).
+- Uma aba nova (a do mapa está reservada) é um arquivo `.js` em `src/admin/` que chama `Admin.registrarAba({ id, titulo, montar(el) })`.

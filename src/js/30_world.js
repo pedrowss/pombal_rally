@@ -37,6 +37,7 @@ function buildWorld(stage) {
     rv.index = new PolyIndex(rv.x, rv.y, rv.n, 60, 64);
     m.river = rv; W.rivers.push(rv);
   }
+  geoAttach(W); // fase feita de um mapa: ruas, água e áreas do entorno
   placeScenery(W);
   return W;
 }
@@ -71,7 +72,7 @@ function surfaceAt(W, x, y, hintFi, out) {
   let surf;
   if (out.on) surf = tr.surf[q.i];
   else if (out.edge < 7) surf = (W.theme.kerbs && Math.abs(tr.k[q.i]) > 1 / 90) ? SURF.tarmac : -1; // shoulder
-  else surf = SURF.rough;
+  else surf = W.geo && geoOnStreet(W.geo, x, y) ? SURF.tarmac : SURF.rough;
   if (W.rivers.length) {
     const rd = riverAt(W, x, y);
     if (rd > 0) {
@@ -111,6 +112,7 @@ function renderChunk(W, cx, cy) {
   let anyRiver = false;
   for (const rv of W.rivers) { if (!rv.index.cellEmpty(x0, y0) || !rv.index.cellEmpty(x0 + S, y0) || !rv.index.cellEmpty(x0, y0 + S) || !rv.index.cellEmpty(x0 + S, y0 + S) || !rv.index.cellEmpty(x0 + S / 2, y0 + S / 2)) anyRiver = true; }
   const q = { i: -1, fi: 0, d: 0, ad: 1e9 };
+  const gc = W.geo ? geoChunk(W.geo, x0, y0, S) : null;
   const roadP = th.road, kerbs = !!th.kerbs, frozen = !!th.frozen;
   const forestThr = th.forest.thr, tuft = th.tuft, tc0 = th.tuftC[0], tc1 = th.tuftC[1];
   const startI = tr.startI, finishI = tr.finishI, splits = tr.splits;
@@ -207,6 +209,7 @@ function renderChunk(W, cx, cy) {
           else col = riv > -3.5 + dth * 2 ? th.shore[1] : ((hp & 3) < 2 ? th.shore[0] : col);
         }
       }
+      if (gc) col = geoPix(gc, wx, wy, col, hp, seed);
       // --- road ---
       if (ti >= 0 && ad < half + 9) {
         const sid = tr.surf[ti], key = SURFS[sid].key, u = q.d, s = q.fi * STEP;
@@ -327,6 +330,7 @@ function placeScenery(W) {
     else if (col > 0) { fl |= OB_CIRCLE; r = col; }
     const fr = Math.max(r * 0.9, o && o.space || 2.5);
     if (x !== x || y !== y) return -1;
+    if (W.geo && !(o && o.force) && geoBlocked(W.geo, x, y, fr)) return -1;
     if (hasGorge && !(o && o.force) && riverAt(W, x, y) > -5 && W._rv.gorge) return -1;
     if (!(o && o.force) && !free(x, y, fr)) return -1;
     if (m && m.knock) fl |= OB_KNOCK;
@@ -407,6 +411,7 @@ function placeScenery(W) {
     }
     if (n.sev <= 4 && tarmac && rnd() < 0.5) { at(n.i - 6, out * (hw(n.i) + 3)); add('cone', P.x, P.y, 0, {}); at(n.i - 3, out * (hw(n.i) + 3)); add('cone', P.x, P.y, 0, {}); }
   }
+  if (W.geo) geoScenery(W, { add, pick, rnd, person, free });
   // villages
   for (const z of tr.zones) if (z.t === 'village') {
     for (const side of [-1, 1]) {
