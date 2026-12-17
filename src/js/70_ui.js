@@ -140,6 +140,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Voz do copiloto</b><span>' + 'Em português, pela voz do seu navegador. Canta as curvas, lombadas, água e pontes' + '</span></div>' + seg('voice', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Notas do copiloto</b><span>Setas das próximas curvas: 1 é a mais fechada, 6 é quase reta</span></div>' + seg('notes', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Câmera</b><span>Fixa mantém o norte para cima e inclina um pouco com o carro. Suave acompanha a pista. Colada fica presa atrás do carro</span></div>' + seg('cam', [['fixed', 'Fixa'], ['chase', 'Suave'], ['tight', 'Colada']]) + '</div>' +
+        '<div class="panel opt"><div><b>Ritmo do jogo</b><span>Deixa a corrida mais devagar, para quem achar rápido demais. O relógio desacelera junto</span></div>' + seg('pace', [[1, 'Normal'], [0.85, 'Calmo'], [0.7, 'Lento']]) + '</div>' +
         '<div class="panel opt"><div><b>Acelerar sozinho</b><span>O carro anda para a frente por conta própria. Você vira e freia</span></div><div class="seg">' + [[1, 'Ligado'], [0, 'Desligado']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Velocidade em</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
@@ -232,7 +233,7 @@ const UI = (() => {
   function applySettings() {
     const s = set();
     Audio2.setVol(s.vol); Audio2.setMusic(s.music); Audio2.setVoice(s.voice);
-    cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0;
+    cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0; G.pace = clamp(+s.pace || 1, 0.5, 1);
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);

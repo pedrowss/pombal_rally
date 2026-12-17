@@ -109,7 +109,9 @@ function frame(now) {
   const dt = Math.min(0.1, (now - G.last) / 1000 || 0.016); G.last = now;
   G.fps += (1 / Math.max(dt, 0.001) - G.fps) * 0.05;
   if (!G.W || !G.run) { if (hasUI) UI.hud(G, dt); return; }
-  if (G.state === 'race' || G.state === 'attract') stepGame(dt);
+  // ritmo do jogo (Ajustes): numa corrida o tempo anda mais devagar, relógio incluído; o fundo do menu não muda
+  if (G.state === 'race') stepGame(dt * (G.pace || 1));
+  else if (G.state === 'attract') stepGame(dt);
   else if (G.state === 'paused') { /* frozen frame */ }
   // a slow phone drops the shadow pass by itself
   if (G.state === 'race' && V.quality > 0) { G.slowT = G.fps < 38 ? (G.slowT || 0) + dt : 0; if (G.slowT > 4) { V.quality = 0; G.slowT = 0; } }
