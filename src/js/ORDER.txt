@@ -16,6 +16,7 @@
 60_audio.js
 61_voice.js
 65_career.js
+66_chars.js
 70_ui.js
 90_main.js
 95_cover.js

@@ -112,6 +112,8 @@ function seasonBoard() {
   rows.forEach((r, i) => r.pos = i + 1);
   return { rows, rallies, pos: rows.find(r => r.you).pos, complete: rallies === COUNTRIES.length };
 }
+// a primeira fase do jogo: é a do título, do fundo animado e do botão principal
+function firstStage() { return STAGES[0]; }
 function nextStage() {
   for (let ci = 0; ci < COUNTRIES.length; ci++) { if (!unlocked(ci)) break; for (const s of COUNTRIES[ci].stages) if (!Save.d.best[s.id]) return s; }
   // everything driven: point at the weakest rally the player can still improve

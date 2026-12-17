@@ -34,7 +34,7 @@ function loadStage(stageId, carId, paint, opts) {
   const stage = STAGE_BY_ID[stageId];
   return new Promise((resolve) => {
     const prog = (p, t) => { if (hasUI && !opts.quiet) UI.loading(p, t); };
-    prog(0.02, 'Laying out the stage');
+    prog(0.02, 'Traçando a especial');
     setTimeout(() => {
       if (token !== G.loadToken) return;
       const W = buildWorld(stage);
@@ -43,7 +43,7 @@ function loadStage(stageId, carId, paint, opts) {
         if (token !== G.loadToken) return;
         const t0 = performance.now();
         while (mi < W.models.length && performance.now() - t0 < 14) { const m = W.models[mi++]; bakeModel(m, m.Nang); }
-        prog(0.15 + 0.6 * mi / W.models.length, 'Stacking the scenery');
+        prog(0.15 + 0.6 * mi / W.models.length, 'Empilhando o cenário');
         if (mi < W.models.length) return setTimeout(bakeSome, 0);
         // free the previous world
         if (G.W && G.W !== W) for (const ch of G.W.chunks.values()) ch.cv.width = 0;
@@ -60,7 +60,7 @@ function loadStage(stageId, carId, paint, opts) {
           if (token !== G.loadToken) return;
           const t1 = performance.now();
           while (k < list.length && performance.now() - t1 < 14) { getChunk(W, list[k][0], list[k][1], true); k++; }
-          prog(0.75 + 0.25 * k / list.length, 'Painting the ground');
+          prog(0.75 + 0.25 * k / list.length, 'Pintando o chão');
           if (k < list.length) return setTimeout(gen, 0);
           G.ghost = null; G.ghostRec = null;
           if (opts.ghost) { const rec = unpackGhost(opts.ghost.data); if (rec) { G.ghostRec = rec; G.ghost = { x: rec[0] / 2, y: rec[1] / 2, a: rec[2] / 100, model: carModel(opts.ghost.car || carId, opts.ghost.paint || 0) }; } }

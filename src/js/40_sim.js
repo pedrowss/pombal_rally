@@ -250,8 +250,8 @@ function stepRun(run, inp, fx) {
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
   // rescue
-  if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
-  else if (car.edge > 330) { if (fx) fx.msg('Recovered'); resetCar(run, 0); }
+  if (car.sink > 0.55) { if (fx) fx.msg('Recolocado +3s'); resetCar(run, 3); }
+  else if (car.edge > 330) { if (fx) fx.msg('Recolocado'); resetCar(run, 0); }
 }
 
 // ---------- robot driver ----------

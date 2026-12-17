@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Dustline Rally (Copy)</title>
+<title>Pombal Rally</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Saira+Extra+Condensed:ital,wght@0,600;0,800;0,900&family=Silkscreen&display=swap">
 <style>
@@ -213,6 +213,25 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 @media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
 @media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
 @media (prefers-reduced-motion:reduce){#h-count.pop{animation:none}}
+/* escolha de piloto: grade 3 x 3 de retratos e o painel do escolhido */
+.chs{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.chs{grid-template-columns:minmax(0,1fr)}}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ccard{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:6px 6px 7px;border-radius:4px;border:2px solid var(--line);background:rgba(27,30,40,.9);color:var(--paper);cursor:pointer;transition:transform .12s ease-out,border-color .12s}
+.ccard canvas,.cbig{width:100%;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges;display:block;border-radius:2px}
+.ccard span{font-family:var(--pix);font-size:9px;line-height:1.25;letter-spacing:.04em;text-transform:uppercase;text-align:center;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+.ccard:hover:not(.locked){border-color:var(--paper)}
+.ccard.on{border-color:var(--hot);transform:scale(1.07);z-index:1;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.ccard.on span{color:var(--hot)}
+.ccard.locked{cursor:not-allowed;color:var(--mute);filter:grayscale(1);opacity:.75}
+.cdet{padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.cdet h3{font-family:var(--disp);font-weight:900;font-size:clamp(30px,5vw,46px);line-height:.95;margin:2px 0 0;text-transform:uppercase}
+.cdet p{margin:8px 0;font-weight:500;color:var(--mute);line-height:1.4}
+.chead{display:flex;gap:14px;align-items:center}.chead .cbig{width:112px;flex:none;border:2px solid var(--hot)}
+.ccar{display:flex;gap:12px;align-items:center;margin:10px 0 12px;padding-top:10px;border-top:1px solid var(--line)}
+.ccar canvas{width:168px;height:126px;image-rendering:pixelated;flex:none}.ccar b{display:block;font-family:var(--disp);font-weight:800;font-size:24px;text-transform:uppercase}.ccar p{margin:2px 0 0;font-size:13px}.ccar .pix{color:var(--mute)}
+.cvazio{padding:18px 0}
+@media (prefers-reduced-motion:reduce){.ccard{transition:none}}
 </style>
 <div id="stage">
   <canvas id="game"></canvas>
@@ -225,7 +244,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
     <canvas id="h-map" width="84" height="84"></canvas>
     <div id="h-notes"></div>
     <div id="h-count" hidden></div>
-    <div id="h-wrong" hidden>Wrong way</div>
+    <div id="h-wrong" hidden>Contramão</div>
     <div id="h-surf" class="pix" hidden></div>
     <div id="touch" hidden>
       <button class="tb" id="t-left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>

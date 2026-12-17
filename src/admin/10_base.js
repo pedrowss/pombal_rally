@@ -66,7 +66,7 @@ const Admin = (() => {
   C.pendentes = () => Object.keys(C.d).filter(id => !C.d[id].copiado && C.d[id].texto.trim());
   C.copiados = () => Object.keys(C.d).filter(id => C.d[id].copiado);
   // o texto que vai para o chat: uma linha por comentário, com o identificador entre crases
-  C.montarTexto = (ids) => 'Comentários do admin do Dustline Rally:\n' + ids.map(id => '`' + id + '` — ' + C.d[id].texto.trim().replace(/\s*\n\s*/g, ' / ')).join('\n');
+  C.montarTexto = (ids) => 'Comentários do admin do Pombal Rally:\n' + ids.map(id => '`' + id + '` — ' + C.d[id].texto.trim().replace(/\s*\n\s*/g, ' / ')).join('\n');
   A.coment = C;
   return A;
 })();

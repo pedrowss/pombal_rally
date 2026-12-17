@@ -9,7 +9,31 @@ const ROADS = {
 };
 const COUNTRIES = [
   {
-    id: 'fi', name: 'Finland', rally: 'Lakeland Rally', surf: 'gravel', width: 50, blurb: 'Fast gravel through pine forest. Flat out over the crests.',
+    // primeiro país do jogo; a fase é feita de um mapa real (ver 21_geo.js)
+    id: 'br', name: 'Brasil', rally: 'Rali de Bangu', surf: 'tarmac', width: 54, blurb: 'Ruas de bairro no Rio de Janeiro. Esquinas fechadas entre casas, praça e campo de terra.',
+    theme: {
+      ground: [0x8f8a7c, 0x9c9788, 0xa9a494, 0xb6b1a0], ground2: [0x9a7f5c, 0xa88c66, 0xb69a72, 0xc4a87e], floor: [0x4c8439, 0x578f40, 0x639c48, 0x70a851],
+      patch: 0.68, tuft: 'none', tuftC: [0x86c060, 0x2f6431], hill: 0.25,
+      road: {},
+      water: [0x3f6a5a, 0x4c7a66, 0x5d8a72], shore: [0x8a8a80, 0x9c9c92], lake: 1, lakeScale: 500,
+      forest: { thr: 0.74, dens: 0.3, m: [['stonepine', 2], ['palm1', 2], ['palm2', 1], ['poplar', 1]] },
+      open: { dens: 0.03, m: [['palm0', 2], ['palm1', 2], ['stonepine', 2], ['br_cobertura', 1.5], ['br_puxadinho', 1], ['barrel_blue', 1]] },
+      side: { dens: 0, m: [['br_poste', 1]] },
+      village: { houses: [['br_casa_telha0', 3], ['br_casa_telha1', 3], ['br_casa_laje', 2]], props: [['br_poste', 2], ['parked1', 1], ['bench', 1]], fence: 'br_muro' },
+      geo: {
+        casas: [['br_casa_telha0', 4], ['br_casa_telha1', 4], ['br_casa_telha2', 3], ['br_sobrado', 2], ['br_casa_laje', 3], ['br_casa_tijolo', 2], ['br_galpao', 0.25]],
+        fundos: [['br_puxadinho', 3], ['br_cobertura', 2], ['br_casa_laje', 1]],
+        poste: 'br_poste', parados: [['parked0', 1], ['parked1', 1], ['parked2', 1], ['parked3', 1], ['parked4', 1]],
+        arvores: [['stonepine', 3], ['palm1', 2], ['palm2', 1], ['poplar', 1]], praca: [['bench', 3], ['br_poste', 1]],
+      },
+      rail: 'rail',
+    },
+    stages: [
+      { id: 'br1', name: 'Bangu', tod: 'day', weather: 'clear', blurb: 'Da Av. Maria Estrela à R. Ávila, por oito ruas do bairro.' },
+    ],
+  },
+  {
+    id: 'fi', name: 'Finland', rally: 'Lakeland Rally', surf: 'gravel', width: 50, free: true, blurb: 'Fast gravel through pine forest. Flat out over the crests.',
     theme: {
       ground: [0x3d7838, 0x498841, 0x569849, 0x66a852], ground2: [0x6c9840, 0x7da848, 0x90b852, 0xa2c65e], floor: [0x2c5a31, 0x356737, 0x3e743d, 0x488243],
       patch: 0.56, tuft: 'grass', tuftC: [0x86c060, 0x2f6431], hill: 0.5,
@@ -143,30 +167,6 @@ const COUNTRIES = [
       { id: 'jp1', name: 'Sakura Ridge', tod: 'day', weather: 'clear', blurb: 'Blossom season on the ridge road.' },
       { id: 'jp2', name: 'Kawa Valley', tod: 'dusk', weather: 'rain', blurb: 'Rain in the valley. Two bridges, one town.' },
       { id: 'jp3', name: 'Midnight Touge', tod: 'night', weather: 'clear', blurb: 'The final stage. The whole pass, in the dark.' },
-    ],
-  },
-  {
-    // fase feita de um mapa real (ver 21_geo.js): o país já vem liberado
-    id: 'br', name: 'Brasil', rally: 'Rali de Bangu', surf: 'tarmac', width: 54, free: true, blurb: 'Ruas de bairro no Rio de Janeiro. Esquinas fechadas entre casas, praça e campo de terra.',
-    theme: {
-      ground: [0x8f8a7c, 0x9c9788, 0xa9a494, 0xb6b1a0], ground2: [0x9a7f5c, 0xa88c66, 0xb69a72, 0xc4a87e], floor: [0x4c8439, 0x578f40, 0x639c48, 0x70a851],
-      patch: 0.68, tuft: 'none', tuftC: [0x86c060, 0x2f6431], hill: 0.25,
-      road: {},
-      water: [0x3f6a5a, 0x4c7a66, 0x5d8a72], shore: [0x8a8a80, 0x9c9c92], lake: 1, lakeScale: 500,
-      forest: { thr: 0.74, dens: 0.3, m: [['stonepine', 2], ['palm1', 2], ['palm2', 1], ['poplar', 1]] },
-      open: { dens: 0.03, m: [['palm0', 2], ['palm1', 2], ['stonepine', 2], ['br_cobertura', 1.5], ['br_puxadinho', 1], ['barrel_blue', 1]] },
-      side: { dens: 0, m: [['br_poste', 1]] },
-      village: { houses: [['br_casa_telha0', 3], ['br_casa_telha1', 3], ['br_casa_laje', 2]], props: [['br_poste', 2], ['parked1', 1], ['bench', 1]], fence: 'br_muro' },
-      geo: {
-        casas: [['br_casa_telha0', 4], ['br_casa_telha1', 4], ['br_casa_telha2', 3], ['br_sobrado', 2], ['br_casa_laje', 3], ['br_casa_tijolo', 2], ['br_galpao', 0.25]],
-        fundos: [['br_puxadinho', 3], ['br_cobertura', 2], ['br_casa_laje', 1]],
-        poste: 'br_poste', parados: [['parked0', 1], ['parked1', 1], ['parked2', 1], ['parked3', 1], ['parked4', 1]],
-        arvores: [['stonepine', 3], ['palm1', 2], ['palm2', 1], ['poplar', 1]], praca: [['bench', 3], ['br_poste', 1]],
-      },
-      rail: 'rail',
-    },
-    stages: [
-      { id: 'br1', name: 'Bangu', tod: 'day', weather: 'clear', blurb: 'Da Av. Maria Estrela à R. Ávila, por oito ruas do bairro.' },
     ],
   },
 ];

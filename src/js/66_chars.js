@@ -1,0 +1,81 @@
+// ==== 66_chars.js ====
+// ---------- pilotos: quem o jogador escolhe no começo ----------
+// Cada piloto traz o seu carro, que não pode ser trocado. As quatro características
+// são só de apresentação: não mudam nada na física.
+const CHAR_STATS = ['Força', 'Frieza', 'Carisma', 'Mistério'];
+const CHARS = [
+  { id: 'milho12', name: 'Milho 12', tag: 'O mecânico da rua de baixo',
+    desc: 'Cabeça raspada, regata branca e poucas palavras. Aprendeu a dirigir consertando o carro dos vizinhos e corre por quem senta à mesa dele no domingo.',
+    stats: [5, 3, 4, 1], car: 'volpe', carDesc: 'Cupê de tração traseira, preto com duas faixas vermelhas. Gosta de sair de lado.',
+    paintDef: { body: 0x17181c, acc: 0xc7352e, style: 'twin' } },
+  { id: 'decon', name: 'Deconstructor Man', tag: 'Ninguém sabe quantos ele é',
+    desc: 'Uma silhueta em pedaços. A cada curva, quem decide é alguém diferente, e nenhum deles costuma frear cedo.',
+    stats: [2, 4, 2, 5], car: 'kestrel', carDesc: 'Tração nas quatro rodas, pintura partida em roxo e branco. Aderência em qualquer piso.',
+    paintDef: { body: 0x5a2d91, acc: 0xf0ede4, acc2: 0x1d1d24, style: 'split' } },
+];
+while (CHARS.length < 9) CHARS.push({ id: 'vago' + CHARS.length, locked: true, name: '???' });
+// a pintura do piloto entra no fim da lista do carro, sem mexer nas que já existem
+for (const ch of CHARS) if (!ch.locked) { const c = CAR_BY_ID[ch.car]; ch.paint = c.paints.length; c.paints.push(ch.paintDef); }
+const CHAR_BY_ID = {}; CHARS.forEach(c => CHAR_BY_ID[c.id] = c);
+
+// retratos em pixel art, 32 x 32, desenhados por código
+const _ports = {};
+function charPortrait(id) {
+  if (_ports[id]) return _ports[id];
+  const N = 32, cv = makeCanvas(N, N), c = cv.getContext('2d');
+  const px = (x, y, w, h, col) => { c.fillStyle = cssCol(col); c.fillRect(x, y, w, h); };
+  const ell = (cx, cy, rx, ry, col, test) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry; if (dx * dx + dy * dy <= 1 && (!test || test(x, y))) px(x, y, 1, 1, typeof col === 'function' ? col(x, y) : col); } };
+  const ch = CHAR_BY_ID[id];
+  if (!ch || ch.locked) {
+    px(0, 0, N, N, 0x2e3038);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x + y) % 4 === 0) px(x, y, 1, 1, 0x34373f);
+    for (let k = 6; k < 26; k++) { px(k, k, 2, 2, 0x5b5f6b); px(N - 2 - k, k, 2, 2, 0x5b5f6b); }
+  } else if (id === 'milho12') {
+    // fundo: fim de tarde com uma faixa diagonal
+    for (let y = 0; y < N; y++) px(0, y, N, 1, y < 10 ? 0x24466e : y < 20 ? 0x2f5f8a : 0x3a78a4);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (((x - y + 64) % 16) < 3) px(x, y, 1, 1, y < 10 ? 0x2c5482 : y < 20 ? 0x3a6f9c : 0x4689b6);
+    const pele = 0xc68e5e, sombra = 0xa9744a, luz = 0xdfa878, escuro = 0x2a1c14;
+    // ombros largos e regata branca
+    ell(16, 34, 16, 10, pele);
+    ell(16, 34, 16, 10, sombra, (x, y) => x < 4 || x > 27);
+    px(9, 26, 14, 6, 0xf2f0ea); px(8, 27, 1, 5, 0xf2f0ea); px(23, 27, 1, 5, 0xf2f0ea);
+    px(9, 26, 14, 1, 0xd8d4c8); px(9, 27, 1, 5, 0xd8d4c8);
+    ell(16, 25.5, 4.2, 3, pele);
+    // número no peito
+    const am = 0xf2c230;
+    px(12, 28, 1, 4, am); px(11, 29, 1, 1, am);
+    px(15, 28, 3, 1, am); px(17, 29, 1, 1, am); px(15, 30, 3, 1, am); px(15, 31, 1, 1, am); px(15, 31, 3, 1, am); px(19, 28, 1, 1, 0xf2f0ea);
+    // pescoço grosso e cabeça raspada
+    px(11, 19, 10, 7, sombra); px(12, 19, 8, 6, pele);
+    ell(16, 12, 7.4, 8.6, pele);
+    ell(16, 12, 7.4, 8.6, sombra, (x, y) => x > 21 || (y > 17 && (x + y) % 2 === 0));
+    px(8, 12, 1, 4, sombra); px(23, 12, 1, 4, sombra);
+    px(12, 4, 4, 1, luz); px(11, 5, 2, 1, luz);
+    // sobrancelhas fechadas, olhos, nariz e boca
+    px(10, 10, 5, 1, escuro); px(17, 10, 5, 1, escuro); px(14, 11, 1, 1, escuro); px(17, 11, 1, 1, escuro);
+    px(11, 12, 3, 1, 0xf2f0ea); px(18, 12, 3, 1, 0xf2f0ea); px(12, 12, 1, 1, escuro); px(19, 12, 1, 1, escuro);
+    px(15, 12, 2, 4, sombra); px(15, 15, 3, 1, 0x8f5f3c);
+    px(13, 18, 6, 1, 0x6e3f2a); px(14, 17, 4, 1, 0x8f5f3c);
+  } else {
+    // silhueta em cacos: cada caco é deslocado e tem um tom, com frestas entre eles
+    const fundo = (x, y) => { const d = Math.hypot(x - 16, y - 13); return d < 9 ? 0xf0ebfa : d < 14 ? 0xdcd3f2 : 0xc6b9e6; };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) px(x, y, 1, 1, fundo(x, y));
+    const dentro = (x, y) => {
+      const e = (cx, cy, rx, ry) => { const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry; return dx * dx + dy * dy <= 1; };
+      return e(16, 12, 6.6, 8.2) || (x >= 13 && x < 19 && y >= 18 && y < 25) || e(16, 34, 14.5, 10);
+    };
+    const caco = (x, y) => (y - 0.55 * x - 1 > 0 ? 1 : 0) + (y + 0.9 * x - 33 > 0 ? 2 : 0) + (x + 0.25 * y - 20.5 > 0 ? 4 : 0) + (y - 23.5 + 0.1 * x > 0 ? 8 : 0);
+    const des = {}, tons = [0x1c1626, 0x2a2140, 0x3a2d5c, 0x241a36, 0x4a3878, 0x16111f];
+    for (let s = 0; s < 16; s++) des[s] = [((s * 7 + 3) % 3) - 1, ((s * 5 + 1) % 3) - 1, tons[(s * 3 + 1) % tons.length]];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const s = caco(x, y), sx = x - des[s][0], sy = y - des[s][1];
+      if (dentro(sx, sy) && caco(sx, sy) === s) px(x, y, 1, 1, des[s][2]);
+    }
+    // um caco roxo vivo e um único olho aceso
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const s = caco(x, y); if (s === 5 && dentro(x - des[s][0], y - des[s][1]) && caco(x - des[s][0], y - des[s][1]) === s) px(x, y, 1, 1, 0x8a4fc9); }
+    px(12, 11, 2, 1, 0xf6f2ff); px(13, 12, 1, 1, 0xbfa8ee);
+  }
+  // moldura
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, N, 1); c.fillRect(0, N - 1, N, 1); c.fillRect(0, 0, 1, N); c.fillRect(N - 1, 0, 1, N);
+  return _ports[id] = cv;
+}

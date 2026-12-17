@@ -3,7 +3,7 @@
 const UI = (() => {
   const $ = (id) => document.getElementById(id);
   const U = {};
-  let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', ang = 0;
+  let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, selChar = '', garageFrom = 'title', settingsFrom = 'title', ang = 0;
   let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false;
   const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
   const set = () => Save.d.set;
@@ -13,7 +13,7 @@ const UI = (() => {
   const flagBand = (id) => { const f = FLAGS[id]; let cols = f[0].slice(); if (f[2] != null && cols.length < 3) cols = cols.length === 1 ? [cols[0], f[2], cols[0]] : [cols[0], f[2], cols[1]]; return cols.map(c => '<i style="background:' + cssCol(c) + '"></i>').join(''); };
   const medalDot = (m) => '<span class="medal m' + (m || 0) + '"></span>';
   const SEV_COL = ['', '#ff5a5a', '#ff8a3c', '#ffd23f', '#b7e04a', '#5fd98a', '#8fe0e0'];
-  const TOD_NAME = { day: 'Day', sunset: 'Sunset', dusk: 'Dusk', night: 'Night' }, WX_NAME = { clear: 'Clear', rain: 'Rain', snow: 'Snowfall', fog: 'Fog', sand: 'Sandstorm' };
+  const TOD_NAME = { day: 'Dia', sunset: 'Pôr do sol', dusk: 'Crepúsculo', night: 'Noite' }, WX_NAME = { clear: 'Tempo limpo', rain: 'Chuva', snow: 'Neve', fog: 'Neblina', sand: 'Tempestade de areia' };
   const kmOf = (len) => (len / 7.5 / 1000);
 
   // ----- stage mini maps -----
@@ -68,12 +68,29 @@ const UI = (() => {
 
   const SCREENS = {
     title() {
-      const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
-      return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
-        '<p>Seven countries, twenty-one stages, six cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
-        '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
-        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
-        '<div class="tstat"><span><b>' + drove + '</b>/21 stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
+      const ns = firstStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length, ch = CHAR_BY_ID[Save.d.char];
+      return '<section class="screen clear" id="s-title"><div class="logo"><h1>Pombal</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
+        '<p>Oito países, ' + STAGES.length + ' especiais. Cada árvore, casa e carro é uma pilha de fatias de pixels.</p></div>' +
+        '<div class="tmenu">' + (ch ? '<button class="btn go" data-a="drive" data-v="' + ns.id + '">Correr<small>' + ch.name + ' · SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>'
+          : '<button class="btn go" data-a="chars">Começar<small>Escolha o seu piloto</small></button>') +
+        '<div class="row"><button class="btn sm" data-a="rallies">Ralis</button><button class="btn sm" data-a="chars">Piloto</button><button class="btn sm" data-a="settings">Ajustes</button></div>' +
+        '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' especiais</span><span><b>' + mc.n + '</b> medalhas</span><span><b>' + fmtCr(Save.d.credits) + '</b> créditos</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">Este navegador está bloqueando o salvamento</span>') + '</div></div></section>';
+    },
+    chars() {
+      if (!selChar) selChar = Save.d.char || '';
+      const ch = CHAR_BY_ID[selChar];
+      let h = '<section class="screen" id="s-chars">' + bar('Escolha o seu piloto', 'title', '<span></span>') + '<div class="scroll"><div class="wrap"><div class="chs"><div class="cgrid">';
+      for (const c of CHARS) h += '<button class="ccard' + (c.locked ? ' locked' : '') + (c.id === selChar ? ' on' : '') + '" data-a="' + (c.locked ? 'charlock' : 'char') + '" data-v="' + c.id + '" aria-label="' + (c.locked ? 'Piloto bloqueado' : c.name) + '"><canvas width="32" height="32" data-port="' + c.id + '"></canvas><span>' + c.name + '</span></button>';
+      h += '</div><div class="panel cdet">';
+      if (!ch) h += '<div class="cvazio"><span class="pix" style="color:var(--hot)">2 de 9 disponíveis</span><h3>Quem vai correr?</h3><p>Toque num piloto para ver quem ele é e o carro que ele traz. Os outros ainda estão bloqueados.</p></div>';
+      else {
+        const car = CAR_BY_ID[ch.car];
+        h += '<div class="chead"><canvas class="cbig" width="32" height="32" data-port="' + ch.id + '"></canvas><div><span class="pix" style="color:var(--hot)">' + ch.tag + '</span><h3>' + ch.name + '</h3></div></div><p>' + ch.desc + '</p>' +
+          CHAR_STATS.map((s, i) => '<div class="stat"><span>' + s + '</span><div class="tr"><i style="width:' + ch.stats[i] * 20 + '%"></i></div></div>').join('') +
+          '<div class="ccar"><canvas id="ccar" width="56" height="42"></canvas><div><span class="pix">O carro dele</span><b>' + car.name + '</b><p>' + ch.carDesc + '</p></div></div>' +
+          '<div class="acts"><button class="btn go" data-a="charok" data-v="' + ch.id + '">Correr com ' + ch.name + '</button></div>';
+      }
+      return h + '</div></div></div></div></section>';
     },
     rallies() {
       const sb = seasonBoard();
@@ -98,7 +115,7 @@ const UI = (() => {
           '<div class="tg num"><span>' + medalDot(3) + ' ' + fmtTime(mt[2]) + '</span><span>' + medalDot(2) + ' ' + fmtTime(mt[1]) + '</span><span>' + medalDot(1) + ' ' + fmtTime(mt[0]) + '</span></div></div>' +
           '<button class="btn go sm" data-a="drive" data-v="' + s.id + '">Drive</button></div>';
       });
-      h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="garage" data-v="rally"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Change car or paint</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
+      h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="chars"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Change car or paint</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
         '<div class="panel side"><h3>Classification' + (rb ? (rb.complete ? '' : ' after ' + rb.done + ' of 3 stages') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Seven rivals are waiting. Drive a stage to get on the board.</p>') +
         (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS ? (ci + 1 < COUNTRIES.length ? COUNTRIES[ci + 1].name + ' is open. ' : '') + 'Drive any stage again to improve your total.' : 'You need a top-' + UNLOCK_POS + ' finish to open ' + (COUNTRIES[ci + 1] ? COUNTRIES[ci + 1].name : 'the finale') + '. Improve any stage time.') + '</p>' : '') + '</div></div></div></div></div></section>';
       return h;
@@ -134,14 +151,14 @@ const UI = (() => {
     },
     help(stageId) {
       const auto = set().auto == null ? touchMode : !!set().auto;
-      return '<section class="screen"><div class="panel dlg"><h2>How to drive</h2>' +
-        (touchMode ? '<div class="keys"><kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span><kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : '<kbd>Gas</kbd><span>Accelerate</span>') + '</div>'
-          : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>R</kbd><span>Put the car back on the road</span><kbd>C</kbd><span>Switch camera</span><kbd>Esc</kbd><span>Pause</span></div><p>A gamepad works too.</p>') +
-        '<p>The cards at the top are pace notes. The number is how tight the corner is: 1 is a hairpin, 6 is nearly straight.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button></div></section>';
+      return '<section class="screen"><div class="panel dlg"><h2>Como dirigir</h2>' +
+        (touchMode ? '<div class="keys"><kbd>Lado esquerdo</kbd><span>Direção. Deslize o polegar entre as duas setas</span><kbd>Freio</kbd><span>Reduz. Parado, segure para dar ré</span><kbd>Freio de mão</kbd><span>Solta a traseira nas curvas fechadas</span>' + (auto ? '<kbd>Acelerador</kbd><span>O carro acelera sozinho. Mude isso em Ajustes</span>' : '<kbd>Acelerador</kbd><span>Acelera</span>') + '</div>'
+          : '<div class="keys"><kbd>Setas / WASD</kbd><span>Direção, acelerar, frear e dar ré</span><kbd>Espaço</kbd><span>Freio de mão, para as curvas fechadas</span><kbd>R</kbd><span>Recoloca o carro na pista</span><kbd>C</kbd><span>Troca a câmera</span><kbd>Esc</kbd><span>Pausa</span></div><p>Controle de videogame também funciona.</p>') +
+        '<p>Os cartões no alto são as notas do navegador. O número diz o quanto a curva é fechada: 1 é um grampo, 6 é quase reta.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Vai</button></div></section>';
     },
     pause() {
       const st = G.W.stage;
-      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">SS' + (st.si + 1) + ' ' + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
+      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">SS' + (st.si + 1) + ' ' + st.name + '</span><h2>Pausa</h2><button class="btn go" data-a="resume">Continuar</button><button class="btn" data-a="restart">Recomeçar a especial</button><button class="btn" data-a="settings" data-v="pause">Ajustes</button><button class="btn" data-a="quit">Sair da especial</button></div></section>';
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
@@ -163,6 +180,7 @@ const UI = (() => {
     },
   };
   const AFTER = {
+    chars() { document.querySelectorAll('[data-port]').forEach(cv => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 32, 32); c.drawImage(charPortrait(cv.dataset.port), 0, 0); }); },
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() { const v = $('vol'); v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); },
   };
@@ -179,6 +197,13 @@ const UI = (() => {
     switch (a) {
       case 'title': Audio2.back(); show('title'); break;
       case 'rallies': Audio2.click(); show('rallies'); break;
+      case 'chars': Audio2.click(); selChar = Save.d.char || ''; show('chars'); break;
+      case 'char': Audio2.click(); selChar = v; show('chars'); break;
+      case 'charlock': Audio2.deny(); toast('Piloto ainda bloqueado'); break;
+      case 'charok': { // o piloto traz o carro: não há troca
+        const ch = CHAR_BY_ID[v]; Save.d.char = ch.id; Save.d.car = ch.car; Save.d.owned[ch.car] = 1; Save.d.paint[ch.car] = ch.paint; Save.store(); Audio2.click();
+        const ns = firstStage(); if (!Save.d.seen.help) show('help', ns.id); else startStage(ns.id);
+      } break;
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
       case 'locked': Audio2.deny(); toast('Finish top ' + UNLOCK_POS + ' in ' + COUNTRIES[+v - 1].name); break;
       case 'garage': Audio2.click(); show('garage', v || 'title'); break;
@@ -269,7 +294,8 @@ const UI = (() => {
   }
   U.hud = (G, dt) => {
     ang += dt * 0.9;
-    const tc = $('turn');
+    const tc = $('turn'), cc = $('ccar');
+    if (cc && CHAR_BY_ID[selChar]) drawCar(cc, CHAR_BY_ID[selChar].car, CHAR_BY_ID[selChar].paint, ang);
     if (tc) { if (screen === 'champ') { const m = getModel('trophy'); bakeModel(m, 96); const c = tc.getContext('2d'); c.clearRect(0, 0, 96, 72); drawBaked(c, m, 48, 52, ang); } else drawCar(tc, CARS[garageIdx].id, Save.d.paint[CARS[garageIdx].id] || 0, ang); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
     pollPad();
@@ -319,7 +345,7 @@ const UI = (() => {
     // results after a breath
     if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { show('results', results); if (results.medal) Audio2.medal(results.medal); }
   };
-  U.count = (n) => { const e = $('h-count'); e.hidden = false; e.textContent = n === 0 ? 'GO' : n; e.className = n === 0 ? 'go pop' : 'pop'; void e.offsetWidth; countT = n === 0 ? 0.9 : 1.2; };
+  U.count = (n) => { const e = $('h-count'); e.hidden = false; e.textContent = n === 0 ? 'VAI' : n; e.className = n === 0 ? 'go pop' : 'pop'; void e.offsetWidth; countT = n === 0 ? 0.9 : 1.2; };
   U.split = (run, i) => {
     const best = Save.d.best[run.W.stage.id], e = $('h-delta'), t = run.splitT[i];
     if (best && best.splits && best.splits[i] != null) { const d = t - best.splits[i]; e.textContent = fmtDelta(d); e.className = d <= 0 ? 'good' : 'bad'; }
@@ -402,7 +428,7 @@ const UI = (() => {
     applySettings();
     show('title');
     Save.initCloud(() => { applySettings(); if (screen === 'title') show('title'); else toast('Progress loaded from your account'); });
-    const ns = nextStage();
+    const ns = firstStage(); // o fundo do título é sempre a primeira fase
     loadStage(ns.id, 'kestrel', 0, { attract: true, quiet: true }).then(() => { G.W.bakedAll = true; });
   };
   U.show = show; U.startStage = startStage; U.isTouch = () => touchMode; U.setTouch = (v) => { touchMode = v; applySettings(); };
