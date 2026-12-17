@@ -129,12 +129,23 @@ const Audio2 = (() => {
   let voiceOn = true, voice = null, primed = false, lastSay = 0;
   const SS = window.speechSynthesis || null;
   const VOICE_RANK = [/Google UK English Male/i, /Daniel.*(Enhanced|Premium)/i, /Arthur/i, /Microsoft (Ryan|Thomas) Online/i, /Daniel/i, /Oliver/i, /Microsoft (Ryan|George|Thomas)/i, /Google UK English Female/i, /(Serena|Kate|Martha|Stephanie).*(Enhanced|Premium)/i, /Microsoft (Sonia|Libby|Maisie) Online/i, /Serena|Kate|Martha|Sonia|Libby|Hazel|Susan/i];
+  // O copiloto fala português pela voz do navegador. Sem voz em português instalada, vale a gravação em inglês.
+  const VOZ_PT = (() => {
+    const N = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis'], W = {};
+    for (const [k, lado] of [['l', 'Esquerda'], ['r', 'Direita']]) {
+      for (let i = 1; i <= 6; i++) { W[k + i] = lado + ' ' + N[i]; W[k + i + 'l'] = lado + ' ' + N[i] + ', longa'; }
+      W[k + 'hp'] = 'Grampo à ' + lado.toLowerCase(); W[k + 'sq'] = 'Noventa à ' + lado.toLowerCase();
+    }
+    return Object.assign(W, { into: 'e', crest: 'Lombada', bridge: 'Ponte', water: 'Cuidado, água', finish: 'Pé embaixo até a chegada!', wrong: 'Contramão. Dê a volta', split_up: 'Boa parcial, continue forçando', split_down: 'Perdendo tempo',
+      done_gold: 'Que pilotagem. Medalha de ouro', done_silver: 'Bom trabalho. Medalha de prata', done_bronze: 'Bom trabalho. Medalha de bronze', done_ok: 'Especial concluída', done_best: 'Novo recorde pessoal', ready: 'Seu copiloto está pronto' });
+  })();
+  const VOICE_RANK_PT = [/Google portugu[eê]s do Brasil/i, /Microsoft (Francisca|Antonio|Thalita).*Online/i, /Luciana.*(Enhanced|Premium)/i, /Felipe/i, /Luciana/i, /Microsoft (Maria|Daniel)/i];
   function pickVoice() {
     let best = null, bs = -1;
     for (const v of SS.getVoices()) {
-      if (!/^en/i.test(v.lang)) continue;
-      let sc = /en[-_]GB/i.test(v.lang) ? 40 : /en[-_](AU|IE|NZ|ZA)/i.test(v.lang) ? 20 : 10;
-      const r = VOICE_RANK.findIndex(x => x.test(v.name)); if (r >= 0) sc += 100 - r * 5;
+      if (!/^pt/i.test(v.lang)) continue;
+      let sc = /pt[-_]BR/i.test(v.lang) ? 40 : 10;
+      const r = VOICE_RANK_PT.findIndex(x => x.test(v.name)); if (r >= 0) sc += 100 - r * 5;
       if (/Enhanced|Premium|Natural|Neural|Online/i.test(v.name)) sc += 8;
       if (/Compact|eSpeak|Albert|Bad News|Bells|Boing|Bubbles|Cellos|Jester|Organ|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Superstar|Good News|Bahh/i.test(v.name)) sc -= 60;
       if (sc > bs) { bs = sc; best = v; }
@@ -157,10 +168,12 @@ const Audio2 = (() => {
       if (pr && pr.catch) pr.catch(() => { });
     } catch (e) { /* the device voice takes over */ }
   }
-  A.voiceKind = () => vbuf ? 'recorded' : (SS ? 'device' : 'none');
+  const vozPt = () => { try { if (!SS) return null; if (!voice) voice = pickVoice(); return voice; } catch (e) { return null; } };
+  A.voiceKind = () => vozPt() ? 'device-pt' : vbuf ? 'recorded' : (SS ? 'device' : 'none');
   // keys: names of recorded calls, said one after another. idle = only if the co-driver is not already talking
   A.call = (keys, idle) => {
     if (!voiceOn) return;
+    if (vozPt()) { speak(keys.map(k => VOZ_PT[k] || '').filter(Boolean).join(', ') + '.', idle); return; }
     if (!vbuf) { loadVoice(); const W = typeof VOICE_PACK !== 'undefined' ? VOICE_PACK.words : {}; speak(keys.map(k => (W[k] || k).replace(/\.+$/, '')).join(', ') + '.', idle); return; }
     const now = ac.currentTime, busy = now < vEnd - 0.05;
     if (busy && idle) return;
@@ -179,7 +192,7 @@ const Audio2 = (() => {
     }
     vEnd = t;
   };
-  A.voiceBusy = () => (vbuf && ac ? ac.currentTime < vEnd : !!(SS && (SS.speaking || SS.pending)));
+  A.voiceBusy = () => (!vozPt() && vbuf && ac ? ac.currentTime < vEnd : !!(SS && (SS.speaking || SS.pending)));
   // fallback: the device's own speech voice
   function speak(text, idle) {
     if (!voiceOn || !SS) return;

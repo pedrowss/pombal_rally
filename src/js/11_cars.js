@@ -2,7 +2,7 @@
 // ---------- cars ----------
 // Model space: x runs rear (0) to nose (L-1), y across, z up.
 const CARS = [
-  { id: 'pikku', name: 'Pikku 1300', tag: 'Front-drive hatch. Light, honest, hard to upset.', price: 0,
+  { id: 'pikku', name: 'Pikku 1300', tag: 'Hatch de tração dianteira. Leve, honesto, difícil de desequilibrar.', price: 0,
     L: 26, W: 13, hood: 4, roof: 8, cab0: 1, cab1: 17, rakeF: 1.0, rakeR: 0.4, nose: 2, tail: 0, wr: 3, wf: 18, spoiler: 'lip',
     power: 0.80, top: 0.84, grip: 0.96, steer: 1.04, loose: 0.95, drive: 'fwd',
     paints: [
@@ -11,7 +11,7 @@ const CARS = [
       { body: 0x3fa66b, acc: 0xf0ede4, style: 'center' },
       { body: 0xd9483b, acc: 0xf0ede4, style: 'split' },
       { body: 0x49b8d8, acc: 0xf6c42d, style: 'side' } ] },
-  { id: 'volpe', name: 'Volpe GT', tag: 'Rear-drive coupe. Loves to go sideways.', price: 3500,
+  { id: 'volpe', name: 'Volpe GT', tag: 'Cupê de tração traseira. Adora andar de lado.', price: 3500,
     L: 29, W: 13, hood: 4, roof: 7, cab0: 6, cab1: 18, rakeF: 1.3, rakeR: 1.7, nose: 3, tail: 0, wr: 4, wf: 21, spoiler: 'duck',
     power: 0.92, top: 0.93, grip: 0.92, steer: 1.10, loose: 0.9, drive: 'rwd',
     paints: [
@@ -20,7 +20,7 @@ const CARS = [
       { body: 0x23262e, acc: 0xe8b43a, style: 'side' },
       { body: 0x2e8f8a, acc: 0xf3efe6, style: 'band' },
       { body: 0xe07b2c, acc: 0x23262e, style: 'twin' } ] },
-  { id: 'tundra', name: 'Tundra 4x4', tag: 'Tall, heavy, unstoppable on loose ground.', price: 8000,
+  { id: 'tundra', name: 'Tundra 4x4', tag: 'Alto, pesado, imparável em piso solto.', price: 8000,
     L: 28, W: 14, hood: 5, roof: 10, cab0: 1, cab1: 19, rakeF: 0.6, rakeR: 0.0, nose: 1, tail: 0, wr: 3, wf: 20, spoiler: 'rack', lift: 1,
     power: 0.90, top: 0.86, grip: 1.04, steer: 0.92, loose: 1.16, drive: 'awd',
     paints: [
@@ -29,7 +29,7 @@ const CARS = [
       { body: 0xe9e2cf, acc: 0xd9483b, acc2: 0x2c5fb8, style: 'side' },
       { body: 0x3b3f4a, acc: 0xf6c42d, style: 'center' },
       { body: 0xb5532e, acc: 0xe9e2cf, style: 'split' } ] },
-  { id: 'kestrel', name: 'Kestrel RS', tag: 'All-wheel-drive rally weapon. Grip everywhere.', price: 15000,
+  { id: 'kestrel', name: 'Kestrel RS', tag: 'Arma de rali com tração integral. Aderência em todo lugar.', price: 15000,
     L: 28, W: 14, hood: 4, roof: 8, cab0: 3, cab1: 19, rakeF: 1.5, rakeR: 1.0, nose: 3, tail: 0, wr: 3, wf: 20, spoiler: 'wing', scoop: 1,
     power: 1.05, top: 1.0, grip: 1.08, steer: 1.05, loose: 1.06, drive: 'awd',
     paints: [
@@ -38,7 +38,7 @@ const CARS = [
       { body: 0x8a2be2, acc: 0xf0ede4, style: 'band' },
       { body: 0xe2452b, acc: 0x1d1d24, style: 'center' },
       { body: 0x1d1d24, acc: 0x7be04a, style: 'side' } ] },
-  { id: 'sabre', name: 'Sabre S4', tag: 'Mid-engined monster. Enormous power, tiny margin.', price: 26000,
+  { id: 'sabre', name: 'Sabre S4', tag: 'Monstro de motor central. Potência enorme, margem mínima.', price: 26000,
     L: 30, W: 15, hood: 3, roof: 7, cab0: 9, cab1: 20, rakeF: 2.0, rakeR: 0.8, nose: 4, tail: 0, wr: 4, wf: 22, spoiler: 'bigwing', scoop: 1, wide: 1,
     power: 1.22, top: 1.1, grip: 1.03, steer: 1.12, loose: 1.0, drive: 'awd',
     paints: [
@@ -47,7 +47,7 @@ const CARS = [
       { body: 0xd9483b, acc: 0xf0ede4, style: 'twin' },
       { body: 0x1d2f6f, acc: 0xf08a2c, style: 'side' },
       { body: 0x2bb673, acc: 0xf0ede4, style: 'band' } ] },
-  { id: 'hopper', name: 'Dune Hopper', tag: 'Long-travel buggy. Floats over sand and bumps.', price: 12000,
+  { id: 'hopper', name: 'Dune Hopper', tag: 'Buggy de suspensão longa. Flutua sobre areia e buracos.', price: 12000,
     L: 25, W: 15, hood: 3, roof: 8, wr: 2, wf: 18, buggy: 1,
     power: 0.98, top: 0.9, grip: 0.98, steer: 1.0, loose: 1.3, drive: 'rwd',
     paints: [

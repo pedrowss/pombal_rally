@@ -2,17 +2,17 @@
 // ---------- surfaces ----------
 // lat: sideways grip, trac: traction under power, drag: rolling resistance, bump: shake
 const SURFS = [
-  { id: 0, key: 'tarmac', name: 'Tarmac', lat: 1.0, trac: 1.0, drag: 0.02, bump: 0, dust: 0 },
-  { id: 1, key: 'gravel', name: 'Gravel', lat: 0.55, trac: 0.86, drag: 0.07, bump: 0.25, dust: 1 },
-  { id: 2, key: 'dirt', name: 'Red dirt', lat: 0.53, trac: 0.84, drag: 0.08, bump: 0.3, dust: 1 },
-  { id: 3, key: 'sand', name: 'Sand', lat: 0.5, trac: 0.74, drag: 0.16, bump: 0.2, dust: 1 },
-  { id: 4, key: 'snow', name: 'Snow', lat: 0.4, trac: 0.66, drag: 0.1, bump: 0.1, dust: 1 },
-  { id: 5, key: 'ice', name: 'Ice', lat: 0.21, trac: 0.42, drag: 0.02, bump: 0, dust: 0 },
-  { id: 6, key: 'mud', name: 'Mud', lat: 0.47, trac: 0.68, drag: 0.2, bump: 0.3, dust: 1 },
-  { id: 7, key: 'cobble', name: 'Cobbles', lat: 0.84, trac: 0.92, drag: 0.05, bump: 0.5, dust: 0 },
-  { id: 8, key: 'wood', name: 'Bridge', lat: 0.86, trac: 0.95, drag: 0.04, bump: 0.4, dust: 0 },
-  { id: 9, key: 'rough', name: 'Off road', lat: 0.5, trac: 0.6, drag: 0.75, bump: 1, dust: 1 },
-  { id: 10, key: 'water', name: 'Water', lat: 0.5, trac: 0.6, drag: 1.4, bump: 0.3, dust: 0 },
+  { id: 0, key: 'tarmac', name: 'Asfalto', lat: 1.0, trac: 1.0, drag: 0.02, bump: 0, dust: 0 },
+  { id: 1, key: 'gravel', name: 'Cascalho', lat: 0.55, trac: 0.86, drag: 0.07, bump: 0.25, dust: 1 },
+  { id: 2, key: 'dirt', name: 'Terra vermelha', lat: 0.53, trac: 0.84, drag: 0.08, bump: 0.3, dust: 1 },
+  { id: 3, key: 'sand', name: 'Areia', lat: 0.5, trac: 0.74, drag: 0.16, bump: 0.2, dust: 1 },
+  { id: 4, key: 'snow', name: 'Neve', lat: 0.4, trac: 0.66, drag: 0.1, bump: 0.1, dust: 1 },
+  { id: 5, key: 'ice', name: 'Gelo', lat: 0.21, trac: 0.42, drag: 0.02, bump: 0, dust: 0 },
+  { id: 6, key: 'mud', name: 'Lama', lat: 0.47, trac: 0.68, drag: 0.2, bump: 0.3, dust: 1 },
+  { id: 7, key: 'cobble', name: 'Paralelepípedo', lat: 0.84, trac: 0.92, drag: 0.05, bump: 0.5, dust: 0 },
+  { id: 8, key: 'wood', name: 'Ponte', lat: 0.86, trac: 0.95, drag: 0.04, bump: 0.4, dust: 0 },
+  { id: 9, key: 'rough', name: 'Fora da pista', lat: 0.5, trac: 0.6, drag: 0.75, bump: 1, dust: 1 },
+  { id: 10, key: 'water', name: 'Água', lat: 0.5, trac: 0.6, drag: 1.4, bump: 0.3, dust: 0 },
 ];
 const SURF = {}; SURFS.forEach(s => SURF[s.key] = s.id);
 const STEP = 4;

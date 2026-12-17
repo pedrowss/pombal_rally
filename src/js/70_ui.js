@@ -7,7 +7,7 @@ const UI = (() => {
   let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false;
   const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
   const set = () => Save.d.set;
-  const fmtCr = (n) => Math.round(n).toLocaleString('en-GB');
+  const fmtCr = (n) => Math.round(n).toLocaleString('pt-BR');
   const ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
   const ICON_FWD = '<svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
   const flagBand = (id) => { const f = FLAGS[id]; let cols = f[0].slice(); if (f[2] != null && cols.length < 3) cols = cols.length === 1 ? [cols[0], f[2], cols[0]] : [cols[0], f[2], cols[1]]; return cols.map(c => '<i style="background:' + cssCol(c) + '"></i>').join(''); };
@@ -62,7 +62,7 @@ const UI = (() => {
     if (first && !touchMode) first.focus({ preventScroll: true });
     Audio2.music(name !== 'pause');
   }
-  const bar = (title, back, extra) => '<div class="bar"><button class="back" data-a="' + back + '" aria-label="Back">' + ICON_BACK + '</button><h2>' + title + '</h2>' + (extra || '<div class="credits num">' + fmtCr(Save.d.credits) + '<small>CR</small></div>') + '</div>';
+  const bar = (title, back, extra) => '<div class="bar"><button class="back" data-a="' + back + '" aria-label="Voltar">' + ICON_BACK + '</button><h2>' + title + '</h2>' + (extra || '<div class="credits num">' + fmtCr(Save.d.credits) + '<small>CR</small></div>') + '</div>';
   const boardRows = (rows, timeFmt) => '<table class="board"><tbody>' + rows.map(r => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + (r.flag ? '<span class="fl">' + flagBand(r.flag) + '</span>' : '<span class="fl"><i style="background:#15171c"></i></span>') + r.name + '</td>' + timeFmt(r) + '</tr>').join('') + '</tbody></table>';
   const timeCells = (r) => '<td class="t">' + fmtTime(r.t) + '</td><td class="g">' + (r.gap > 0 ? '+' + r.gap.toFixed(2) : '') + '</td>';
 
@@ -94,14 +94,14 @@ const UI = (() => {
     },
     rallies() {
       const sb = seasonBoard();
-      let h = '<section class="screen">' + bar('Championship', 'title') + '<div class="scroll"><div class="wrap"><div class="rgrid">';
+      let h = '<section class="screen">' + bar('Campeonato', 'title') + '<div class="scroll"><div class="wrap"><div class="rgrid">';
       COUNTRIES.forEach((c, ci) => {
         const open = unlocked(ci), pos = rallyPos(c), b = Save.d.best;
         h += '<button class="plate rally' + (open ? '' : ' locked') + '" data-a="' + (open ? 'rally' : 'locked') + '" data-v="' + ci + '"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div class="no">' + (ci + 1) + '</div><div class="nm"><b>' + c.name + '</b><span>' + c.rally + ' · ' + SURFS[SURF[c.surf]].name + '</span></div>' +
-          '<div class="rt">' + (open ? '<div class="dots">' + c.stages.map(s => '<i class="m' + (b[s.id] ? (b[s.id].medal || 0) : '') + '"></i>').join('') + '</div><div class="pos">' + (pos ? 'P' + pos : c.stages.filter(s => b[s.id]).length + '/' + c.stages.length) + '</div>' : '<div class="pos">Top ' + UNLOCK_POS + ' in ' + COUNTRIES[ci - 1].name + '</div>') + '</div></div></button>';
+          '<div class="rt">' + (open ? '<div class="dots">' + c.stages.map(s => '<i class="m' + (b[s.id] ? (b[s.id].medal || 0) : '') + '"></i>').join('') + '</div><div class="pos">' + (pos ? 'P' + pos : c.stages.filter(s => b[s.id]).length + '/' + c.stages.length) + '</div>' : '<div class="pos">Top ' + UNLOCK_POS + ' · ' + COUNTRIES[ci - 1].name + '</div>') + '</div></div></button>';
       });
-      h += '</div><div class="panel side"><h3>Season standings' + (sb.rallies ? ' after ' + sb.rallies + ' of 7 rallies' : '') + '</h3>' +
-        (sb.rallies ? boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') : '<p class="note">Finish all three stages of a rally to score points. A top-' + UNLOCK_POS + ' result opens the next country.</p>') + '</div></div></div></section>';
+      h += '</div><div class="panel side"><h3>Classificação da temporada' + (sb.rallies ? ' após ' + sb.rallies + ' de ' + COUNTRIES.length + ' ralis' : '') + '</h3>' +
+        (sb.rallies ? boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') : '<p class="note">Complete todas as especiais de um rali para pontuar. Terminar entre os ' + UNLOCK_POS + ' primeiros abre o país seguinte.</p>') + '</div></div></div></section>';
       return h;
     },
     rally(ci) {
@@ -111,50 +111,50 @@ const UI = (() => {
       c.stages.forEach((s, si) => {
         const m = miniOf(s), mt = medalTimes(s), bs = b[s.id];
         h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">SS' + (si + 1) + ' · ' + kmOf(m.len).toFixed(1) + ' km</span><b>' + s.name + '</b><div class="meta">' + TOD_NAME[s.tod] + ' · ' + WX_NAME[s.weather] + ' · ' + s.blurb + '</div>' +
-          '<div class="best num">' + (bs ? medalDot(bs.medal) + fmtTime(bs.t) : '<span style="color:var(--mute)">Not driven</span>') + '</div>' +
+          '<div class="best num">' + (bs ? medalDot(bs.medal) + fmtTime(bs.t) : '<span style="color:var(--mute)">Ainda não correu</span>') + '</div>' +
           '<div class="tg num"><span>' + medalDot(3) + ' ' + fmtTime(mt[2]) + '</span><span>' + medalDot(2) + ' ' + fmtTime(mt[1]) + '</span><span>' + medalDot(1) + ' ' + fmtTime(mt[0]) + '</span></div></div>' +
-          '<button class="btn go sm" data-a="drive" data-v="' + s.id + '">Drive</button></div>';
+          '<button class="btn go sm" data-a="drive" data-v="' + s.id + '">Correr</button></div>';
       });
-      h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="chars"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Change car or paint</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
-        '<div class="panel side"><h3>Classification' + (rb ? (rb.complete ? '' : ' after ' + rb.done + ' of 3 stages') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Seven rivals are waiting. Drive a stage to get on the board.</p>') +
-        (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS ? (ci + 1 < COUNTRIES.length ? COUNTRIES[ci + 1].name + ' is open. ' : '') + 'Drive any stage again to improve your total.' : 'You need a top-' + UNLOCK_POS + ' finish to open ' + (COUNTRIES[ci + 1] ? COUNTRIES[ci + 1].name : 'the finale') + '. Improve any stage time.') + '</p>' : '') + '</div></div></div></div></div></section>';
+      h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="chars"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Trocar de piloto</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
+        '<div class="panel side"><h3>Classificação' + (rb ? (rb.complete ? '' : ' após ' + rb.done + ' de ' + c.stages.length + ' especiais') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Sete rivais estão esperando. Corra uma especial para entrar na tabela.</p>') +
+        (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS ? (ci + 1 < COUNTRIES.length ? COUNTRIES[ci + 1].name + ': aberto. ' : '') + 'Corra qualquer especial de novo para melhorar o total.' : 'É preciso terminar entre os ' + UNLOCK_POS + ' primeiros para abrir ' + (COUNTRIES[ci + 1] ? COUNTRIES[ci + 1].name : 'a final') + '. Melhore o tempo de qualquer especial.') + '</p>' : '') + '</div></div></div></div></div></section>';
       return h;
     },
     garage(from) {
       if (from) { garageFrom = from; garageIdx = Math.max(0, CARS.findIndex(c => c.id === Save.d.car)); }
       const c = CARS[garageIdx], owned = !!Save.d.owned[c.id], cur = Save.d.car === c.id, p = Save.d.paint[c.id] || 0;
       const st = (label, v) => '<div class="stat"><span>' + label + '</span><div class="tr"><i style="width:' + Math.round(clamp(v, 0.05, 1) * 100) + '%"></i></div></div>';
-      return '<section class="screen">' + bar('Garage', garageFrom === 'rally' ? 'rally' : 'title') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><button class="arr" data-a="gprev" aria-label="Previous car">' + ICON_BACK + '</button><canvas id="turn" width="96" height="72"></canvas><button class="arr" data-a="gnext" aria-label="Next car">' + ICON_FWD + '</button></div>' +
-        '<div class="ginfo"><span class="pix" style="color:var(--hot)">' + (garageIdx + 1) + ' / ' + CARS.length + ' · ' + ({ fwd: 'Front-wheel drive', rwd: 'Rear-wheel drive', awd: 'All-wheel drive' })[c.drive] + '</span><h3>' + c.name + '</h3><p>' + c.tag + '</p>' +
-        st('Power', (c.power - 0.7) / 0.55) + st('Top speed', (c.top - 0.75) / 0.38) + st('Grip', (c.grip - 0.85) / 0.25) + st('Steering', (c.steer - 0.85) / 0.3) + st('Loose ground', (c.loose - 0.85) / 0.47) +
-        '<div class="sw">' + c.paints.map((pt, i) => '<button class="swatch' + (i === p ? ' on' : '') + '" data-a="paint" data-v="' + i + '" aria-label="Paint ' + (i + 1) + '" style="background:' + cssCol(pt.body) + '"><i style="background:' + cssCol(pt.acc) + '"></i></button>').join('') + '</div>' +
-        '<div class="acts">' + (owned ? '<button class="btn go" data-a="gselect"' + (cur ? ' disabled' : '') + '>' + (cur ? 'Your car' : 'Drive this car') + '</button>' : '<button class="btn go" data-a="gbuy"' + (Save.d.credits >= c.price ? '' : ' disabled') + '>Buy<small>' + fmtCr(c.price) + ' credits' + (Save.d.credits >= c.price ? '' : ' · ' + fmtCr(c.price - Save.d.credits) + ' short') + '</small></button>') + '</div></div></div></div></div></section>';
+      return '<section class="screen">' + bar('Garagem', garageFrom === 'rally' ? 'rally' : 'title') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><button class="arr" data-a="gprev" aria-label="Carro anterior">' + ICON_BACK + '</button><canvas id="turn" width="96" height="72"></canvas><button class="arr" data-a="gnext" aria-label="Próximo carro">' + ICON_FWD + '</button></div>' +
+        '<div class="ginfo"><span class="pix" style="color:var(--hot)">' + (garageIdx + 1) + ' / ' + CARS.length + ' · ' + ({ fwd: 'Tração dianteira', rwd: 'Tração traseira', awd: 'Tração integral' })[c.drive] + '</span><h3>' + c.name + '</h3><p>' + c.tag + '</p>' +
+        st('Potência', (c.power - 0.7) / 0.55) + st('Velocidade', (c.top - 0.75) / 0.38) + st('Aderência', (c.grip - 0.85) / 0.25) + st('Direção', (c.steer - 0.85) / 0.3) + st('Piso solto', (c.loose - 0.85) / 0.47) +
+        '<div class="sw">' + c.paints.map((pt, i) => '<button class="swatch' + (i === p ? ' on' : '') + '" data-a="paint" data-v="' + i + '" aria-label="Pintura ' + (i + 1) + '" style="background:' + cssCol(pt.body) + '"><i style="background:' + cssCol(pt.acc) + '"></i></button>').join('') + '</div>' +
+        '<div class="acts">' + (owned ? '<button class="btn go" data-a="gselect"' + (cur ? ' disabled' : '') + '>' + (cur ? 'Seu carro' : 'Usar este carro') + '</button>' : '<button class="btn go" data-a="gbuy"' + (Save.d.credits >= c.price ? '' : ' disabled') + '>Comprar<small>' + fmtCr(c.price) + ' créditos' + (Save.d.credits >= c.price ? '' : ' · faltam ' + fmtCr(c.price - Save.d.credits)) + '</small></button>') + '</div></div></div></div></div></section>';
     },
     settings(from) {
       if (from) settingsFrom = from;
       const s = set(), seg = (key, opts) => '<div class="seg">' + opts.map(o => '<button data-a="set" data-k="' + key + '" data-v="' + o[0] + '" class="' + (String(s[key]) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
       const auto = s.auto == null ? (touchMode ? 1 : 0) : s.auto;
-      return '<section class="screen">' + bar('Settings', settingsFrom === 'pause' ? 'pause' : 'title', '<span></span>') + '<div class="scroll"><div class="set">' +
+      return '<section class="screen">' + bar('Ajustes', settingsFrom === 'pause' ? 'pause' : 'title', '<span></span>') + '<div class="scroll"><div class="set">' +
         '<div class="panel opt"><div><b>Volume</b></div><input id="vol" type="range" min="0" max="1" step="0.05" value="' + s.vol + '" aria-label="Volume"></div>' +
-        '<div class="panel opt"><div><b>Menu music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Co-driver voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
-        '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
-        '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run</span></div>' + seg('ghost', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Speed in</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
-        '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
-        (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Erase progress</b><span>' + (confirmReset ? 'This deletes every time, medal, car and credit.' : 'Start the championship again from nothing') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Erase</button>' : '<button class="btn sm" data-a="askerase">Erase</button>') + '</div>') +
-        '<p class="note" style="padding:6px 14px">Progress saves in this browser after every stage' + (Save.cloud && Save.cloud.on ? ', and to your Claude account so other devices can pick it up.' : '.') + '</p></div></div></section>';
+        '<div class="panel opt"><div><b>Música do menu</b></div>' + seg('music', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Voz do copiloto</b><span>' + 'Em português, pela voz do seu navegador. Canta as curvas, lombadas, água e pontes' + '</span></div>' + seg('voice', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Notas do copiloto</b><span>Setas das próximas curvas: 1 é a mais fechada, 6 é quase reta</span></div>' + seg('notes', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Câmera</b><span>Fixa mantém o norte para cima e inclina um pouco com o carro. Suave acompanha a pista. Colada fica presa atrás do carro</span></div>' + seg('cam', [['fixed', 'Fixa'], ['chase', 'Suave'], ['tight', 'Colada']]) + '</div>' +
+        '<div class="panel opt"><div><b>Acelerar sozinho</b><span>O carro anda para a frente por conta própria. Você vira e freia</span></div><div class="seg">' + [[1, 'Ligado'], [0, 'Desligado']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
+        '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Velocidade em</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
+        '<div class="panel opt"><div><b>Vibração</b><span>Nos celulares que têm</span></div>' + seg('vib', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Sombras</b><span>Desligue se o jogo estiver lento</span></div>' + seg('gfx', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Tela cheia</b></div><button class="btn sm" data-a="full">Alternar</button></div>' +
+        (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Apagar progresso</b><span>' + (confirmReset ? 'Isto apaga todos os tempos, medalhas, carros e créditos.' : 'Recomeça o campeonato do zero') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Manter</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Apagar</button>' : '<button class="btn sm" data-a="askerase">Apagar</button>') + '</div>') +
+        '<p class="note" style="padding:6px 14px">O progresso é salvo neste navegador depois de cada especial' + (Save.cloud && Save.cloud.on ? ', e na sua conta do Claude, para continuar em outros aparelhos.' : '.') + '</p></div></div></section>';
     },
     help(stageId) {
       const auto = set().auto == null ? touchMode : !!set().auto;
       return '<section class="screen"><div class="panel dlg"><h2>Como dirigir</h2>' +
         (touchMode ? '<div class="keys"><kbd>Lado esquerdo</kbd><span>Direção. Deslize o polegar entre as duas setas</span><kbd>Freio</kbd><span>Reduz. Parado, segure para dar ré</span><kbd>Freio de mão</kbd><span>Solta a traseira nas curvas fechadas</span>' + (auto ? '<kbd>Acelerador</kbd><span>O carro acelera sozinho. Mude isso em Ajustes</span>' : '<kbd>Acelerador</kbd><span>Acelera</span>') + '</div>'
           : '<div class="keys"><kbd>Setas / WASD</kbd><span>Direção, acelerar, frear e dar ré</span><kbd>Espaço</kbd><span>Freio de mão, para as curvas fechadas</span><kbd>R</kbd><span>Recoloca o carro na pista</span><kbd>C</kbd><span>Troca a câmera</span><kbd>Esc</kbd><span>Pausa</span></div><p>Controle de videogame também funciona.</p>') +
-        '<p>Os cartões no alto são as notas do navegador. O número diz o quanto a curva é fechada: 1 é um grampo, 6 é quase reta.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Vai</button></div></section>';
+        '<p>Os cartões no alto são as notas do copiloto. O número diz o quanto a curva é fechada: 1 é um grampo, 6 é quase reta.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Vai</button></div></section>';
     },
     pause() {
       const st = G.W.stage;
@@ -162,21 +162,21 @@ const UI = (() => {
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
-      const medalChip = o.medal ? '<span class="chip ' + ['', 'bronze', 'silver', 'gold'][o.medal] + '">' + MEDAL_NAMES[o.medal] + ' medal</span>' : '<span class="chip">No medal · bronze is ' + fmtTime(mt[0]) + '</span>';
-      const delta = o.prev == null ? '<span class="chip good">First time set</span>' : o.newBest ? '<span class="chip good">New best ' + fmtDelta(o.t - o.prev) + '</span>' : '<span class="chip bad">' + fmtDelta(o.t - o.prev) + ' off your best</span>';
+      const medalChip = o.medal ? '<span class="chip ' + ['', 'bronze', 'silver', 'gold'][o.medal] + '">' + 'Medalha de ' + MEDAL_NAMES[o.medal].toLowerCase() + '</span>' : '<span class="chip">Sem medalha · bronze em ' + fmtTime(mt[0]) + '</span>';
+      const delta = o.prev == null ? '<span class="chip good">Primeiro tempo</span>' : o.newBest ? '<span class="chip good">Novo recorde ' + fmtDelta(o.t - o.prev) + '</span>' : '<span class="chip bad">' + fmtDelta(o.t - o.prev) + ' do seu recorde</span>';
       let news = '';
-      if (o.rallyJust) news += '<div class="news">' + c.rally + ' classified: P' + o.rallyPos + ' of 8.' + (o.unlockedNext ? ' ' + COUNTRIES[st.ci + 1].name + ' is now open.' : (o.rallyPos > UNLOCK_POS && st.ci + 1 < COUNTRIES.length ? ' You need top ' + UNLOCK_POS + ' to open ' + COUNTRIES[st.ci + 1].name + '.' : '')) + '</div>';
-      else if (o.unlockedNext) news += '<div class="news">You are up to P' + o.rallyPos + '. ' + COUNTRIES[st.ci + 1].name + ' is now open.</div>';
-      if (o.champion) news += '<div class="news">You are the Dustline champion.</div>';
-      const nextM = o.medal < 3 ? 'Next: ' + MEDAL_NAMES[o.medal + 1].toLowerCase() + ' at ' + fmtTime(mt[o.medal]) : 'Every medal on this stage is yours';
+      if (o.rallyJust) news += '<div class="news">' + c.rally + ' concluído: P' + o.rallyPos + ' de 8.' + (o.unlockedNext ? ' ' + COUNTRIES[st.ci + 1].name + ': agora aberto.' : (o.rallyPos > UNLOCK_POS && st.ci + 1 < COUNTRIES.length ? ' É preciso ficar entre os ' + UNLOCK_POS + ' primeiros para abrir ' + COUNTRIES[st.ci + 1].name + '.' : '')) + '</div>';
+      else if (o.unlockedNext) news += '<div class="news">Você subiu para P' + o.rallyPos + '. ' + COUNTRIES[st.ci + 1].name + ': agora aberto.</div>';
+      if (o.champion) news += '<div class="news">Você é o campeão do Pombal Rally.</div>';
+      const nextM = o.medal < 3 ? 'Próxima: ' + MEDAL_NAMES[o.medal + 1].toLowerCase() + ' em ' + fmtTime(mt[o.medal]) : 'Todas as medalhas desta especial são suas';
       const nxt = nextAfter(st);
-      return '<section class="screen">' + bar('Stage complete', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">SS' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' of 8</span></div></div>' + news +
-        '<div class="res"><div class="panel side"><h3>Stage times</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Prize money</h3>' + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + nextM + (G.run.penalty ? ' · includes ' + G.run.penalty + 's of penalties' : '') + '</p>' +
-        '<div class="acts">' + (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Season finale</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Next stage<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Rally board</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Retry</button></div></div></div></div></div></section>';
+      return '<section class="screen">' + bar('Especial concluída', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">SS' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' de 8</span></div></div>' + news +
+        '<div class="res"><div class="panel side"><h3>Tempos da especial</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Prêmios</h3>' + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + nextM + (G.run.penalty ? ' · inclui ' + G.run.penalty + 's de punição' : '') + '</p>' +
+        '<div class="acts">' + (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Fim da temporada</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Próxima especial<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Tabela do rali</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Tentar de novo</button></div></div></div></div></div></section>';
     },
     champ() {
       const sb = seasonBoard(), win = sb.pos === 1;
-      return '<section class="screen">' + bar(win ? 'Champion' : 'Season complete', 'rallies', '<span></span>') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><canvas id="turn" width="96" height="72"></canvas></div><div class="ginfo"><span class="pix" style="color:var(--hot)">Seven rallies · twenty-one stages</span><h3>' + (win ? 'You won the title' : 'P' + sb.pos + ' in the championship') + '</h3><p>' + (win ? 'Every country, every surface, quicker than all seven rivals. The gold medals are still out there if you want them.' : 'The season is run. Improve any rally result to climb the table and take the title.') + '</p><div class="acts"><button class="btn go" data-a="rallies">Championship</button></div></div></div><div class="panel side"><h3>Final standings</h3>' + boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') + '</div></div></div></section>';
+      return '<section class="screen">' + bar(win ? 'Campeão' : 'Temporada concluída', 'rallies', '<span></span>') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><canvas id="turn" width="96" height="72"></canvas></div><div class="ginfo"><span class="pix" style="color:var(--hot)">' + COUNTRIES.length + ' ralis · ' + STAGES.length + ' especiais</span><h3>' + (win ? 'O título é seu' : 'P' + sb.pos + ' no campeonato') + '</h3><p>' + (win ? 'Todos os países, todos os pisos, mais rápido que os sete rivais. As medalhas de ouro continuam lá, se você quiser.' : 'A temporada acabou. Melhore o resultado de qualquer rali para subir na tabela e buscar o título.') + '</p><div class="acts"><button class="btn go" data-a="rallies">Campeonato</button></div></div></div><div class="panel side"><h3>Classificação final</h3>' + boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') + '</div></div></div></section>';
     },
   };
   const AFTER = {
@@ -205,7 +205,7 @@ const UI = (() => {
         const ns = firstStage(); if (!Save.d.seen.help) show('help', ns.id); else startStage(ns.id);
       } break;
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
-      case 'locked': Audio2.deny(); toast('Finish top ' + UNLOCK_POS + ' in ' + COUNTRIES[+v - 1].name); break;
+      case 'locked': Audio2.deny(); toast('Termine entre os ' + UNLOCK_POS + ' primeiros: ' + COUNTRIES[+v - 1].name); break;
       case 'garage': Audio2.click(); show('garage', v || 'title'); break;
       case 'gprev': Audio2.click(); garageIdx = (garageIdx + CARS.length - 1) % CARS.length; show('garage'); break;
       case 'gnext': Audio2.click(); garageIdx = (garageIdx + 1) % CARS.length; show('garage'); break;
@@ -218,8 +218,8 @@ const UI = (() => {
       } break;
       case 'askerase': confirmReset = true; show('settings'); break;
       case 'noerase': confirmReset = false; show('settings'); break;
-      case 'erase': Save.reset(); confirmReset = false; applySettings(); show('title'); toast('Progress erased'); break;
-      case 'full': try { if (document.fullscreenElement) document.exitFullscreen(); else $('stage').requestFullscreen().catch(() => toast('Full screen is not available here')); } catch (e) { toast('Full screen is not available here'); } break;
+      case 'erase': Save.reset(); confirmReset = false; applySettings(); show('title'); toast('Progresso apagado'); break;
+      case 'full': try { if (document.fullscreenElement) document.exitFullscreen(); else $('stage').requestFullscreen().catch(() => toast('Tela cheia não está disponível aqui')); } catch (e) { toast('Tela cheia não está disponível aqui'); } break;
       case 'drive': Audio2.click(); if (!Save.d.seen.help) show('help', v); else startStage(v); break;
       case 'go': Save.d.seen.help = 1; Save.store(); startStage(v); break;
       case 'resume': resume(); break;
@@ -288,8 +288,8 @@ const UI = (() => {
   function noteCard(n, cls) {
     const col = n.kind === 'turn' ? SEV_COL[n.hp ? 1 : n.sev] : n.kind === 'finish' ? '#ffffff' : '#ffd23f';
     let big, small = '';
-    if (n.kind === 'turn') { big = n.hp ? 'HP' : n.sq ? 'SQ' : String(n.sev); small = (n.dir < 0 ? 'left' : 'right') + (n.long ? ' long' : '') + (n.hp ? ' hairpin' : n.sq ? ' square' : ''); }
-    else { big = ({ jump: 'Crest', water: 'Water', bridge: 'Bridge', finish: 'Finish' })[n.kind]; }
+    if (n.kind === 'turn') { big = n.hp ? 'GR' : n.sq ? '90' : String(n.sev); small = (n.dir < 0 ? 'esquerda' : 'direita') + (n.long ? ' longa' : '') + (n.hp ? ' grampo' : n.sq ? ' fechada' : ''); }
+    else { big = ({ jump: 'Lombada', water: 'Água', bridge: 'Ponte', finish: 'Chegada' })[n.kind]; }
     return '<div class="pn ' + (cls || '') + '" style="--c:' + col + '">' + (n.kind === 'finish' ? '' : arrowSVG(n)) + '<div>' + big + (small ? '<small>' + small + '</small>' : '') + '</div></div>';
   }
   U.hud = (G, dt) => {
@@ -349,10 +349,10 @@ const UI = (() => {
   U.split = (run, i) => {
     const best = Save.d.best[run.W.stage.id], e = $('h-delta'), t = run.splitT[i];
     if (best && best.splits && best.splits[i] != null) { const d = t - best.splits[i]; e.textContent = fmtDelta(d); e.className = d <= 0 ? 'good' : 'bad'; }
-    else { e.textContent = 'Split ' + (i + 1); e.className = 'neu'; }
+    else { e.textContent = 'Parcial ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
-  U.finish = (run) => { if (G.attract) return; results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  U.finish = (run) => { if (G.attract) return; results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Chegada'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };
@@ -392,7 +392,7 @@ const UI = (() => {
       if (k && (racing || G.state === 'paused')) { keys[k] = true; e.preventDefault(); if (touchMode && racing) { /* keyboard on a touch laptop: keep pads */ } }
       if (e.repeat) return;
       if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) pause(); else if (G.state === 'paused' && screen === 'pause') resume(); else if (screen && screen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
-      else if (e.code === 'KeyR' && racing) { resetCar(G.run, 0); toast('Car reset'); }
+      else if (e.code === 'KeyR' && racing) { resetCar(G.run, 0); toast('Carro recolocado'); }
       else if (e.code === 'KeyC' && racing) { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
       Audio2.init();
     });
@@ -401,7 +401,7 @@ const UI = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race') pause(); Audio2.suspend(true); } else Audio2.suspend(false); });
     $('ui').addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) act(el.dataset.a, el.dataset.v, el); });
     $('h-pause').addEventListener('click', () => { Audio2.init(); pause(); });
-    $('h-reset').addEventListener('click', () => { if (G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); } });
+    $('h-reset').addEventListener('click', () => { if (G.state === 'race') { resetCar(G.run, 0); toast('Carro recolocado'); } });
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
     window.addEventListener('touchstart', setTouch, { passive: true });
     if (window.matchMedia && matchMedia('(pointer:coarse)').matches) touchMode = true;
@@ -427,7 +427,7 @@ const UI = (() => {
     bindInput();
     applySettings();
     show('title');
-    Save.initCloud(() => { applySettings(); if (screen === 'title') show('title'); else toast('Progress loaded from your account'); });
+    Save.initCloud(() => { applySettings(); if (screen === 'title') show('title'); else toast('Progresso carregado da sua conta'); });
     const ns = firstStage(); // o fundo do título é sempre a primeira fase
     loadStage(ns.id, 'kestrel', 0, { attract: true, quiet: true }).then(() => { G.W.bakedAll = true; });
   };

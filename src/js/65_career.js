@@ -1,7 +1,7 @@
 // ==== 65_career.js ====
 // ---------- saved progress and championship rules ----------
 const SAVE_KEY = 'dustline.save.v1', GHOST_KEY = 'dustline.ghost.';
-const MEDAL_NAMES = ['', 'Bronze', 'Silver', 'Gold'];
+const MEDAL_NAMES = ['', 'Bronze', 'Prata', 'Ouro'];
 const MEDAL_PAY = [0, 300, 700, 1200];
 const RALLY_PAY = [3000, 2200, 1600, 1100, 800, 400, 200, 100];
 const UNLOCK_POS = 5;
@@ -86,7 +86,7 @@ function rivalTime(stage, ri) {
 }
 function stageBoard(stage, myT) {
   const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: rivalTime(stage, i) }));
-  if (myT != null) rows.push({ name: 'You', you: true, t: myT });
+  if (myT != null) rows.push({ name: 'Você', you: true, t: myT });
   rows.sort((a, b) => a.t - b.t);
   rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
   return rows;
@@ -96,7 +96,7 @@ function rallyBoard(country) {
   const best = Save.d.best, done = country.stages.filter(s => best[s.id]);
   if (!done.length) return null;
   const rows = RIVALS.map((r, i) => ({ name: r.name, flag: r.flag, t: done.reduce((a, s) => a + rivalTime(s, i), 0) }));
-  rows.push({ name: 'You', you: true, t: done.reduce((a, s) => a + best[s.id].t, 0) });
+  rows.push({ name: 'Você', you: true, t: done.reduce((a, s) => a + best[s.id].t, 0) });
   rows.sort((a, b) => a.t - b.t);
   rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
   return { rows, complete: done.length === country.stages.length, done: done.length, pos: rows.find(r => r.you).pos };
@@ -104,10 +104,10 @@ function rallyBoard(country) {
 function rallyPos(country) { const b = rallyBoard(country); return b && b.complete ? b.pos : 0; }
 function unlocked(ci) { if (COUNTRIES[ci] && COUNTRIES[ci].free) return true; if (ci === 0 || ci <= (Save.d.open || 0)) return true; const p = rallyPos(COUNTRIES[ci - 1]); return p > 0 && p <= UNLOCK_POS; }
 function seasonBoard() {
-  const pts = {}; RIVALS.forEach(r => pts[r.name] = 0); pts.You = 0;
+  const pts = {}; RIVALS.forEach(r => pts[r.name] = 0); pts['Você'] = 0;
   let rallies = 0;
   for (const c of COUNTRIES) { const b = rallyBoard(c); if (!b || !b.complete) continue; rallies++; b.rows.forEach(r => pts[r.name] += POINTS[r.pos - 1] || 0); }
-  const rows = Object.keys(pts).map(n => ({ name: n, you: n === 'You', pts: pts[n], flag: (RIVALS.find(r => r.name === n) || {}).flag }));
+  const rows = Object.keys(pts).map(n => ({ name: n, you: n === 'Você', pts: pts[n], flag: (RIVALS.find(r => r.name === n) || {}).flag }));
   rows.sort((a, b) => b.pts - a.pts || (a.you ? -1 : 1));
   rows.forEach((r, i) => r.pos = i + 1);
   return { rows, rallies, pos: rows.find(r => r.you).pos, complete: rallies === COUNTRIES.length };
@@ -130,10 +130,10 @@ function bankRun(run) {
   const posBefore = rallyPos(c), seasonBefore = seasonBoard();
   const out = { t, prev: prev ? prev.t : null, newBest: !prev || t < prev.t, medal: medalFor(stage, t), pay: [], credits: 0, unlockedNext: false };
   const add = (label, n) => { if (n > 0) { out.pay.push([label, n]); out.credits += n; } };
-  add('Stage finished', 150);
-  if (run.hits === 0 && run.resets === 0) add('Clean run', 100);
+  add('Especial concluída', 150);
+  if (run.hits === 0 && run.resets === 0) add('Sem batidas', 100);
   const paid = d.paidMedal[stage.id] || 0;
-  if (out.medal > paid) { add(MEDAL_NAMES[out.medal] + ' medal', MEDAL_PAY[out.medal] - MEDAL_PAY[paid]); d.paidMedal[stage.id] = out.medal; }
+  if (out.medal > paid) { add('Medalha de ' + MEDAL_NAMES[out.medal].toLowerCase(), MEDAL_PAY[out.medal] - MEDAL_PAY[paid]); d.paidMedal[stage.id] = out.medal; }
   const nextWasOpen = unlocked(stage.ci + 1);
   if (out.newBest) {
     d.best[stage.id] = { t, splits: run.splitT.slice(), medal: Math.max(out.medal, prev ? prev.medal : 0), car: run.car.spec.id };

@@ -33,7 +33,7 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'fi', name: 'Finland', rally: 'Lakeland Rally', surf: 'gravel', width: 50, free: true, blurb: 'Fast gravel through pine forest. Flat out over the crests.',
+    id: 'fi', name: 'Finlândia', rally: 'Lakeland Rally', surf: 'gravel', width: 50, free: true, blurb: 'Cascalho rápido entre pinheiros. Pé embaixo nas lombadas.',
     theme: {
       ground: [0x3d7838, 0x498841, 0x569849, 0x66a852], ground2: [0x6c9840, 0x7da848, 0x90b852, 0xa2c65e], floor: [0x2c5a31, 0x356737, 0x3e743d, 0x488243],
       patch: 0.56, tuft: 'grass', tuftC: [0x86c060, 0x2f6431], hill: 0.5,
@@ -46,13 +46,13 @@ const COUNTRIES = [
       herd: [['moose', 1]], herdEvery: 190, campEvery: 420, lakeProps: [['dock', 1], ['boat', 2]], rail: 'rail_wood',
     },
     stages: [
-      { id: 'fi1', name: 'Koivula', tod: 'day', weather: 'clear', blurb: 'A short, fast opener with five crests.' },
-      { id: 'fi2', name: 'Mustalampi', tod: 'sunset', weather: 'clear', blurb: 'Two wooden bridges between the lakes.' },
-      { id: 'fi3', name: 'Hirvikangas', tod: 'day', weather: 'fog', blurb: 'Long, fast and misty. Trust the notes.' },
+      { id: 'fi1', name: 'Koivula', tod: 'day', weather: 'clear', blurb: 'Uma abertura curta e rápida, com cinco lombadas.' },
+      { id: 'fi2', name: 'Mustalampi', tod: 'sunset', weather: 'clear', blurb: 'Duas pontes de madeira entre os lagos.' },
+      { id: 'fi3', name: 'Hirvikangas', tod: 'day', weather: 'fog', blurb: 'Longa, rápida e com neblina. Confie nas notas.' },
     ],
   },
   {
-    id: 'it', name: 'Italy', rally: 'Rally dei Colli', surf: 'tarmac', width: 46, blurb: 'Grippy tarmac between vineyards and stone villages.',
+    id: 'it', name: 'Itália', rally: 'Rally dei Colli', surf: 'tarmac', width: 46, blurb: 'Asfalto aderente entre vinhedos e vilas de pedra.',
     theme: {
       ground: [0x7f9443, 0x90a34c, 0xa2b256, 0xb3c062], ground2: [0xb3955a, 0xc3a566, 0xd1b573, 0xdec482], floor: [0x64803d, 0x738e45, 0x829c4d, 0x91aa56],
       patch: 0.54, tuft: 'grass', tuftC: [0xc8d47a, 0x66803a], hill: 0.6, field: 'vine',
@@ -65,13 +65,13 @@ const COUNTRIES = [
       herd: [['goat', 1]], herdEvery: 170, campEvery: 420, rail: 'rail_stone', kerbs: true,
     },
     stages: [
-      { id: 'it1', name: 'Vigna Alta', tod: 'day', weather: 'clear', blurb: 'Vineyard lanes with a cobbled village in the middle.' },
-      { id: 'it2', name: 'Borgo San Lupo', tod: 'day', weather: 'clear', blurb: 'Square corners through two old towns.' },
-      { id: 'it3', name: 'Passo del Falco', tod: 'sunset', weather: 'clear', blurb: 'Hairpin after hairpin as the sun goes down.' },
+      { id: 'it1', name: 'Vigna Alta', tod: 'day', weather: 'clear', blurb: 'Estradinhas de vinhedo com uma vila de paralelepípedo no meio.' },
+      { id: 'it2', name: 'Borgo San Lupo', tod: 'day', weather: 'clear', blurb: 'Esquinas fechadas por duas cidades antigas.' },
+      { id: 'it3', name: 'Passo del Falco', tod: 'sunset', weather: 'clear', blurb: 'Um grampo atrás do outro enquanto o sol se põe.' },
     ],
   },
   {
-    id: 'ke', name: 'Kenya', rally: 'Savanna Rally', surf: 'dirt', width: 56, blurb: 'Wide red dirt, river crossings and big sky.',
+    id: 'ke', name: 'Quênia', rally: 'Savanna Rally', surf: 'dirt', width: 56, blurb: 'Terra vermelha larga, travessias de rio e céu aberto.',
     theme: {
       ground: [0xb39344, 0xc3a34e, 0xd1b25a, 0xdec068], ground2: [0x96562f, 0xab6638, 0xbd7642, 0xcc864e], floor: [0x8f9240, 0x9fa148, 0xafb052, 0xbfbe5e],
       patch: 0.58, tuft: 'grass', tuftC: [0xeed68a, 0x8a7434], hill: 0.35,
@@ -86,13 +86,13 @@ const COUNTRIES = [
       camp: [['jeep', 3], ['hut0', 1], ['stall', 1], ['pots', 1], ['barrel', 1]], campEvery: 300, cliff: [0x70381f, 0x8e4c2a, 0xb26c3e, 0xdca468],
     },
     stages: [
-      { id: 'ke1', name: 'Acacia Plains', tod: 'day', weather: 'clear', blurb: 'Long straights. Keep it pinned and watch the kinks.' },
-      { id: 'ke2', name: 'Mto Mwekundu', tod: 'day', weather: 'clear', blurb: 'Three river fords. Lift before the water.' },
-      { id: 'ke3', name: 'Kopje Run', tod: 'sunset', weather: 'clear', blurb: 'The long one, into a red evening.' },
+      { id: 'ke1', name: 'Acacia Plains', tod: 'day', weather: 'clear', blurb: 'Retas longas. Mantenha o pé embaixo e cuidado com os desvios.' },
+      { id: 'ke2', name: 'Mto Mwekundu', tod: 'day', weather: 'clear', blurb: 'Três travessias de rio. Alivie antes da água.' },
+      { id: 'ke3', name: 'Kopje Run', tod: 'sunset', weather: 'clear', blurb: 'A mais longa, rumo a um fim de tarde vermelho.' },
     ],
   },
   {
-    id: 'se', name: 'Sweden', rally: 'Rally Vinterland', surf: 'snow', width: 50, blurb: 'Snow and ice. Slow in, sideways out.',
+    id: 'se', name: 'Suécia', rally: 'Rally Vinterland', surf: 'snow', width: 50, blurb: 'Neve e gelo. Entre devagar, saia de lado.',
     theme: {
       ground: [0xc6d6e8, 0xd9e5f2, 0xe9f1f9, 0xf7fbff], ground2: [0xb9cbe0, 0xcbdaeb, 0xdce7f3, 0xebf2f9], floor: [0xb4c6dc, 0xc6d5e7, 0xd7e3f0, 0xe6eef7],
       patch: 0.6, tuft: 'snow', tuftC: [0xffffff, 0xaec2da], hill: 0.9,
@@ -105,13 +105,13 @@ const COUNTRIES = [
       herd: [['reindeer', 1]], herdEvery: 150, campEvery: 420, lakeProps: [['icehut', 1]], rail: 'rail_wood',
     },
     stages: [
-      { id: 'se1', name: 'Frostviken', tod: 'day', weather: 'clear', blurb: 'Packed snow under a low sun.' },
-      { id: 'se2', name: 'Isfjärden', tod: 'day', weather: 'snow', blurb: 'Straight across a frozen lake. Sheet ice.' },
-      { id: 'se3', name: 'Norrsken', tod: 'night', weather: 'snow', blurb: 'Night, snowfall, and headlights.' },
+      { id: 'se1', name: 'Frostviken', tod: 'day', weather: 'clear', blurb: 'Neve batida sob um sol baixo.' },
+      { id: 'se2', name: 'Isfjärden', tod: 'day', weather: 'snow', blurb: 'Em linha reta por um lago congelado. Gelo puro.' },
+      { id: 'se3', name: 'Norrsken', tod: 'night', weather: 'snow', blurb: 'Noite, neve caindo e faróis.' },
     ],
   },
   {
-    id: 'wa', name: 'Wales', rally: 'Rali Cymru', surf: 'mud', width: 46, blurb: 'Narrow, wet forest tracks. Mud all the way.',
+    id: 'wa', name: 'País de Gales', rally: 'Rali Cymru', surf: 'mud', width: 46, blurb: 'Trilhas estreitas e molhadas na floresta. Lama do começo ao fim.',
     theme: {
       ground: [0x2e6833, 0x39783a, 0x468841, 0x54974a], ground2: [0x64663a, 0x747441, 0x848249, 0x949052], floor: [0x234f2c, 0x2b5b32, 0x346838, 0x3d753f],
       patch: 0.55, tuft: 'grass', tuftC: [0x7ab858, 0x245228], hill: 0.7,
@@ -124,13 +124,13 @@ const COUNTRIES = [
       herd: [['sheep_a', 1], ['sheep_b', 1]], herdEvery: 130, campEvery: 460, rail: 'rail_stone',
     },
     stages: [
-      { id: 'wa1', name: 'Coed Mawr', tod: 'day', weather: 'rain', blurb: 'Twisting forest mud in the rain.' },
-      { id: 'wa2', name: 'Bwlch y Defaid', tod: 'day', weather: 'fog', blurb: 'Open moor in the cloud. Mind the sheep.' },
-      { id: 'wa3', name: 'Castell Du', tod: 'dusk', weather: 'rain', blurb: 'The long wet one, past the black castle.' },
+      { id: 'wa1', name: 'Coed Mawr', tod: 'day', weather: 'rain', blurb: 'Lama sinuosa de floresta, debaixo de chuva.' },
+      { id: 'wa2', name: 'Bwlch y Defaid', tod: 'day', weather: 'fog', blurb: 'Charneca aberta dentro da nuvem. Cuidado com as ovelhas.' },
+      { id: 'wa3', name: 'Castell Du', tod: 'dusk', weather: 'rain', blurb: 'A longa e molhada, passando pelo castelo negro.' },
     ],
   },
   {
-    id: 'ma', name: 'Morocco', rally: 'Rallye des Dunes', surf: 'sand', width: 54, blurb: 'Soft sand, rocky piste and mud-brick towns.',
+    id: 'ma', name: 'Marrocos', rally: 'Rallye des Dunes', surf: 'sand', width: 54, blurb: 'Areia fofa, pista de pedra e cidades de adobe.',
     theme: {
       ground: [0xd4a464, 0xe1b472, 0xecc280, 0xf5d090], ground2: [0xb38357, 0xc09063, 0xcc9e6f, 0xd7ac7c], floor: [0x9a9a4a, 0xaaa852, 0xbab65c, 0xc8c468],
       patch: 0.58, tuft: 'ripple', tuftC: [0xfbe0a8, 0xc09458], hill: 1.0,
@@ -145,13 +145,13 @@ const COUNTRIES = [
       camp: [['tent', 3], ['camel', 2], ['pots', 1.5], ['jeep', 0.8]], campEvery: 300, cliff: [0x8a6238, 0xa87a48, 0xc89a62, 0xf0d09a],
     },
     stages: [
-      { id: 'ma1', name: 'Erg Sahra', tod: 'day', weather: 'clear', blurb: 'Open dunes. Momentum is everything.' },
-      { id: 'ma2', name: 'Oued Kasbah', tod: 'day', weather: 'clear', blurb: 'Through the palm grove and two walled towns.' },
-      { id: 'ma3', name: 'Bab el Atlas', tod: 'sunset', weather: 'sand', blurb: 'A sandstorm rolls in over the long piste.' },
+      { id: 'ma1', name: 'Erg Sahra', tod: 'day', weather: 'clear', blurb: 'Dunas abertas. Embalo é tudo.' },
+      { id: 'ma2', name: 'Oued Kasbah', tod: 'day', weather: 'clear', blurb: 'Pelo palmeiral e por duas cidades muradas.' },
+      { id: 'ma3', name: 'Bab el Atlas', tod: 'sunset', weather: 'sand', blurb: 'Uma tempestade de areia chega sobre a pista longa.' },
     ],
   },
   {
-    id: 'jp', name: 'Japan', rally: 'Touge Rally', surf: 'tarmac', width: 44, blurb: 'Mountain-pass tarmac under the cherry blossom.',
+    id: 'jp', name: 'Japão', rally: 'Touge Rally', surf: 'tarmac', width: 44, blurb: 'Asfalto de serra sob as cerejeiras em flor.',
     theme: {
       ground: [0x387842, 0x44874a, 0x529854, 0x62a85e], ground2: [0x7aa04e, 0x8ab058, 0x9abe62, 0xaacc6e], floor: [0x2a5c36, 0x33693d, 0x3c7644, 0x45834b],
       patch: 0.6, tuft: 'petal', tuftC: [0xf8c8d8, 0x2a5c36], hill: 0.8, field: 'rice',
@@ -164,9 +164,9 @@ const COUNTRIES = [
       herd: [['sika', 1]], herdEvery: 170, campEvery: 460, rail: 'rail', kerbs: true,
     },
     stages: [
-      { id: 'jp1', name: 'Sakura Ridge', tod: 'day', weather: 'clear', blurb: 'Blossom season on the ridge road.' },
-      { id: 'jp2', name: 'Kawa Valley', tod: 'dusk', weather: 'rain', blurb: 'Rain in the valley. Two bridges, one town.' },
-      { id: 'jp3', name: 'Midnight Touge', tod: 'night', weather: 'clear', blurb: 'The final stage. The whole pass, in the dark.' },
+      { id: 'jp1', name: 'Sakura Ridge', tod: 'day', weather: 'clear', blurb: 'Época de floração na estrada da cumeeira.' },
+      { id: 'jp2', name: 'Kawa Valley', tod: 'dusk', weather: 'rain', blurb: 'Chuva no vale. Duas pontes, uma cidade.' },
+      { id: 'jp3', name: 'Midnight Touge', tod: 'night', weather: 'clear', blurb: 'A última especial. A serra inteira, no escuro.' },
     ],
   },
 ];
