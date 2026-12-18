@@ -68,13 +68,13 @@ const UI = (() => {
 
   const SCREENS = {
     title() {
-      const ns = firstStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length, ch = CHAR_BY_ID[Save.d.char];
+      const ns = firstStage(), mc = medalCount(), vis = STAGES.filter(s => !s.country.hidden), drove = vis.filter(s => Save.d.best[s.id]).length, ch = CHAR_BY_ID[Save.d.char];
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Pombal</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
-        '<p>Oito países, ' + STAGES.length + ' especiais. Cada árvore, casa e carro é uma pilha de fatias de pixels.</p></div>' +
+        '<p>' + (SHOWN.length === 1 ? SHOWN[0].blurb : SHOWN.length + ' países, ' + vis.length + ' especiais.') + ' Cada árvore, casa e carro é uma pilha de fatias de pixels.</p></div>' +
         '<div class="tmenu">' + (ch ? '<button class="btn go" data-a="drive" data-v="' + ns.id + '">Correr<small>' + ch.name + ' · SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>'
           : '<button class="btn go" data-a="chars">Começar<small>Escolha o seu piloto</small></button>') +
         '<div class="row"><button class="btn sm" data-a="rallies">Ralis</button><button class="btn sm" data-a="chars">Piloto</button><button class="btn sm" data-a="settings">Ajustes</button></div>' +
-        '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' especiais</span><span><b>' + mc.n + '</b> medalhas</span><span><b>' + fmtCr(Save.d.credits) + '</b> créditos</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">Este navegador está bloqueando o salvamento</span>') + '</div></div></section>';
+        '<div class="tstat"><span><b>' + drove + '</b>/' + vis.length + (vis.length === 1 ? ' especial' : ' especiais') + '</span><span><b>' + mc.n + '</b> medalhas</span><span><b>' + fmtCr(Save.d.credits) + '</b> créditos</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">Este navegador está bloqueando o salvamento</span>') + '</div></div></section>';
     },
     chars() {
       if (!selChar) selChar = Save.d.char || '';
@@ -96,17 +96,18 @@ const UI = (() => {
       const sb = seasonBoard();
       let h = '<section class="screen">' + bar('Campeonato', 'title') + '<div class="scroll"><div class="wrap"><div class="rgrid">';
       COUNTRIES.forEach((c, ci) => {
+        if (c.hidden) return;
         const open = unlocked(ci), pos = rallyPos(c), b = Save.d.best;
         h += '<button class="plate rally' + (open ? '' : ' locked') + '" data-a="' + (open ? 'rally' : 'locked') + '" data-v="' + ci + '"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div class="no">' + (ci + 1) + '</div><div class="nm"><b>' + c.name + '</b><span>' + c.rally + ' · ' + SURFS[SURF[c.surf]].name + '</span></div>' +
           '<div class="rt">' + (open ? '<div class="dots">' + c.stages.map(s => '<i class="m' + (b[s.id] ? (b[s.id].medal || 0) : '') + '"></i>').join('') + '</div><div class="pos">' + (pos ? 'P' + pos : c.stages.filter(s => b[s.id]).length + '/' + c.stages.length) + '</div>' : '<div class="pos">Top ' + UNLOCK_POS + ' · ' + COUNTRIES[ci - 1].name + '</div>') + '</div></div></button>';
       });
-      h += '</div><div class="panel side"><h3>Classificação da temporada' + (sb.rallies ? ' após ' + sb.rallies + ' de ' + COUNTRIES.length + ' ralis' : '') + '</h3>' +
-        (sb.rallies ? boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') : '<p class="note">Complete todas as especiais de um rali para pontuar. Terminar entre os ' + UNLOCK_POS + ' primeiros abre o país seguinte.</p>') + '</div></div></div></section>';
+      h += '</div><div class="panel side"><h3>Classificação da temporada' + (sb.rallies ? ' após ' + sb.rallies + ' de ' + SHOWN.length + ' ralis' : '') + '</h3>' +
+        (sb.rallies ? boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') : '<p class="note">Complete todas as especiais de um rali para pontuar.' + (SHOWN.length > 1 ? ' Terminar entre os ' + UNLOCK_POS + ' primeiros abre o país seguinte.' : '') + '</p>') + '</div></div></div></section>';
       return h;
     },
     rally(ci) {
       curCountry = ci;
-      const c = COUNTRIES[ci], b = Save.d.best, rb = rallyBoard(c), car = CAR_BY_ID[Save.d.car];
+      const c = COUNTRIES[ci], b = Save.d.best, rb = rallyBoard(c), car = CAR_BY_ID[Save.d.car], prox = COUNTRIES[ci + 1] && !COUNTRIES[ci + 1].hidden ? COUNTRIES[ci + 1] : null;
       let h = '<section class="screen">' + bar(c.rally, 'rallies') + '<div class="scroll"><div class="wrap"><div class="plate rhead"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div><b>' + c.name + '</b><p>' + c.blurb + '</p></div><span class="tag">' + SURFS[SURF[c.surf]].name + '</span></div></div><div class="cols"><div class="stages">';
       c.stages.forEach((s, si) => {
         const m = miniOf(s), mt = medalTimes(s), bs = b[s.id];
@@ -117,7 +118,7 @@ const UI = (() => {
       });
       h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="chars"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Trocar de piloto</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
         '<div class="panel side"><h3>Classificação' + (rb ? (rb.complete ? '' : ' após ' + rb.done + ' de ' + c.stages.length + ' especiais') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Sete rivais estão esperando. Corra uma especial para entrar na tabela.</p>') +
-        (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS ? (ci + 1 < COUNTRIES.length ? COUNTRIES[ci + 1].name + ': aberto. ' : '') + 'Corra qualquer especial de novo para melhorar o total.' : 'É preciso terminar entre os ' + UNLOCK_POS + ' primeiros para abrir ' + (COUNTRIES[ci + 1] ? COUNTRIES[ci + 1].name : 'a final') + '. Melhore o tempo de qualquer especial.') + '</p>' : '') + '</div></div></div></div></div></section>';
+        (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS || !prox ? (prox && rb.pos <= UNLOCK_POS ? prox.name + ': aberto. ' : '') + 'Corra qualquer especial de novo para melhorar o total.' : 'É preciso terminar entre os ' + UNLOCK_POS + ' primeiros para abrir ' + prox.name + '. Melhore o tempo de qualquer especial.') + '</p>' : '') + '</div></div></div></div></div></section>';
       return h;
     },
     garage(from) {
@@ -166,7 +167,7 @@ const UI = (() => {
       const medalChip = o.medal ? '<span class="chip ' + ['', 'bronze', 'silver', 'gold'][o.medal] + '">' + 'Medalha de ' + MEDAL_NAMES[o.medal].toLowerCase() + '</span>' : '<span class="chip">Sem medalha · bronze em ' + fmtTime(mt[0]) + '</span>';
       const delta = o.prev == null ? '<span class="chip good">Primeiro tempo</span>' : o.newBest ? '<span class="chip good">Novo recorde ' + fmtDelta(o.t - o.prev) + '</span>' : '<span class="chip bad">' + fmtDelta(o.t - o.prev) + ' do seu recorde</span>';
       let news = '';
-      if (o.rallyJust) news += '<div class="news">' + c.rally + ' concluído: P' + o.rallyPos + ' de 8.' + (o.unlockedNext ? ' ' + COUNTRIES[st.ci + 1].name + ': agora aberto.' : (o.rallyPos > UNLOCK_POS && st.ci + 1 < COUNTRIES.length ? ' É preciso ficar entre os ' + UNLOCK_POS + ' primeiros para abrir ' + COUNTRIES[st.ci + 1].name + '.' : '')) + '</div>';
+      if (o.rallyJust) news += '<div class="news">' + c.rally + ' concluído: P' + o.rallyPos + ' de 8.' + (o.unlockedNext ? ' ' + COUNTRIES[st.ci + 1].name + ': agora aberto.' : (o.rallyPos > UNLOCK_POS && st.ci + 1 < COUNTRIES.length && !COUNTRIES[st.ci + 1].hidden ? ' É preciso ficar entre os ' + UNLOCK_POS + ' primeiros para abrir ' + COUNTRIES[st.ci + 1].name + '.' : '')) + '</div>';
       else if (o.unlockedNext) news += '<div class="news">Você subiu para P' + o.rallyPos + '. ' + COUNTRIES[st.ci + 1].name + ': agora aberto.</div>';
       if (o.champion) news += '<div class="news">Você é o campeão do Pombal Rally.</div>';
       const nextM = o.medal < 3 ? 'Próxima: ' + MEDAL_NAMES[o.medal + 1].toLowerCase() + ' em ' + fmtTime(mt[o.medal]) : 'Todas as medalhas desta especial são suas';
@@ -177,7 +178,7 @@ const UI = (() => {
     },
     champ() {
       const sb = seasonBoard(), win = sb.pos === 1;
-      return '<section class="screen">' + bar(win ? 'Campeão' : 'Temporada concluída', 'rallies', '<span></span>') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><canvas id="turn" width="96" height="72"></canvas></div><div class="ginfo"><span class="pix" style="color:var(--hot)">' + COUNTRIES.length + ' ralis · ' + STAGES.length + ' especiais</span><h3>' + (win ? 'O título é seu' : 'P' + sb.pos + ' no campeonato') + '</h3><p>' + (win ? 'Todos os países, todos os pisos, mais rápido que os sete rivais. As medalhas de ouro continuam lá, se você quiser.' : 'A temporada acabou. Melhore o resultado de qualquer rali para subir na tabela e buscar o título.') + '</p><div class="acts"><button class="btn go" data-a="rallies">Campeonato</button></div></div></div><div class="panel side"><h3>Classificação final</h3>' + boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') + '</div></div></div></section>';
+      return '<section class="screen">' + bar(win ? 'Campeão' : 'Temporada concluída', 'rallies', '<span></span>') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><canvas id="turn" width="96" height="72"></canvas></div><div class="ginfo"><span class="pix" style="color:var(--hot)">' + SHOWN.length + (SHOWN.length === 1 ? ' rali · ' : ' ralis · ') + STAGES.filter(s => !s.country.hidden).length + (STAGES.filter(s => !s.country.hidden).length === 1 ? ' especial' : ' especiais') + '</span><h3>' + (win ? 'O título é seu' : 'P' + sb.pos + ' no campeonato') + '</h3><p>' + (win ? 'Mais rápido que os sete rivais. As medalhas de ouro continuam lá, se você quiser.' : 'A temporada acabou. Melhore o seu resultado para subir na tabela e buscar o título.') + '</p><div class="acts"><button class="btn go" data-a="rallies">Campeonato</button></div></div></div><div class="panel side"><h3>Classificação final</h3>' + boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') + '</div></div></div></section>';
     },
   };
   const AFTER = {

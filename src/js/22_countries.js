@@ -33,7 +33,7 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'fi', name: 'Finlândia', rally: 'Lakeland Rally', surf: 'gravel', width: 50, free: true, blurb: 'Cascalho rápido entre pinheiros. Pé embaixo nas lombadas.',
+    id: 'fi', hidden: true, name: 'Finlândia', rally: 'Lakeland Rally', surf: 'gravel', width: 50, free: true, blurb: 'Cascalho rápido entre pinheiros. Pé embaixo nas lombadas.',
     theme: {
       ground: [0x3d7838, 0x498841, 0x569849, 0x66a852], ground2: [0x6c9840, 0x7da848, 0x90b852, 0xa2c65e], floor: [0x2c5a31, 0x356737, 0x3e743d, 0x488243],
       patch: 0.56, tuft: 'grass', tuftC: [0x86c060, 0x2f6431], hill: 0.5,
@@ -52,7 +52,7 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'it', name: 'Itália', rally: 'Rally dei Colli', surf: 'tarmac', width: 46, blurb: 'Asfalto aderente entre vinhedos e vilas de pedra.',
+    id: 'it', hidden: true, name: 'Itália', rally: 'Rally dei Colli', surf: 'tarmac', width: 46, blurb: 'Asfalto aderente entre vinhedos e vilas de pedra.',
     theme: {
       ground: [0x7f9443, 0x90a34c, 0xa2b256, 0xb3c062], ground2: [0xb3955a, 0xc3a566, 0xd1b573, 0xdec482], floor: [0x64803d, 0x738e45, 0x829c4d, 0x91aa56],
       patch: 0.54, tuft: 'grass', tuftC: [0xc8d47a, 0x66803a], hill: 0.6, field: 'vine',
@@ -71,7 +71,7 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'ke', name: 'Quênia', rally: 'Savanna Rally', surf: 'dirt', width: 56, blurb: 'Terra vermelha larga, travessias de rio e céu aberto.',
+    id: 'ke', hidden: true, name: 'Quênia', rally: 'Savanna Rally', surf: 'dirt', width: 56, blurb: 'Terra vermelha larga, travessias de rio e céu aberto.',
     theme: {
       ground: [0xb39344, 0xc3a34e, 0xd1b25a, 0xdec068], ground2: [0x96562f, 0xab6638, 0xbd7642, 0xcc864e], floor: [0x8f9240, 0x9fa148, 0xafb052, 0xbfbe5e],
       patch: 0.58, tuft: 'grass', tuftC: [0xeed68a, 0x8a7434], hill: 0.35,
@@ -92,7 +92,7 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'se', name: 'Suécia', rally: 'Rally Vinterland', surf: 'snow', width: 50, blurb: 'Neve e gelo. Entre devagar, saia de lado.',
+    id: 'se', hidden: true, name: 'Suécia', rally: 'Rally Vinterland', surf: 'snow', width: 50, blurb: 'Neve e gelo. Entre devagar, saia de lado.',
     theme: {
       ground: [0xc6d6e8, 0xd9e5f2, 0xe9f1f9, 0xf7fbff], ground2: [0xb9cbe0, 0xcbdaeb, 0xdce7f3, 0xebf2f9], floor: [0xb4c6dc, 0xc6d5e7, 0xd7e3f0, 0xe6eef7],
       patch: 0.6, tuft: 'snow', tuftC: [0xffffff, 0xaec2da], hill: 0.9,
@@ -111,7 +111,7 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'wa', name: 'País de Gales', rally: 'Rali Cymru', surf: 'mud', width: 46, blurb: 'Trilhas estreitas e molhadas na floresta. Lama do começo ao fim.',
+    id: 'wa', hidden: true, name: 'País de Gales', rally: 'Rali Cymru', surf: 'mud', width: 46, blurb: 'Trilhas estreitas e molhadas na floresta. Lama do começo ao fim.',
     theme: {
       ground: [0x2e6833, 0x39783a, 0x468841, 0x54974a], ground2: [0x64663a, 0x747441, 0x848249, 0x949052], floor: [0x234f2c, 0x2b5b32, 0x346838, 0x3d753f],
       patch: 0.55, tuft: 'grass', tuftC: [0x7ab858, 0x245228], hill: 0.7,
@@ -130,7 +130,7 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'ma', name: 'Marrocos', rally: 'Rallye des Dunes', surf: 'sand', width: 54, blurb: 'Areia fofa, pista de pedra e cidades de adobe.',
+    id: 'ma', hidden: true, name: 'Marrocos', rally: 'Rallye des Dunes', surf: 'sand', width: 54, blurb: 'Areia fofa, pista de pedra e cidades de adobe.',
     theme: {
       ground: [0xd4a464, 0xe1b472, 0xecc280, 0xf5d090], ground2: [0xb38357, 0xc09063, 0xcc9e6f, 0xd7ac7c], floor: [0x9a9a4a, 0xaaa852, 0xbab65c, 0xc8c468],
       patch: 0.58, tuft: 'ripple', tuftC: [0xfbe0a8, 0xc09458], hill: 1.0,
@@ -151,7 +151,7 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'jp', name: 'Japão', rally: 'Touge Rally', surf: 'tarmac', width: 44, blurb: 'Asfalto de serra sob as cerejeiras em flor.',
+    id: 'jp', hidden: true, name: 'Japão', rally: 'Touge Rally', surf: 'tarmac', width: 44, blurb: 'Asfalto de serra sob as cerejeiras em flor.',
     theme: {
       ground: [0x387842, 0x44874a, 0x529854, 0x62a85e], ground2: [0x7aa04e, 0x8ab058, 0x9abe62, 0xaacc6e], floor: [0x2a5c36, 0x33693d, 0x3c7644, 0x45834b],
       patch: 0.6, tuft: 'petal', tuftC: [0xf8c8d8, 0x2a5c36], hill: 0.8, field: 'rice',
@@ -170,6 +170,8 @@ const COUNTRIES = [
     ],
   },
 ];
+// países com hidden: true continuam no código, mas não aparecem em nenhuma tela nem são sugeridos
+const SHOWN = COUNTRIES.filter(c => !c.hidden);
 const STAGES = [], STAGE_BY_ID = {};
 COUNTRIES.forEach((c, ci) => c.stages.forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; s.no = STAGES.length; s.script = STAGE_SCRIPTS[s.id]; STAGES.push(s); STAGE_BY_ID[s.id] = s; }));
 // rivals: pace factor against par, lower is quicker

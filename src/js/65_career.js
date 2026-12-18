@@ -102,15 +102,15 @@ function rallyBoard(country) {
   return { rows, complete: done.length === country.stages.length, done: done.length, pos: rows.find(r => r.you).pos };
 }
 function rallyPos(country) { const b = rallyBoard(country); return b && b.complete ? b.pos : 0; }
-function unlocked(ci) { if (COUNTRIES[ci] && COUNTRIES[ci].free) return true; if (ci === 0 || ci <= (Save.d.open || 0)) return true; const p = rallyPos(COUNTRIES[ci - 1]); return p > 0 && p <= UNLOCK_POS; }
+function unlocked(ci) { if (!COUNTRIES[ci] || COUNTRIES[ci].hidden) return false; if (COUNTRIES[ci].free) return true; if (ci === 0 || ci <= (Save.d.open || 0)) return true; const p = rallyPos(COUNTRIES[ci - 1]); return p > 0 && p <= UNLOCK_POS; }
 function seasonBoard() {
   const pts = {}; RIVALS.forEach(r => pts[r.name] = 0); pts['Você'] = 0;
   let rallies = 0;
-  for (const c of COUNTRIES) { const b = rallyBoard(c); if (!b || !b.complete) continue; rallies++; b.rows.forEach(r => pts[r.name] += POINTS[r.pos - 1] || 0); }
+  for (const c of SHOWN) { const b = rallyBoard(c); if (!b || !b.complete) continue; rallies++; b.rows.forEach(r => pts[r.name] += POINTS[r.pos - 1] || 0); }
   const rows = Object.keys(pts).map(n => ({ name: n, you: n === 'Você', pts: pts[n], flag: (RIVALS.find(r => r.name === n) || {}).flag }));
   rows.sort((a, b) => b.pts - a.pts || (a.you ? -1 : 1));
   rows.forEach((r, i) => r.pos = i + 1);
-  return { rows, rallies, pos: rows.find(r => r.you).pos, complete: rallies === COUNTRIES.length };
+  return { rows, rallies, pos: rows.find(r => r.you).pos, complete: rallies === SHOWN.length };
 }
 // a primeira fase do jogo: é a do título, do fundo animado e do botão principal
 function firstStage() { return STAGES[0]; }
@@ -121,7 +121,7 @@ function nextStage() {
   for (let ci = 0; ci < COUNTRIES.length; ci++) { if (!unlocked(ci)) break; const p = rallyPos(COUNTRIES[ci]); if (p > wp) { wp = p; worst = COUNTRIES[ci]; } }
   return (worst || COUNTRIES[0]).stages[0];
 }
-function medalCount() { let n = 0, g = 0; for (const s of STAGES) { const b = Save.d.best[s.id]; if (b && b.medal) { n++; if (b.medal === 3) g++; } } return { n, g }; }
+function medalCount() { let n = 0, g = 0; for (const s of STAGES) { if (s.country.hidden) continue; const b = Save.d.best[s.id]; if (b && b.medal) { n++; if (b.medal === 3) g++; } } return { n, g }; }
 
 // bank a finished run; returns what changed, for the results screen
 function bankRun(run) {
