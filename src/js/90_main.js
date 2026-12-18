@@ -74,6 +74,14 @@ function loadStage(stageId, carId, paint, opts) {
   });
 }
 
+// piloto com guia (a princesa): o carro segue o trajeto sozinho. Quem joga só acelera e freia;
+// a direção e a freada antes das curvas vêm do piloto robô, para qualquer lado que se aperte.
+const _guia = { steer: 0, thr: 0, brk: 0, hb: false };
+function guiaPiloto(run, inp) {
+  botDrive(run, 0.78, _guia);
+  inp.steer = _guia.steer; inp.hb = false;
+  if (_guia.brk > 0.05) { inp.brk = Math.max(inp.brk, _guia.brk); inp.thr = Math.min(inp.thr, _guia.thr); }
+}
 function stepGame(dt) {
   const run = G.run;
   G.time += dt;
@@ -84,7 +92,7 @@ function stepGame(dt) {
   while (G.acc >= DT) {
     G.acc -= DT;
     car0._px = car0.x; car0._py = car0.y; car0._pa = car0.a;
-    if (G.attract || G.auto) botDrive(run, G.auto || 0.8, inp); else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
+    if (G.attract || G.auto) botDrive(run, G.auto || 0.8, inp); else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); if (G.guia) guiaPiloto(run, inp); }
     if (G.attract && run.state === 'count') run.count = Math.min(run.count, 0.5);
     stepRun(run, inp, FX);
     if (G.attract && run.state === 'done' && run.doneT > 2.5) { G.run = makeRun(G.W, run.car.spec.id, 0); debris.length = 0; return; }

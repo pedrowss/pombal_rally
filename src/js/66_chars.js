@@ -23,16 +23,25 @@ const CHARS = [
     desc: 'Cresceu na janela vendo ônibus passar e nunca mais pensou em outra coisa. Sabe o número, o trajeto e o ponto final de cada linha da cidade, e dirige o dele como quem está atrasado.',
     stats: [3, 5, 3, 2], car: 'onibus', veic: 'O ônibus dele', carDesc: 'Não é carro, é ônibus: comprido, alto e pesado. Demora para virar, mas ninguém fica na frente.',
     paintDef: { body: 0xf2f0ea, acc: 0x2c5fb8, acc2: 0xf2c230, style: 'side' } },
+  // piloto secreto: aparece só como silhueta até alguém digitar o código. Com ela o carro segue o trajeto sozinho
+  { id: 'bibi', name: 'Princesa Bibi', tag: 'A princesa do Pombal', secret: true, code: 'BI', guia: true,
+    desc: 'Com a princesa no volante, o carro conhece o caminho: ele vira sozinho e freia antes das curvas. É só acelerar e aproveitar o passeio.',
+    stats: [2, 3, 5, 4], car: 'pikku', veic: 'O carro dela', carDesc: 'Hatch cor-de-rosa com faixa dourada. Segue o trajeto por conta própria, para qualquer lado que você aperte.',
+    paintDef: { body: 0xf28ab8, acc: 0xf6d04a, acc2: 0xfdf0f6, style: 'center' } },
 ];
+// um piloto secreto só vale depois de liberado com o código (fica guardado no save)
+function charOpen(c) { return !!c && !c.locked && (!c.secret || !!(Save.d.codes && Save.d.codes[c.id])); }
 while (CHARS.length < 9) CHARS.push({ id: 'vago' + CHARS.length, locked: true, name: '???' });
+{ const i = CHARS.findIndex(c => c.id === 'bibi'); if (i >= 0 && i !== 3) { const [b] = CHARS.splice(i, 1); CHARS.splice(3, 0, b); } } // a princesa fica embaixo do Milho 12
 // a pintura do piloto entra no fim da lista do carro, sem mexer nas que já existem
 for (const ch of CHARS) if (!ch.locked) { const c = CAR_BY_ID[ch.car]; ch.paint = c.paints.length; c.paints.push(ch.paintDef); }
 const CHAR_BY_ID = {}; CHARS.forEach(c => CHAR_BY_ID[c.id] = c);
 
 // retratos em pixel art, 32 x 32, desenhados por código
 const _ports = {};
-function charPortrait(id) {
-  if (_ports[id]) return _ports[id];
+function charPortrait(key) {
+  if (_ports[key]) return _ports[key];
+  const sil = key.endsWith(':s'), id = sil ? key.slice(0, -2) : key; // ':s' pede a silhueta apagada
   const N = 32, cv = makeCanvas(N, N), c = cv.getContext('2d');
   const px = (x, y, w, h, col) => { c.fillStyle = cssCol(col); c.fillRect(x, y, w, h); };
   const ell = (cx, cy, rx, ry, col, test) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry; if (dx * dx + dy * dy <= 1 && (!test || test(x, y))) px(x, y, 1, 1, typeof col === 'function' ? col(x, y) : col); } };
@@ -67,6 +76,25 @@ function charPortrait(id) {
     px(11, 12, 3, 1, 0xf2f0ea); px(18, 12, 3, 1, 0xf2f0ea); px(12, 12, 1, 1, escuro); px(19, 12, 1, 1, escuro);
     px(15, 12, 2, 4, sombra); px(15, 15, 3, 1, 0x8f5f3c);
     px(13, 18, 6, 1, 0x6e3f2a); px(14, 17, 4, 1, 0x8f5f3c);
+  } else if (id === 'bibi') {
+    // fundo lilás com brilhos
+    for (let y = 0; y < N; y++) px(0, y, N, 1, y < 11 ? 0xc9a7ec : y < 22 ? 0xddb8f0 : 0xf0c8ee);
+    for (const [x, y] of [[4, 5], [27, 4], [24, 13], [6, 16], [29, 21], [3, 25]]) { px(x, y, 1, 1, 0xfffbe0); px(x - 1, y, 3, 1, 0xfff3b0); px(x, y - 1, 1, 3, 0xfff3b0); }
+    const pele = 0xf0c8a0, sombra = 0xdcae84, cabelo = 0x6a4326, cabeloL = 0x8a5a36, rosa = 0xf28ab8, rosaE = 0xd96a9c, ouro = 0xf6d04a;
+    // cabelo comprido por trás, vestido rosa com gola
+    ell(16, 15, 9.5, 11, cabelo); px(7, 14, 4, 14, cabelo); px(21, 14, 4, 14, cabelo); px(8, 16, 1, 10, cabeloL); px(23, 16, 1, 10, cabeloL);
+    ell(16, 35, 13, 10, rosa); ell(16, 35, 13, 10, rosaE, (x, y) => x < 6 || x > 25);
+    px(12, 26, 8, 2, 0xfdf0f6); px(15, 28, 2, 1, ouro);
+    // rosto, franja e bochechas
+    px(13, 20, 6, 6, sombra); px(14, 20, 4, 5, pele);
+    ell(16, 13.5, 6.4, 7.4, pele);
+    px(10, 8, 12, 3, cabelo); px(10, 11, 2, 3, cabelo); px(20, 11, 2, 3, cabelo); px(12, 10, 3, 1, cabeloL);
+    px(12, 13, 2, 2, 0x2a1c14); px(18, 13, 2, 2, 0x2a1c14); px(12, 13, 1, 1, 0xfdf0f6); px(18, 13, 1, 1, 0xfdf0f6);
+    px(11, 16, 2, 1, 0xf2a0b0); px(19, 16, 2, 1, 0xf2a0b0); px(15, 15, 2, 2, sombra);
+    px(14, 18, 4, 1, 0xc8506a); px(13, 17, 1, 1, 0xc8506a); px(18, 17, 1, 1, 0xc8506a);
+    // coroa dourada com pedras
+    px(11, 5, 10, 3, ouro); px(11, 3, 2, 2, ouro); px(15, 2, 2, 3, ouro); px(19, 3, 2, 2, ouro); px(11, 7, 10, 1, 0xd9ae2e);
+    px(12, 6, 1, 1, 0xe2452b); px(16, 6, 1, 1, 0x2c8fd8); px(19, 6, 1, 1, 0xe2452b);
   } else if (id === 'c790') {
     // fundo: amarelo de ponto de ônibus, com a lateral de um ônibus passando atrás
     for (let y = 0; y < N; y++) px(0, y, N, 1, y < 12 ? 0xf2c230 : y < 22 ? 0xe9b62a : 0xd9a524);
@@ -110,7 +138,13 @@ function charPortrait(id) {
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const s = caco(x, y); if (s === 5 && dentro(x - des[s][0], y - des[s][1]) && caco(x - des[s][0], y - des[s][1]) === s) px(x, y, 1, 1, 0x8a4fc9); }
     px(12, 11, 2, 1, 0xf6f2ff); px(13, 12, 1, 1, 0xbfa8ee);
   }
+  if (sil) { // apagado: sobra só um vulto escuro, sem dar para reconhecer
+    const im = c.getImageData(0, 0, N, N), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, q = l > 0.72 ? 1 : 0; d[i] = 30 + q * 14; d[i + 1] = 30 + q * 12; d[i + 2] = 40 + q * 18; }
+    c.putImageData(im, 0, 0);
+    px(14, 14, 4, 1, 0x6a6f7c); px(17, 15, 1, 2, 0x6a6f7c); px(15, 17, 2, 1, 0x6a6f7c); px(15, 18, 1, 2, 0x6a6f7c); px(15, 21, 1, 1, 0x6a6f7c);
+  }
   // moldura
   c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, N, 1); c.fillRect(0, N - 1, N, 1); c.fillRect(0, 0, 1, N); c.fillRect(N - 1, 0, 1, N);
-  return _ports[id] = cv;
+  return _ports[key] = cv;
 }

@@ -68,7 +68,7 @@ const UI = (() => {
 
   const SCREENS = {
     title() {
-      const ns = firstStage(), mc = medalCount(), vis = STAGES.filter(s => !s.country.hidden), drove = vis.filter(s => Save.d.best[s.id]).length, ch = CHAR_BY_ID[Save.d.char];
+      const ns = firstStage(), mc = medalCount(), vis = STAGES.filter(s => !s.country.hidden), drove = vis.filter(s => Save.d.best[s.id]).length, ch = charOpen(CHAR_BY_ID[Save.d.char]) ? CHAR_BY_ID[Save.d.char] : null;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Pombal</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
         '<p>' + (SHOWN.length === 1 ? SHOWN[0].blurb : SHOWN.length + ' países, ' + vis.length + ' especiais.') + ' Cada árvore, casa e carro é uma pilha de fatias de pixels.</p></div>' +
         '<div class="tmenu">' + (ch ? '<button class="btn go" data-a="drive" data-v="' + ns.id + '">Correr<small>' + ch.name + ' · SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>'
@@ -78,12 +78,19 @@ const UI = (() => {
     },
     chars() {
       if (!selChar) selChar = Save.d.char || '';
-      const ch = CHAR_BY_ID[selChar];
+      const ch = CHAR_BY_ID[selChar], aberto = charOpen(ch);
       let h = '<section class="screen" id="s-chars">' + bar('Escolha o seu piloto', 'title', '<span></span>') + '<div class="scroll"><div class="wrap"><div class="chs"><div class="cgrid">';
-      for (const c of CHARS) h += '<button class="ccard' + (c.locked ? ' locked' : '') + (c.id === selChar ? ' on' : '') + '" data-a="' + (c.locked ? 'charlock' : 'char') + '" data-v="' + c.id + '" aria-label="' + (c.locked ? 'Piloto bloqueado' : c.name) + '"><canvas width="32" height="32" data-port="' + c.id + '"></canvas><span>' + c.name + '</span></button>';
+      for (const c of CHARS) {
+        const sec = c.secret && !charOpen(c);
+        h += '<button class="ccard' + (c.locked ? ' locked' : '') + (sec ? ' secreto' : '') + (c.id === selChar ? ' on' : '') + '" data-a="' + (c.locked ? 'charlock' : 'char') + '" data-v="' + c.id + '" aria-label="' + (c.locked ? 'Piloto bloqueado' : sec ? 'Piloto secreto' : c.name) + '"><canvas width="32" height="32" data-port="' + c.id + (sec ? ':s' : '') + '"></canvas><span>' + (sec ? '???' : c.name) + '</span></button>';
+      }
       h += '</div><div class="panel cdet">';
-      if (!ch) h += '<div class="cvazio"><span class="pix" style="color:var(--hot)">' + CHARS.filter(c => !c.locked).length + ' de ' + CHARS.length + ' disponíveis</span><h3>Quem vai correr?</h3><p>Toque num piloto para ver quem ele é e o carro que ele traz. Os outros ainda estão bloqueados.</p></div>';
-      else {
+      if (!ch) h += '<div class="cvazio"><span class="pix" style="color:var(--hot)">' + CHARS.filter(charOpen).length + ' de ' + CHARS.length + ' disponíveis</span><h3>Quem vai correr?</h3><p>Toque num piloto para ver quem ele é e o carro que ele traz. Os outros ainda estão bloqueados.</p></div>';
+      else if (!aberto) {
+        h += '<div class="chead"><canvas class="cbig" width="32" height="32" data-port="' + ch.id + ':s"></canvas><div><span class="pix" style="color:var(--hot)">Piloto secreto</span><h3>???</h3></div></div>' +
+          '<p>Só dá para ver um vulto. Quem souber o código libera este piloto.</p>' +
+          '<div class="ccod"><input id="ccode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código do piloto secreto"><button class="btn go" data-a="charcode" data-v="' + ch.id + '">Liberar</button></div>';
+      } else {
         const car = CAR_BY_ID[ch.car];
         h += '<div class="chead"><canvas class="cbig" width="32" height="32" data-port="' + ch.id + '"></canvas><div><span class="pix" style="color:var(--hot)">' + ch.tag + '</span><h3>' + ch.name + '</h3></div></div><p>' + ch.desc + '</p>' +
           CHAR_STATS.map((s, i) => '<div class="stat"><span>' + s + '</span><div class="tr"><i style="width:' + ch.stats[i] * 20 + '%"></i></div></div>').join('') +
@@ -183,7 +190,8 @@ const UI = (() => {
     },
   };
   const AFTER = {
-    chars() { document.querySelectorAll('[data-port]').forEach(cv => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 32, 32); c.drawImage(charPortrait(cv.dataset.port), 0, 0); }); },
+    chars() { const ci = $('ccode'); if (ci) { ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') act('charcode', selChar); }); if (!touchMode) ci.focus({ preventScroll: true }); }
+      document.querySelectorAll('[data-port]').forEach(cv => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 32, 32); c.drawImage(charPortrait(cv.dataset.port), 0, 0); }); },
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() { const v = $('vol'); v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); },
   };
@@ -203,8 +211,13 @@ const UI = (() => {
       case 'chars': Audio2.click(); selChar = Save.d.char || ''; show('chars'); break;
       case 'char': Audio2.click(); selChar = v; show('chars'); break;
       case 'charlock': Audio2.deny(); toast('Piloto ainda bloqueado'); break;
+      case 'charcode': { // código do piloto secreto
+        const ch = CHAR_BY_ID[v], inp = $('ccode'), dig = inp ? inp.value.trim().toUpperCase() : '';
+        if (ch && ch.secret && dig === ch.code) { Save.d.codes = Save.d.codes || {}; Save.d.codes[ch.id] = 1; Save.store(); Audio2.medal(3); toast(ch.name + ' liberada'); show('chars'); }
+        else { Audio2.deny(); toast(dig ? 'Código errado' : 'Digite o código'); if (inp) { inp.value = ''; inp.focus(); } }
+      } break;
       case 'charok': { // o piloto traz o carro: não há troca
-        const ch = CHAR_BY_ID[v]; Save.d.char = ch.id; Save.d.car = ch.car; Save.d.owned[ch.car] = 1; Save.d.paint[ch.car] = ch.paint; Save.store(); Audio2.click();
+        const ch = CHAR_BY_ID[v]; if (!charOpen(ch)) break; Save.d.char = ch.id; Save.d.car = ch.car; Save.d.owned[ch.car] = 1; Save.d.paint[ch.car] = ch.paint; Save.store(); Audio2.click();
         const ns = firstStage(); if (!Save.d.seen.help) show('help', ns.id); else startStage(ns.id);
       } break;
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
@@ -249,6 +262,7 @@ const UI = (() => {
   function startStage(id) {
     const st = STAGE_BY_ID[id];
     lastStage = st; results = null;
+    { const pc = CHAR_BY_ID[Save.d.char]; G.guia = !!(charOpen(pc) && pc.guia); }
     show(''); $('hud').hidden = true;
     $('l-ss').textContent = st.country.rally + ' · SS' + (st.si + 1) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
@@ -298,7 +312,7 @@ const UI = (() => {
   U.hud = (G, dt) => {
     ang += dt * 0.9;
     const tc = $('turn'), cc = $('ccar');
-    if (cc && CHAR_BY_ID[selChar]) drawCar(cc, CHAR_BY_ID[selChar].car, CHAR_BY_ID[selChar].paint, ang);
+    if (cc && charOpen(CHAR_BY_ID[selChar])) drawCar(cc, CHAR_BY_ID[selChar].car, CHAR_BY_ID[selChar].paint, ang);
     if (tc) { if (screen === 'champ') { const m = getModel('trophy'); bakeModel(m, 96); const c = tc.getContext('2d'); c.clearRect(0, 0, 96, 72); drawBaked(c, m, 48, 52, ang); } else drawCar(tc, CARS[garageIdx].id, Save.d.paint[CARS[garageIdx].id] || 0, ang); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
     pollPad();
@@ -398,13 +412,14 @@ const UI = (() => {
   const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb' };
   function bindInput() {
     window.addEventListener('keydown', (e) => {
+      if (e.target && e.target.tagName === 'INPUT' && e.code !== 'Escape') return; // digitando o código de um piloto
       const k = KEYMAP[e.code];
       const racing = G.state === 'race';
       if (k && (racing || G.state === 'paused')) { keys[k] = true; e.preventDefault(); if (touchMode && racing) { /* keyboard on a touch laptop: keep pads */ } }
       if (e.repeat) return;
       if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) pause(); else if (G.state === 'paused' && screen === 'pause') resume(); else if (screen && screen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
       else if (e.code === 'KeyR' && racing) { resetCar(G.run, 0); toast('Carro recolocado'); }
-      else if (e.code === 'KeyC' && racing) { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
+      else if (e.code === 'KeyC' && racing) { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Câmera suave', tight: 'Câmera colada', fixed: 'Câmera fixa' })[set().cam]); }
       Audio2.init();
     });
     window.addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
