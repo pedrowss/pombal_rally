@@ -8,6 +8,7 @@
 const GEO = {};
 const GEO_UPM = 6; // unidades do jogo por metro
 const GEO_CALC = 7; // largura da calçada, em unidades
+const GEO_LARG = 1.12; // todas as ruas um pouco mais largas que no mapa, para dar folga ao volante
 const GEO_ALT = { mall: 20, mercado: 15, escola: 12, hospital: 14, predio: 12, telheiro: 7 }; // altura desenhada de cada tipo de prédio
 
 // rota em metros -> roteiro de buildTrack
@@ -29,12 +30,18 @@ function geoScript(def) {
   let carry = 0, acc = 0, pi = 0;
   for (let i = 0; i < n - 1; i++) {
     const tc = def.trechos.find(t => t.i === i);
-    if (tc) { tok.push('w' + Math.round(Math.max(tc.larg, 7) * upm)); tok.push('n' + nomes.length); nomes.push(tc.nome); }
+    if (tc) { tok.push('w' + Math.round(Math.max(tc.larg, 7) * upm * GEO_LARG)); tok.push('n' + nomes.length); nomes.push(tc.nome); }
     if (pi < parc.length && acc + seg[i] / 2 >= parc[pi]) { tok.push('c'); pi++; }
     acc += seg[i];
     // reta de comprimento exato, para a pista não se afastar do mapa
     const len = seg[i] - T[i] - T[i + 1] + carry;
-    if (len >= 1.5) { tok.push('e' + len.toFixed(2)); carry = 0; } else carry = len;
+    if (len >= 1.5) {
+      // reta comprida ganha quebra-molas: um a cada 110 m, mais ou menos, longe das esquinas
+      const nq = len > 620 ? Math.min(4, Math.round(len / 660)) : 0;
+      if (nq) { for (let k = 0; k <= nq; k++) { tok.push('e' + (len / (nq + 1)).toFixed(2)); if (k < nq) tok.push('j'); } }
+      else tok.push('e' + len.toFixed(2));
+      carry = 0;
+    } else carry = len;
     if (R[i + 1] > 0) tok.push((turn[i + 1] > 0 ? 'r' : 'l') + (Math.abs(turn[i + 1]) * 180 / Math.PI).toFixed(2) + ',' + R[i + 1].toFixed(1));
   }
   def.nomes = nomes;
@@ -68,11 +75,11 @@ function geoAttach(W) {
   const rot = tr.a[tr.startI] - Math.atan2(-(P1[1] - P0[1]), P1[0] - P0[0]);
   const c = Math.cos(rot), s = Math.sin(rot), ox = tr.x[tr.startI], oy = tr.y[tr.startI];
   const xf = (p) => { const x = (p[0] - P0[0]) * upm, y = -(p[1] - P0[1]) * upm; return [ox + x * c - y * s, oy + x * s + y * c]; };
-  const g = W.geo = { def, upm, rot, xf, segs: [], ruas: [], areas: [], predios: [], setas: [], grid: new Map(), GC: 192 };
+  const g = W.geo = { def, upm, rot, xf, segs: [], ruas: [], areas: [], predios: [], setas: [], buracos: [], lombadas: [], grid: new Map(), GC: 192 };
   const caixa = (o, pts, pad) => { o.x0 = o.y0 = 1e9; o.x1 = o.y1 = -1e9; for (const p of pts) { o.x0 = Math.min(o.x0, p[0] - pad); o.x1 = Math.max(o.x1, p[0] + pad); o.y0 = Math.min(o.y0, p[1] - pad); o.y1 = Math.max(o.y1, p[1] + pad); } return o; };
   // kind: 0 rua, 1 água, 2 trilho, 3 calçadão
   const linha = (o, kind) => {
-    const pts = o.pts.map(xf), hw = o.larg * upm / 2;
+    const pts = o.pts.map(xf), hw = o.larg * upm / 2 * (kind === 0 ? GEO_LARG : 1);
     if (kind === 0 || kind === 3) g.ruas.push({ nome: o.nome, hw, pts, ponte: o.ponte || 0, ped: kind === 3 });
     for (let i = 0; i < pts.length - 1; i++) {
       const sg = { ax: pts[i][0], ay: pts[i][1], bx: pts[i + 1][0], by: pts[i + 1][1], hw, kind, ponte: o.ponte || 0 };
@@ -106,6 +113,8 @@ function geoAttach(W) {
   }
   // nome das ruas ao longo da pista
   tr.names = tr.marks.filter(m => m.t === 'name').map(m => ({ i: m.i, nome: def.nomes[m.k] })).filter(m => m.nome);
+  // quebra-molas: onde o roteiro marcou um salto
+  for (const m of tr.marks) if (m.t === 'jump') g.lombadas.push({ x: tr.x[m.i], y: tr.y[m.i], ca: Math.cos(tr.a[m.i]), sa: Math.sin(tr.a[m.i]), hw: tr.w[m.i], i: m.i });
   // setas pintadas no asfalto antes de cada esquina: indicam o trajeto sem fechar a rua
   for (const n of tr.notes) if (n.kind === 'turn' && n.sev <= 3) {
     const i = Math.max(tr.startI + 2, n.i - 11);
@@ -170,7 +179,10 @@ function geoChunk(g, x0, y0, S) {
   for (const a of g.areas) if (!(a.x1 < x0 || a.x0 > x0 + S || a.y1 < y0 || a.y0 > y0 + S)) areas.push(a);
   for (const b of g.predios) if (!(b.x1 + 8 < x0 || b.x0 - 2 > x0 + S || b.y1 + 6 < y0 || b.y0 > y0 + S)) predios.push(b);
   for (const s of g.setas) if (!(s.x + 22 < x0 || s.x - 22 > x0 + S || s.y + 22 < y0 || s.y - 22 > y0 + S)) setas.push(s);
-  return segs.length || areas.length || predios.length ? { segs, areas, predios, setas } : null;
+  const sobre = [];
+  for (const b of g.buracos) if (!(b.x + b.r + 2 < x0 || b.x - b.r - 2 > x0 + S || b.y + b.r + 2 < y0 || b.y - b.r - 2 > y0 + S)) sobre.push(b);
+  for (const l of g.lombadas) if (!(l.x + l.hw + 6 < x0 || l.x - l.hw - 6 > x0 + S || l.y + l.hw + 6 < y0 || l.y - l.hw - 6 > y0 + S)) sobre.push(l);
+  return segs.length || areas.length || predios.length || sobre.length ? { segs, areas, predios, setas, sobre } : null;
 }
 const GEO_COR = {
   terra: [0xb89c6c, 0xc2a878, 0xcdb486, 0xd6bf93], grama: [0x4c8439, 0x578f40, 0x639c48, 0x70a851],
@@ -292,11 +304,45 @@ function geoPix(gc, wx, wy, col, hp, seed) {
   return col;
 }
 
+// o que é pintado por cima do asfalto da rota: buracos e quebra-molas
+function geoSobre(gc, wx, wy, col, hp) {
+  for (let k = 0; k < gc.sobre.length; k++) {
+    const o = gc.sobre[k], dx = wx - o.x, dy = wy - o.y;
+    if (o.r) { // buraco: borda irregular, fundo escuro
+      const d = Math.hypot(dx, dy) + ((hp & 7) - 3.5) * 0.5;
+      if (d < o.r - 2) col = (hp & 3) ? 0x23201c : 0x39332c; else if (d < o.r) col = (hp & 1) ? 0x1a1816 : 0x6a655c;
+    } else { // quebra-mola: faixa amarela e preta de um lado ao outro
+      const u = dx * o.ca + dy * o.sa, v = -dx * o.sa + dy * o.ca;
+      if (u > -3.2 && u < 3.2 && v > -o.hw + 1 && v < o.hw - 1) col = ((Math.floor((v + 400) / 6) & 1) ? 0xf2c230 : 0x1d1d24);
+      else if (u >= 3.2 && u < 6 && Math.abs(v) < o.hw - 1) col = shadeCol(col, 0.78);
+    }
+  }
+  return col;
+}
+function geoBuraco(g, x, y) { for (let k = 0; k < g.buracos.length; k++) { const b = g.buracos[k], dx = x - b.x, dy = y - b.y; if (dx * dx + dy * dy < b.r * b.r) return true; } return false; }
+
 // casas ao longo das ruas, pontes, prédios, e o que há nas praças, campos e quadras
 function geoScenery(W, h) {
   const g = W.geo, th = W.theme.geo || {}, tr = W.track, rnd = h.rnd, Q = { i: -1, fi: 0, d: 0, ad: 1e9 };
   const dim = (name) => { const m = getModel(name, W.night), c = m.def.col; return Array.isArray(c) ? [c[0] * 2, c[1] * 2] : [m.sw, m.sh]; };
   const longe = (x, y, min) => { trackQuery(tr, x, y, Q); return Q.i < 0 || Q.ad - tr.w[Q.i] >= min; };
+  const parados0 = th.parados || [];
+  // --- obstáculos nas retas da rota: buraco, cones, pedestre, bicicleta, carro parado.
+  // Ficam sempre de um lado, deixando o meio livre: quem vem colado na guia tem de desviar.
+  {
+    const P = { x: 0, y: 0, a: 0 }, at = (fi, off) => trackPoint(tr, clamp(fi, 0, tr.n - 1.001), off, P), reto = (i) => { for (let k = -12; k <= 16; k += 4) if (Math.abs(tr.k[clamp(i + k, 0, tr.n - 1)]) > 1 / 500) return false; return true; };
+    const saltos = tr.marks.filter(m => m.t === 'jump').map(m => m.i), obst = th.obstaculos || [];
+    let lado = rnd() < 0.5 ? -1 : 1;
+    if (obst.length) for (let i = tr.startI + 70 + ((rnd() * 30) | 0); i < tr.finishI - 60; i += 48 + ((rnd() * 40) | 0)) {
+      if (!reto(i) || saltos.some(s => Math.abs(s - i) < 18)) continue;
+      const hw = tr.w[i], tipo = h.pick(obst); lado = -lado;
+      if (tipo === 'buraco') { at(i, lado * hw * 0.46); g.buracos.push({ x: P.x, y: P.y, r: 7 + rnd() * 3.5 }); }
+      else if (tipo === 'cones') { for (let k = 0; k < 3; k++) { at(i + k * 3.5, lado * (hw - 4 - k * hw * 0.2)); h.add('cone', P.x, P.y, 0, { force: 1 }); } }
+      else if (tipo === 'pedestre') { at(i, lado * hw * 0.55); h.person(P.x, P.y, P.a + lado * Math.PI / 2); }
+      else if (tipo === 'bicicleta') { at(i, lado * hw * 0.6); h.add('br_bicicleta', P.x, P.y, P.a + (rnd() < 0.5 ? 0 : Math.PI), { force: 1 }); }
+      else if (tipo === 'parado' && parados0.length) { at(i, lado * (hw - 9)); h.add(h.pick(parados0), P.x, P.y, P.a + (lado > 0 ? 0 : Math.PI), { force: 1 }); at(i - 6, lado * (hw - 9)); h.add('cone', P.x, P.y, 0, { force: 1 }); at(i - 9, lado * (hw - 5)); h.add('cone', P.x, P.y, 0, { force: 1 }); }
+    }
+  }
   // --- prédios: batentes invisíveis em volta da planta, para o carro não atravessar
   for (const b of g.predios) for (let i = 0; i < b.pts.length; i++) {
     const p = b.pts[i], q = b.pts[(i + 1) % b.pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(L / 9));

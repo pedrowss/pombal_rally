@@ -23,6 +23,7 @@ const COUNTRIES = [
       geo: {
         casas: [['br_casa_telha0', 4], ['br_casa_telha1', 4], ['br_casa_telha2', 3], ['br_sobrado', 2], ['br_casa_laje', 3], ['br_casa_tijolo', 2], ['br_galpao', 0.25]],
         fundos: [['br_puxadinho', 3], ['br_cobertura', 2], ['br_casa_laje', 1]],
+        obstaculos: [['buraco', 3], ['cones', 2], ['pedestre', 2], ['bicicleta', 2], ['parado', 1.5]],
         poste: 'br_poste', guarda: 'rail', parados: [['parked0', 1], ['parked1', 1], ['parked2', 1], ['parked3', 1], ['parked4', 1]],
         arvores: [['stonepine', 3], ['palm1', 2], ['palm2', 1], ['poplar', 1]], praca: [['bench', 3], ['br_poste', 1]],
       },

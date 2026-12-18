@@ -29,8 +29,17 @@ FASES = [{
     "osm": "mapas/osm-shopping/bangu.json",
     "saida": "src/js/21_geo_br2.js",
     "mao_unica": True,       # rota de carro do Google: respeita a mão das ruas
-    "paradas": [(-22.8624105, -43.4693094), (-22.864289, -43.4667539), (-22.8701716, -43.4667627),
-                (-22.8702852, -43.4695296), (-22.8772618, -43.4730881), (-22.8767428, -43.4664901)],
+    # as 6 paradas do Google, mais quatro desvios por ruas paralelas para quebrar as retas longas.
+    # Os desvios foram achados por busca no mapa (a rota não pode passar perto de si mesma).
+    "paradas": [(-22.8624105, -43.4693094),
+                (-22.8617693, -43.4674369), (-22.862261, -43.4666845),       # desvio na Ary Franco
+                (-22.864289, -43.4667539),
+                (-22.8670306, -43.4650154), (-22.8681154, -43.4649899),      # desvio na Maria Estrela / R. Ceres
+                (-22.8701716, -43.4667627), (-22.8702852, -43.4695296),
+                (-22.8710901, -43.4675654), (-22.8721352, -43.4677376),      # desvio na Estr. do Engenho
+                (-22.8772618, -43.4730881),
+                (-22.8769959, -43.4709833), (-22.8769754, -43.4700732),      # desvio na R. da Fábrica
+                (-22.8767428, -43.4664901)],
     "margem": 150,
 }]
 
@@ -119,6 +128,14 @@ def gera(F, d):
                 del pts[rm]; del ruas[min(rm - 1, len(ruas) - 1)]
                 mudou = True; break
     total = sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+    if F.get("so_rota"):     # usado pela busca de desvios: só a rota, sem montar o entorno
+        am = []
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            k = max(1, int(math.hypot(bx - ax, by - ay) / 12))
+            for j in range(k + 1): am.append((ax + (bx - ax) * j / k, ay + (by - ay) * j / k))
+        ac = [0]
+        for i in range(1, len(am)): ac.append(ac[-1] + math.dist(am[i], am[i - 1]))
+        return total, sum(1 for i in range(0, len(am), 2) for j in range(i + 2, len(am), 2) if ac[j] - ac[i] > 150 and math.dist(am[i], am[j]) < 25), pts
     trechos = []
     segs_c = [(P[a], P[b], w["id"]) for w in carro for a, b in zip([n for n in w["nodes"] if n in P], [n for n in w["nodes"] if n in P][1:])]
     def via_perto(x, y, ang):

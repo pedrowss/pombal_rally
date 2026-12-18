@@ -262,7 +262,7 @@ const UI = (() => {
   function startStage(id) {
     const st = STAGE_BY_ID[id];
     lastStage = st; results = null;
-    { const pc = CHAR_BY_ID[Save.d.char]; G.guia = !!(charOpen(pc) && pc.guia); }
+    { const pc = CHAR_BY_ID[Save.d.char]; G.guia = !!(charOpen(pc) && pc.guia); G.fura = !!(charOpen(pc) && pc.fura); }
     show(''); $('hud').hidden = true;
     $('l-ss').textContent = st.country.rally + ' · SS' + (st.si + 1) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;

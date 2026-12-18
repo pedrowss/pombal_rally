@@ -85,6 +85,7 @@ function buildCarVox(sp, pt, o) {
       v.set(x, y, z, c);
     }
   }
+  if (pt.sirene) { const mx = Math.round((sp.cab0 + sp.cab1) / 2), my = Math.floor(W / 2); v.box(mx - 1, 2, roof + 1, mx + 1, my, roof + 2, 0xe0262c, 2); v.box(mx - 1, my, roof + 1, mx + 1, W - 2, roof + 2, 0x2c6cf0, 2); v.box(mx - 1, my - 1, roof + 1, mx + 1, my + 1, roof + 2, 0xf2f0ea, 2); }
   // wheels
   for (const wx of [sp.wr, sp.wf]) for (const y of [0, W - 1]) {
     const h = 2 + lift;

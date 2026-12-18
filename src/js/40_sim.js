@@ -134,6 +134,7 @@ function stepCar(run, car, inp, dt, fx) {
 
 const _carC = [-8, 0, 8];
 function collideCar(run, car, fx) {
+  if (run.atravessa > 0) return; // a viatura forçou a passagem
   const W = run.W, GC = W.GC;
   const gx0 = Math.floor((car.x - 34 - W.gx0) / GC), gx1 = Math.floor((car.x + 34 - W.gx0) / GC);
   const gy0 = Math.floor((car.y - 34 - W.gy0) / GC), gy1 = Math.floor((car.y + 34 - W.gy0) / GC);
@@ -177,7 +178,7 @@ function collideCar(run, car, fx) {
               break;
             }
           }
-          car.x += nx * pen; car.y += ny * pen;
+          car.x += nx * pen; car.y += ny * pen; car.tocou = 1;
           const vn = car.vx * nx + car.vy * ny;
           if (vn < 0) {
             const tx = -ny, ty = nx, vt = car.vx * tx + car.vy * ty;
@@ -230,6 +231,12 @@ function stepRun(run, inp, fx) {
   }
   const pfi = car.fi;
   stepCar(run, car, inp, dt, fx);
+  if (run.fura) { // viatura: parada contra um obstáculo e insistindo no acelerador, passa por dentro dele
+    if (run.atravessa > 0) run.atravessa -= dt;
+    else if (car.tocou && inp.thr > 0.5 && car.speed < 45) { run.forca = (run.forca || 0) + dt; if (run.forca > 0.7) { run.atravessa = 2.4; run.forca = 0; if (fx) fx.msg('Abrindo caminho'); } }
+    else run.forca = Math.max(0, (run.forca || 0) - dt * 0.6);
+    car.tocou = 0;
+  }
   if (run.state === 'run') {
     if (car.speed > run.topSpeed) run.topSpeed = car.speed;
     if (car.air) run.airT += dt;

@@ -28,6 +28,11 @@ const CHARS = [
     desc: 'Com a princesa no volante, o carro conhece o caminho: ele vira sozinho e freia antes das curvas. É só acelerar e aproveitar o passeio.',
     stats: [2, 3, 5, 4], car: 'pikku', veic: 'O carro dela', carDesc: 'Hatch cor-de-rosa com faixa dourada. Segue o trajeto por conta própria, para qualquer lado que você aperte.',
     paintDef: { body: 0xf28ab8, acc: 0xf6d04a, acc2: 0xfdf0f6, style: 'center' } },
+  // a viatura força a passagem: parada contra um obstáculo, se insistir no acelerador, atravessa
+  { id: 'policia', name: 'Puliça', tag: 'Olha o distintivo!', fura: true,
+    desc: 'Topete, óculos escuros, corrente de ouro e a carteira com o distintivo sempre na mão. Não aceita ficar preso atrás de nada: se a rua trava, ele mostra o distintivo, insiste e passa.',
+    stats: [4, 4, 2, 3], car: 'tundra', veic: 'A viatura dele', carDesc: 'Viatura azul com faixa branca e sirene no teto. Na primeira batida ela para; segurando o acelerador, atravessa o obstáculo.',
+    paintDef: { body: 0x1f4fb0, acc: 0xf2f0ea, acc2: 0xf2f0ea, style: 'side', sirene: 1 } },
 ];
 // um piloto secreto só vale depois de liberado com o código (fica guardado no save)
 function charOpen(c) { return !!c && !c.locked && (!c.secret || !!(Save.d.codes && Save.d.codes[c.id])); }
@@ -95,6 +100,27 @@ function charPortrait(key) {
     // coroa dourada com pedras
     px(11, 5, 10, 3, ouro); px(11, 3, 2, 2, ouro); px(15, 2, 2, 3, ouro); px(19, 3, 2, 2, ouro); px(11, 7, 10, 1, 0xd9ae2e);
     px(12, 6, 1, 1, 0xe2452b); px(16, 6, 1, 1, 0x2c8fd8); px(19, 6, 1, 1, 0xe2452b);
+  } else if (id === 'policia') {
+    // fundo verde de jardim, com as luzes da sirene nos cantos
+    for (let y = 0; y < N; y++) px(0, y, N, 1, y < 12 ? 0x2f7a4a : y < 22 ? 0x3a8a54 : 0x4a9a5e);
+    for (let y = 0; y < 7; y++) { px(0, y, 7 - y, 1, 0xc7352e); px(N - 7 + y, y, 7 - y, 1, 0x2c6cf0); }
+    const pele = 0xe0b088, sombra = 0xc4946c, cabelo = 0x1c1a22, colete = 0x1d1d24, ouro = 0xf6d04a;
+    // ombros: camisa branca e colete preto aberto, corrente de ouro
+    ell(16, 34, 15, 10, 0xf2f0ea); px(2, 26, 9, 6, colete); px(21, 26, 9, 6, colete); px(11, 28, 1, 4, colete); px(20, 28, 1, 4, colete);
+    px(13, 25, 6, 2, 0xdcd8cc); px(13, 27, 1, 2, ouro); px(18, 27, 1, 2, ouro); px(14, 29, 1, 1, ouro); px(17, 29, 1, 1, ouro); px(15, 30, 2, 1, ouro);
+    // pescoço e rosto cheio
+    px(12, 19, 8, 7, sombra); px(13, 19, 6, 6, pele);
+    ell(16, 13.5, 7.2, 7.6, pele); ell(16, 13.5, 7.2, 7.6, sombra, (x, y) => x > 21);
+    px(8, 13, 1, 3, sombra); px(23, 13, 1, 3, sombra);
+    // topete escuro, alto
+    ell(16, 6.5, 8, 4.6, cabelo); px(8, 8, 2, 5, cabelo); px(22, 8, 2, 5, cabelo); px(12, 3, 6, 1, 0x34303e); px(10, 5, 3, 1, 0x34303e);
+    // óculos escuros grandes
+    px(9, 11, 6, 4, 0x101014); px(17, 11, 6, 4, 0x101014); px(15, 12, 2, 1, 0x101014); px(8, 12, 1, 1, 0x101014); px(23, 12, 1, 1, 0x101014);
+    px(10, 12, 2, 1, 0x5a6a8a); px(18, 12, 2, 1, 0x5a6a8a);
+    // nariz e sorriso aberto
+    px(15, 15, 2, 2, sombra); px(12, 18, 8, 2, 0x7a2a2a); px(13, 18, 6, 1, 0xf2f0ea); px(11, 17, 1, 1, 0x7a2a2a); px(20, 17, 1, 1, 0x7a2a2a);
+    // a carteira com o distintivo, erguida na frente
+    px(2, 15, 3, 3, pele); px(1, 17, 7, 9, 0x16161c); px(2, 18, 5, 7, 0x24242c); px(3, 19, 3, 3, ouro); px(4, 20, 1, 1, 0xd9ae2e); px(3, 23, 3, 1, 0x8a8a92);
   } else if (id === 'c790') {
     // fundo: amarelo de ponto de ônibus, com a lateral de um ônibus passando atrás
     for (let y = 0; y < N; y++) px(0, y, N, 1, y < 12 ? 0xf2c230 : y < 22 ? 0xe9b62a : 0xd9a524);

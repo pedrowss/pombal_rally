@@ -87,6 +87,7 @@ function stepGame(dt) {
   G.time += dt;
   G.acc += Math.min(dt, 0.1);
   const inp = G.input, car0 = run.car;
+  run.fura = !!G.fura && !G.attract;
   // the physics runs in fixed steps; the picture shows a blend of the last two steps so it never stutters against the screen's own rhythm
   if (car0._lerp) { if (car0.x === car0._lx && car0.y === car0._ly) { car0.x = car0._rx; car0.y = car0._ry; car0.a = car0._ra; } car0._lerp = false; } // untouched since the last picture: put the true position back (a reset in between keeps its own)
   while (G.acc >= DT) {

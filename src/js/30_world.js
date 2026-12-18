@@ -87,6 +87,7 @@ function surfaceAt(W, x, y, hintFi, out) {
     const l = lakeAt(W, x, y, q.ad);
     if (l > 0) { if (W.theme.frozen) surf = SURF.ice; else out.water = l > 0.006 ? 2 : 1; }
   }
+  if (out.on && W.geo && W.geo.buracos.length && geoBuraco(W.geo, x, y)) surf = SURF.rough; // buraco: o carro perde velocidade e sacode
   out.shoulder = surf === -1;
   out.surf = surf === -1 ? (out.on ? surf : tr.surf[q.i]) : surf;
   return out;
@@ -277,6 +278,7 @@ function renderChunk(W, cx, cy) {
           }
         }
       }
+      if (gc && gc.sobre.length) col = geoSobre(gc, wx, wy, col, hp);
       const p = (py * S + px) * 4;
       data[p] = col >> 16; data[p + 1] = (col >> 8) & 255; data[p + 2] = col & 255; data[p + 3] = 255;
     }

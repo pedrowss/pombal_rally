@@ -43,6 +43,14 @@ def('br_alambrado', { N: 48, col: [8, 1] }, () => {
   for (let z = 0; z < 11; z++) for (let x = 0; x < 16; x++) if ((x + z) % 2 === 0 && !v.get(x, 0, z)) v.set(x, 0, z, 0x98a096);
   return v;
 });
+// bicicleta encostada na rua: cai se o carro encostar
+def('br_bicicleta', { N: 32, col: 2.6, knock: true }, () => {
+  const v = new Vox(15, 3, 9), P = 0x1d1d24, Q = 0xd0362e;
+  for (const cx of [3, 11]) for (let a = 0; a < 16; a++) { const x = Math.round(cx + Math.cos(a / 16 * TAU) * 2.6), z = Math.round(3 + Math.sin(a / 16 * TAU) * 2.6); v.set(x, 1, z, P); }
+  v.line(3, 1, 3, 7, 1, 6, Q); v.line(7, 1, 6, 11, 1, 3, Q); v.line(5, 1, 6, 9, 1, 6, Q); v.line(7, 1, 3, 7, 1, 6, Q); v.line(3, 1, 3, 7, 1, 3, Q);
+  v.box(4, 1, 7, 7, 2, 8, 0x3a2a20); v.box(10, 0, 7, 11, 3, 8, 0x8a8a92); v.set(10, 1, 6, 0x8a8a92);
+  return v;
+});
 // poste de concreto com transformador e braço de luz
 def('br_poste', { N: 24, col: 1.2, night: true }, (night) => {
   const v = new Vox(9, 5, 26);
