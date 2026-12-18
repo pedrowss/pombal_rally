@@ -23,13 +23,14 @@ const COUNTRIES = [
       geo: {
         casas: [['br_casa_telha0', 4], ['br_casa_telha1', 4], ['br_casa_telha2', 3], ['br_sobrado', 2], ['br_casa_laje', 3], ['br_casa_tijolo', 2], ['br_galpao', 0.25]],
         fundos: [['br_puxadinho', 3], ['br_cobertura', 2], ['br_casa_laje', 1]],
-        poste: 'br_poste', parados: [['parked0', 1], ['parked1', 1], ['parked2', 1], ['parked3', 1], ['parked4', 1]],
+        poste: 'br_poste', guarda: 'rail', parados: [['parked0', 1], ['parked1', 1], ['parked2', 1], ['parked3', 1], ['parked4', 1]],
         arvores: [['stonepine', 3], ['palm1', 2], ['palm2', 1], ['poplar', 1]], praca: [['bench', 3], ['br_poste', 1]],
       },
       rail: 'rail',
     },
     stages: [
       { id: 'br1', name: 'Bangu', tod: 'day', weather: 'clear', blurb: 'Da Av. Maria Estrela à R. Ávila, por oito ruas do bairro.' },
+      { id: 'br2', name: 'Passeio no Shopping', tod: 'day', weather: 'clear', blurb: 'Da R. Bilbao ao Bangu Shopping, pelo viaduto, por cima do rio e da linha do trem.' },
     ],
   },
   {
@@ -176,8 +177,8 @@ const STAGES = [], STAGE_BY_ID = {};
 COUNTRIES.forEach((c, ci) => c.stages.forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; s.no = STAGES.length; s.script = STAGE_SCRIPTS[s.id]; STAGES.push(s); STAGE_BY_ID[s.id] = s; }));
 // rivals: pace factor against par, lower is quicker
 const RIVALS = [
-  { name: 'A. Virtanen', flag: 'fi', pace: 1.06 }, { name: 'L. Moretti', flag: 'it', pace: 1.11 }, { name: 'K. Odhiambo', flag: 'ke', pace: 1.17 },
-  { name: 'E. Lindqvist', flag: 'se', pace: 1.24 }, { name: 'G. Pryce', flag: 'wa', pace: 1.32 }, { name: 'Y. Benali', flag: 'ma', pace: 1.42 }, { name: 'H. Sato', flag: 'jp', pace: 1.55 },
+  { name: 'Catatau', flag: 'br', home: 'fi', pace: 1.06 }, { name: 'Gente Fina', flag: 'br', home: 'it', pace: 1.11 }, { name: 'Newton', flag: 'br', home: 'ke', pace: 1.17 },
+  { name: 'Dadinho', flag: 'br', home: 'se', pace: 1.24 }, { name: 'Fumaça', flag: 'br', home: 'wa', pace: 1.32 }, { name: 'Piscina', flag: 'br', home: 'ma', pace: 1.42 }, { name: 'Tonhão', flag: 'br', home: 'jp', pace: 1.55 },
 ];
 const POINTS = [25, 18, 15, 12, 10, 8, 6, 4];
 const TOD = {

@@ -232,6 +232,8 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .ccar canvas{width:168px;height:126px;image-rendering:pixelated;flex:none}.ccar b{display:block;font-family:var(--disp);font-weight:800;font-size:24px;text-transform:uppercase}.ccar p{margin:2px 0 0;font-size:13px}.ccar .pix{color:var(--mute)}
 .cvazio{padding:18px 0}
 @media (prefers-reduced-motion:reduce){.ccard{transition:none}}
+#h-rota{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(13,15,21,.82);color:var(--paper);border:2px solid var(--hot);border-radius:4px;padding:5px 12px 5px 8px;font-family:var(--disp);font-weight:800;font-size:20px;text-transform:uppercase}
+#h-rota svg{width:30px;height:30px;color:var(--hot);flex:none}
 </style>
 <div id="stage">
   <canvas id="game"></canvas>
@@ -245,6 +247,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
     <div id="h-notes"></div>
     <div id="h-count" hidden></div>
     <div id="h-wrong" hidden>Contramão</div>
+    <div id="h-rota" hidden><svg viewBox="0 0 24 24"><path d="M3 10h11V5l8 7-8 7v-5H3z" fill="currentColor"/></svg><span></span></div>
     <div id="h-surf" class="pix" hidden></div>
     <div id="touch" hidden>
       <button class="tb" id="t-left" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>

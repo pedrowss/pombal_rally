@@ -93,6 +93,7 @@ function buildTrack(script, baseSurf, baseW) {
     else if (c === 'v') zones.push({ t: 'village', i0: i, i1: i + Math.round(+arg / STEP) });
     else if (c === 'x') zones.push({ t: 'crowd', i0: i, i1: i + Math.round(+arg / STEP) });
     else if (c === 'n') marks.push({ t: 'name', i, k: +arg });
+    else if (c === 'e') { const n = Math.max(1, Math.round(+arg / STEP)), st = +arg / n; for (let k = 0; k < n; k++) { x += Math.cos(a) * st; y += Math.sin(a) * st; push(0); } } // reta de comprimento exato
     else if (c === 'm') marks.push({ t: 'land', i, model: p[0], side: p[1] === 'l' ? -1 : 1, off: +(p[2] || 60) });
   }
   const finishI = X.length - 1;

@@ -228,7 +228,7 @@ function renderChunk(W, cx, cy) {
             col = hv < 22 ? c[0] : hv < 44 ? c[2] : hv < 49 ? c[3] : c[1];
             if (vnoise(wx / 40, wy / 40, seed + 12) > 0.66) col = shadeCol(col, 0.9);
             if (Math.abs(au - half * 0.45) < 3.2 && ((hp >> 8) & 3) === 0) col = c[0];
-            if (ad > half - 3.4 && ad < half - 1.4 && ((hp >> 10) & 15) > 0) col = ROADS.tarmac.line;
+            if (!W.geo && ad > half - 3.4 && ad < half - 1.4 && ((hp >> 10) & 15) > 0) col = ROADS.tarmac.line;
             if (au < 0.95 && (s % 26) < 13 && ((hp >> 10) & 15) > 1) col = th.field === 'rice' ? 0xe0b040 : ROADS.tarmac.line;
           } else if (key === 'cobble') {
             const c = ROADS.cobble.c, ox = (wy >> 2) & 1 ? 2 : 0;
@@ -264,7 +264,7 @@ function renderChunk(W, cx, cy) {
           if ((dfS > -1.6 && dfS < 0) || (dfF > -1.6 && dfF < 0)) col = ((((u + 200) / 3) | 0) + (((s + 0.5) / 3) | 0)) & 1 ? 0x18181c : 0xf2f0ea;
           for (let j = 0; j < splits.length; j++) { const d = q.fi - splits[j]; if (d > -0.7 && d < 0) col = 0xf6c62c; }
           for (let j = 0; j < jumps.length; j++) { const d = q.fi - jumps[j]; if (d > -4 && d <= 0) col = shadeCol(col, 1.1 + (d + 4) * 0.035); else if (d > 0 && d < 3.5) col = shadeCol(col, 0.72 + d * 0.06); }
-        } else if (!wet) {
+        } else if (!wet && !W.geo) {
           const sedge = ad - half;
           if (key === 'tarmac' || key === 'cobble') {
             if (kerbs && key === 'tarmac' && Math.abs(tr.k[ti]) > 1 / 90 && sedge < 5.5) col = ((q.fi * STEP / 7) | 0) & 1 ? 0xd9372e : 0xf0ede4;
@@ -396,7 +396,7 @@ function placeScenery(W) {
   }
   // corners
   const tarmac = W.country.surf === 'tarmac';
-  for (const n of tr.notes) if (n.kind === 'turn') {
+  if (!W.geo) for (const n of tr.notes) if (n.kind === 'turn') {
     const mid = (n.i + n.i1) / 2, out = -n.dir;
     if (n.sev <= 3) {
       const cnt = n.hp ? 4 : 3;

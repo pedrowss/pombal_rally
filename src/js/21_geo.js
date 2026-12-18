@@ -1,12 +1,14 @@
 // ==== 21_geo.js ====
 // ---------- fases feitas a partir de um mapa real ----------
-// Uma fase "geo" vem de tools/osm2fase.py: a rota, as ruas do entorno, a água e as áreas
-// (praça, campo, quadra), tudo em metros, x para leste e y para norte, origem na largada.
-// Aqui a rota vira um roteiro comum (retas e arcos), e o entorno é levado para as
-// coordenadas do jogo para ser pintado no chão, sentido pela física e povoado de casas.
+// Uma fase "geo" vem de tools/osm2fase.py: a rota, as ruas do entorno, a água, os trilhos,
+// as áreas (praça, campo, quadra, estacionamento) e os prédios, tudo em metros, x para leste
+// e y para norte, origem na largada. Aqui a rota vira um roteiro comum (retas e arcos), e o
+// entorno é levado para as coordenadas do jogo para ser pintado no chão, sentido pela física
+// e povoado de casas.
 const GEO = {};
 const GEO_UPM = 6; // unidades do jogo por metro
 const GEO_CALC = 7; // largura da calçada, em unidades
+const GEO_ALT = { mall: 20, mercado: 15, escola: 12, hospital: 14, predio: 12, telheiro: 7 }; // altura desenhada de cada tipo de prédio
 
 // rota em metros -> roteiro de buildTrack
 function geoScript(def) {
@@ -17,7 +19,7 @@ function geoScript(def) {
   const turn = new Array(n).fill(0), R = new Array(n).fill(0), T = new Array(n).fill(0);
   for (let i = 1; i < n - 1; i++) {
     const d = angDiff(hd[i], hd[i - 1]), ad = Math.abs(d);
-    if (ad < 0.003) continue;
+    if (ad < 0.00002) continue;
     const want = (ad > 0.6 ? (def.raio || 7) : 45) * upm, tn = Math.tan(ad / 2);
     const t = Math.min(want * tn, seg[i - 1] * 0.45, seg[i] * 0.45);
     turn[i] = d; T[i] = t; R[i] = t / tn;
@@ -27,16 +29,35 @@ function geoScript(def) {
   let carry = 0, acc = 0, pi = 0;
   for (let i = 0; i < n - 1; i++) {
     const tc = def.trechos.find(t => t.i === i);
-    if (tc) { tok.push('w' + Math.round(tc.larg * upm)); tok.push('n' + nomes.length); nomes.push(tc.nome); }
+    if (tc) { tok.push('w' + Math.round(Math.max(tc.larg, 7) * upm)); tok.push('n' + nomes.length); nomes.push(tc.nome); }
     if (pi < parc.length && acc + seg[i] / 2 >= parc[pi]) { tok.push('c'); pi++; }
     acc += seg[i];
-    // o comprimento é arredondado para o passo da pista; a sobra passa para a reta seguinte
-    const len = seg[i] - T[i] - T[i + 1] + carry, q = Math.round(len / 4) * 4;
-    if (q >= 4) { tok.push('s' + q); carry = len - q; } else carry = len;
+    // reta de comprimento exato, para a pista não se afastar do mapa
+    const len = seg[i] - T[i] - T[i + 1] + carry;
+    if (len >= 1.5) { tok.push('e' + len.toFixed(2)); carry = 0; } else carry = len;
     if (R[i + 1] > 0) tok.push((turn[i + 1] > 0 ? 'r' : 'l') + (Math.abs(turn[i + 1]) * 180 / Math.PI).toFixed(2) + ',' + R[i + 1].toFixed(1));
   }
   def.nomes = nomes;
   return tok.join(' ');
+}
+
+// máscara de um texto curto, para escrever o nome no telhado de um prédio grande
+function geoTexto(txt) {
+  try {
+    const cv = makeCanvas(8 * txt.length + 8, 14), c = cv.getContext('2d');
+    c.font = 'bold 11px sans-serif'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+    const w = Math.min(cv.width, Math.ceil(c.measureText(txt).width) + 2);
+    c.fillText(txt, 1, 7);
+    const d = c.getImageData(0, 0, w, 14).data, m = new Uint8Array(w * 14);
+    let any = false;
+    for (let i = 0; i < w * 14; i++) if (d[i * 4 + 3] > 110) { m[i] = 1; any = true; }
+    return any ? { m, w, h: 14 } : null;
+  } catch (e) { return null; }
+}
+function geoPoly(p, x, y) {
+  let ins = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ins = !ins;
+  return ins;
 }
 
 // leva o entorno para as coordenadas do jogo e monta os índices de busca
@@ -47,29 +68,36 @@ function geoAttach(W) {
   const rot = tr.a[tr.startI] - Math.atan2(-(P1[1] - P0[1]), P1[0] - P0[0]);
   const c = Math.cos(rot), s = Math.sin(rot), ox = tr.x[tr.startI], oy = tr.y[tr.startI];
   const xf = (p) => { const x = (p[0] - P0[0]) * upm, y = -(p[1] - P0[1]) * upm; return [ox + x * c - y * s, oy + x * s + y * c]; };
-  const g = W.geo = { def, upm, rot, xf, segs: [], ruas: [], areas: [], grid: new Map(), GC: 192 };
+  const g = W.geo = { def, upm, rot, xf, segs: [], ruas: [], areas: [], predios: [], setas: [], grid: new Map(), GC: 192 };
+  const caixa = (o, pts, pad) => { o.x0 = o.y0 = 1e9; o.x1 = o.y1 = -1e9; for (const p of pts) { o.x0 = Math.min(o.x0, p[0] - pad); o.x1 = Math.max(o.x1, p[0] + pad); o.y0 = Math.min(o.y0, p[1] - pad); o.y1 = Math.max(o.y1, p[1] + pad); } return o; };
+  // kind: 0 rua, 1 água, 2 trilho, 3 calçadão
   const linha = (o, kind) => {
     const pts = o.pts.map(xf), hw = o.larg * upm / 2;
-    if (kind === 0) g.ruas.push({ nome: o.nome, hw, pts });
+    if (kind === 0 || kind === 3) g.ruas.push({ nome: o.nome, hw, pts, ponte: o.ponte || 0, ped: kind === 3 });
     for (let i = 0; i < pts.length - 1; i++) {
-      const sg = { ax: pts[i][0], ay: pts[i][1], bx: pts[i + 1][0], by: pts[i + 1][1], hw, kind };
-      sg.dx = sg.bx - sg.ax; sg.dy = sg.by - sg.ay; sg.l2 = sg.dx * sg.dx + sg.dy * sg.dy || 1;
+      const sg = { ax: pts[i][0], ay: pts[i][1], bx: pts[i + 1][0], by: pts[i + 1][1], hw, kind, ponte: o.ponte || 0 };
+      sg.dx = sg.bx - sg.ax; sg.dy = sg.by - sg.ay; sg.l2 = sg.dx * sg.dx + sg.dy * sg.dy || 1; sg.len = Math.sqrt(sg.l2);
       g.segs.push(sg);
     }
   };
-  for (const r of def.ruas) linha(r, 0);
+  for (const r of def.ruas) linha(r, r.ped ? 3 : 0);
   for (const a of def.agua || []) linha(a, 1);
+  for (const a of def.trilhos || []) linha(a, 2);
   for (const a of def.areas) {
-    if (a.pts) {
-      const pts = a.pts.map(xf); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-      g.areas.push({ t: a.tipo, pts, x0, y0, x1, y1 });
-    } else {
+    if (a.pts) { const pts = a.pts.map(xf); g.areas.push(caixa({ t: a.tipo, pts }, pts, 0)); }
+    else {
       const ctr = xf(a.c), ang = -a.ang * Math.PI / 180 + rot, hw = a.m[0] * upm, hh = a.m[1] * upm, rr = Math.hypot(hw, hh);
       g.areas.push({ t: a.tipo, cx: ctr[0], cy: ctr[1], hw, hh, ang, ca: Math.cos(ang), sa: Math.sin(ang), x0: ctr[0] - rr, y0: ctr[1] - rr, x1: ctr[0] + rr, y1: ctr[1] + rr });
     }
   }
-  // grade: cada célula guarda os trechos de rua e de água que passam por ela, com folga
+  for (const b of def.predios || []) {
+    const pts = b.pts.map(xf), h = GEO_ALT[b.tipo] || 12, o = caixa({ t: b.tipo, pts, h, nome: b.nome || '' }, pts, 0);
+    o.y0 -= h; // o telhado é desenhado h unidades acima da planta
+    let cx = 0, cy = 0; for (const p of pts) { cx += p[0]; cy += p[1]; } o.cx = cx / pts.length; o.cy = cy / pts.length - h;
+    if (b.nome && (b.tipo === 'mall' || b.tipo === 'mercado')) { o.txt = geoTexto(b.nome.toUpperCase()); o.esc = b.tipo === 'mall' ? 3 : 2; }
+    g.predios.push(o);
+  }
+  // grade: cada célula guarda os trechos de rua, água e trilho que passam por ela, com folga
   const GC = g.GC, pad = GEO_CALC + 24;
   for (const sg of g.segs) {
     const x0 = Math.floor((Math.min(sg.ax, sg.bx) - sg.hw - pad) / GC), x1 = Math.floor((Math.max(sg.ax, sg.bx) + sg.hw + pad) / GC);
@@ -77,65 +105,83 @@ function geoAttach(W) {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = x * 100003 + y; let l = g.grid.get(k); if (!l) { l = []; g.grid.set(k, l); } l.push(sg); }
   }
   // nome das ruas ao longo da pista
-  tr.names = tr.marks.filter(m => m.t === 'name').map(m => ({ i: m.i, nome: def.nomes[m.k] }));
+  tr.names = tr.marks.filter(m => m.t === 'name').map(m => ({ i: m.i, nome: def.nomes[m.k] })).filter(m => m.nome);
+  // setas pintadas no asfalto antes de cada esquina: indicam o trajeto sem fechar a rua
+  for (const n of tr.notes) if (n.kind === 'turn' && n.sev <= 3) {
+    const i = Math.max(tr.startI + 2, n.i - 11);
+    g.setas.push({ x: tr.x[i], y: tr.y[i], ca: Math.cos(tr.a[i]), sa: Math.sin(tr.a[i]), dir: n.dir });
+  }
 }
 
-const _gq = { e: 1e9, kind: 0 };
-// borda mais próxima entre os trechos de uma lista: e < 0 dentro da rua (ou da água)
+const _gq = { e: 1e9, ew: 1e9, er: 1e9, ponte: 0, ped: false, al: 0, ad: 0 };
+// borda mais próxima entre os trechos de uma lista. e: rua (< 0 dentro), ew: água, er: trilho.
+// Uma ponte por cima ganha de qualquer rua que passe por baixo.
 function geoEdge(list, x, y) {
-  let e = 1e9, kind = 0;
+  let e = 1e9, ew = 1e9, er = 1e9, eb = 1e9, ponte = 0, pb = 0, ped = false, al = 0, ad = 0;
   for (let i = 0; i < list.length; i++) {
     const sg = list[i];
     let t = ((x - sg.ax) * sg.dx + (y - sg.ay) * sg.dy) / sg.l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const ex = x - sg.ax - sg.dx * t, ey = y - sg.ay - sg.dy * t, d = Math.sqrt(ex * ex + ey * ey) - sg.hw;
-    if (d < e) { e = d; kind = sg.kind; }
+    const ex = x - sg.ax - sg.dx * t, ey = y - sg.ay - sg.dy * t, dd = Math.sqrt(ex * ex + ey * ey), d = dd - sg.hw;
+    if (sg.kind === 1) { if (d < ew) ew = d; }
+    else if (sg.kind === 2) { if (d < er) { er = d; al = t * sg.len; ad = dd; } }
+    else {
+      if (sg.ponte && d < eb && t > 0 && t < 1) { eb = d; pb = sg.ponte; }
+      if (d < e) { e = d; ponte = sg.ponte; ped = sg.kind === 3; }
+    }
   }
-  _gq.e = e; _gq.kind = kind;
+  if (eb < 3.5) { e = eb; ponte = pb; ped = false; }
+  _gq.e = e; _gq.ew = ew; _gq.er = er; _gq.ponte = ponte; _gq.ped = ped; _gq.al = al; _gq.ad = ad;
   return _gq;
 }
 function geoCell(g, x, y) { return g.grid.get(Math.floor(x / g.GC) * 100003 + Math.floor(y / g.GC)); }
 // o ponto está no asfalto de uma rua do entorno?
 function geoOnStreet(g, x, y) {
   const l = geoCell(g, x, y);
-  if (!l) return false;
-  const q = geoEdge(l, x, y);
-  return q.e <= 0 && q.kind === 0;
+  return !!l && geoEdge(l, x, y).e <= 0;
 }
 function geoInArea(a, x, y) {
   if (x < a.x0 || x > a.x1 || y < a.y0 || y > a.y1) return false;
-  if (a.pts) {
-    let ins = false; const p = a.pts;
-    for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ins = !ins;
-    return ins;
-  }
+  if (a.pts) return geoPoly(a.pts, x, y);
   const dx = x - a.cx, dy = y - a.cy, lx = dx * a.ca + dy * a.sa, ly = -dx * a.sa + dy * a.ca;
   return Math.abs(lx) <= a.hw && Math.abs(ly) <= a.hh;
 }
-// cenário sorteado não entra em rua, calçada, água nem área
+// planta do prédio ou o telhado desenhado acima dela
+function geoNoPredio(b, x, y, m) {
+  if (x < b.x0 - m || x > b.x1 + m || y < b.y0 - m || y > b.y1 + m) return false;
+  return geoPoly(b.pts, x, y) || geoPoly(b.pts, x, y + b.h) || (m > 0 && (geoPoly(b.pts, x + m, y) || geoPoly(b.pts, x - m, y) || geoPoly(b.pts, x, y - m) || geoPoly(b.pts, x, y + b.h + m)));
+}
+// cenário sorteado não entra em rua, calçada, água, trilho, área nem prédio
 function geoBlocked(g, x, y, r) {
   const l = geoCell(g, x, y);
-  if (l && geoEdge(l, x, y).e < GEO_CALC + 1 + r * 0.5) return true;
+  if (l) { const q = geoEdge(l, x, y); if (q.e < GEO_CALC + 1 + r * 0.5 || q.ew < 5 + r * 0.5 || q.er < 6 + r * 0.5) return true; }
   for (const a of g.areas) if (geoInArea(a, x, y)) return true;
+  for (const b of g.predios) if (geoNoPredio(b, x, y, 4 + r * 0.5)) return true;
   return false;
 }
 
 // o que cai dentro de um bloco de chão (chunk), para a pintura não varrer o mapa inteiro
 function geoChunk(g, x0, y0, S) {
-  const pad = GEO_CALC + 4, segs = [], areas = [];
+  const pad = GEO_CALC + 10, segs = [], areas = [], predios = [], setas = [];
   for (const sg of g.segs) {
     const m = sg.hw + pad;
     if (Math.max(sg.ax, sg.bx) + m < x0 || Math.min(sg.ax, sg.bx) - m > x0 + S || Math.max(sg.ay, sg.by) + m < y0 || Math.min(sg.ay, sg.by) - m > y0 + S) continue;
     segs.push(sg);
   }
   for (const a of g.areas) if (!(a.x1 < x0 || a.x0 > x0 + S || a.y1 < y0 || a.y0 > y0 + S)) areas.push(a);
-  return segs.length || areas.length ? { segs, areas } : null;
+  for (const b of g.predios) if (!(b.x1 + 8 < x0 || b.x0 - 2 > x0 + S || b.y1 + 6 < y0 || b.y0 > y0 + S)) predios.push(b);
+  for (const s of g.setas) if (!(s.x + 22 < x0 || s.x - 22 > x0 + S || s.y + 22 < y0 || s.y - 22 > y0 + S)) setas.push(s);
+  return segs.length || areas.length || predios.length ? { segs, areas, predios, setas } : null;
 }
 const GEO_COR = {
   terra: [0xb89c6c, 0xc2a878, 0xcdb486, 0xd6bf93], grama: [0x4c8439, 0x578f40, 0x639c48, 0x70a851],
   quadra: [0xa84f40, 0xb65a48, 0xc16552], borda: 0x6d87a6, linha: 0xf0ede4, calcada: [0x9a968c, 0xa8a499, 0xb3afa4], meiofio: 0xcfcbc0,
-  agua: [0x3f6a5a, 0x4c7a66, 0x5d8a72], margem: [0x8a8a80, 0x9c9c92],
+  agua: [0x3f6a5a, 0x4c7a66, 0x5d8a72], margem: [0x8a8a80, 0x9c9c92], brita: [0x6b6258, 0x756c61, 0x80766a], dormente: 0x4a3e34, trilho: 0xa8aeb6,
+  mureta: 0xd8d4c8, estac: [0x4a4c54, 0x52545c, 0x5a5c64],
+  telhado: { mall: [0xcfd3d6, 0xdadee1, 0xbfc4c8], mercado: [0xc4c8cc, 0xd0d4d8, 0xb4b9be], escola: [0xb9582a, 0xc8642e, 0xa84e24], hospital: [0xd8d8d2, 0xe4e4de, 0xc8c8c2], predio: [0x9c9a94, 0xa8a6a0, 0x8f8d88], telheiro: [0xa0a6aa, 0xb4babd, 0x90969a] },
+  parede: { mall: 0xe8dcc0, mercado: 0xd9a03a, escola: 0xe6d8b0, hospital: 0xcfd8dc, predio: 0xcfc8ba, telheiro: 0x6a6a6a },
+  faixa: { mall: 0x2f5fa8, mercado: 0xc7352e, escola: 0x3f6a4a, hospital: 0x3a8a8a, predio: 0x8a8478, telheiro: 0x5a5a5a },
 };
-// cor de um pixel do chão: áreas primeiro, depois água e ruas por cima
+// cor de um pixel do chão: áreas, depois água, trilhos e ruas, e por fim os prédios
 function geoPix(gc, wx, wy, col, hp, seed) {
   const C = GEO_COR, hv = hp & 255;
   for (let k = 0; k < gc.areas.length; k++) {
@@ -145,6 +191,13 @@ function geoPix(gc, wx, wy, col, hp, seed) {
       const v = vnoise(wx / 46, wy / 46, seed + 31), w2 = vnoise(wx / 11, wy / 11, seed + 32);
       if (v > 0.62 - w2 * 0.1) col = C.terra[(hv < 60 ? 0 : hv < 200 ? 1 : 2)];
       else col = C.grama[(w2 * 3.2 + (hv < 30 ? 1 : 0)) | 0];
+      continue;
+    }
+    if (a.t === 'estac') { // vagas pintadas em fileiras
+      col = C.estac[hv < 40 ? 0 : hv < 220 ? 1 : 2];
+      const u = ((wx % 96) + 96) % 96, v = ((wy % 16) + 16) % 16;
+      if ((u < 30 || (u >= 48 && u < 78)) && v < 1 && (hv & 3)) col = 0xdcd8cc;
+      if ((Math.abs(u - 30) < 1 || Math.abs(u - 78) < 1 || u < 1 || Math.abs(u - 48) < 1) && (hv & 7) > 1) col = 0xdcd8cc;
       continue;
     }
     const dx = wx - a.cx, dy = wy - a.cy, lx = dx * a.ca + dy * a.sa, ly = -dx * a.sa + dy * a.ca, ax = Math.abs(lx), ay = Math.abs(ly);
@@ -173,9 +226,24 @@ function geoPix(gc, wx, wy, col, hp, seed) {
   }
   if (gc.segs.length) {
     const q = geoEdge(gc.segs, wx, wy), e = q.e;
-    if (q.kind === 1) {
-      if (e < 0) { col = C.agua[e < -12 ? 0 : e < -5 ? 1 : 2]; if (((wx * 2 + wy + (hash2(wx >> 4, wy >> 4, seed + 2) & 7)) % 15) === 0) col = shadeCol(col, 1.2); }
-      else if (e < 4) col = C.margem[hv & 1];
+    if (q.ew < 4 && !(e < 0)) {
+      if (q.ew < 0) { col = C.agua[q.ew < -12 ? 0 : q.ew < -5 ? 1 : 2]; if (((wx * 2 + wy + (hash2(wx >> 4, wy >> 4, seed + 2) & 7)) % 15) === 0) col = shadeCol(col, 1.2); }
+      else col = C.margem[hv & 1];
+    }
+    if (q.er < 5 && !(e < 0)) { // linha de trem: brita, dormentes e os dois trilhos
+      col = C.brita[hv < 60 ? 0 : hv < 200 ? 1 : 2];
+      if (q.er < 0) { if ((q.al % 6) < 2.2) col = C.dormente; if (Math.abs(q.ad - 4.5) < 0.9) col = C.trilho; }
+    }
+    if (q.ponte) {
+      // ponte ou viaduto: pista, mureta clara e a sombra que cai no que passa por baixo
+      if (e < 0) {
+        const c = ROADS.tarmac.c;
+        col = hv < 22 ? c[0] : hv < 44 ? c[2] : hv < 49 ? c[3] : c[1];
+        if (q.ponte === 2 && e > -3 && (hv & 3)) col = ROADS.tarmac.line;
+      } else if (e < 3) col = (hv & 7) ? C.mureta : shadeCol(C.mureta, 0.88);
+      else if (e < (q.ponte === 2 ? 13 : 8)) col = shadeCol(col, 0.62);
+    } else if (q.ped) {
+      if (e < 0) { col = C.calcada[hv < 50 ? 2 : hv < 210 ? 1 : 0]; if ((((wx >> 3) + (wy >> 3)) & 1) === 0) col = shadeCol(col, 0.94); }
     } else if (e < 0) {
       const c = ROADS.tarmac.c;
       col = hv < 22 ? c[0] : hv < 44 ? c[2] : hv < 49 ? c[3] : c[1];
@@ -183,14 +251,67 @@ function geoPix(gc, wx, wy, col, hp, seed) {
     } else if (e < 1.4) col = C.meiofio;
     else if (e < GEO_CALC) { col = C.calcada[hv < 50 ? 0 : hv < 210 ? 1 : 2]; if (((wx + wy) & 7) === 0 && (hv & 1)) col = C.calcada[0]; }
   }
+  for (let k = 0; k < gc.predios.length; k++) {
+    const b = gc.predios[k];
+    if (wx < b.x0 - 2 || wx > b.x1 + 8 || wy < b.y0 || wy > b.y1 + 6) continue;
+    const topo = geoPoly(b.pts, wx, wy + b.h);
+    if (topo) {
+      const t = C.telhado[b.t] || C.telhado.predio;
+      col = t[hv < 30 ? 2 : hv < 225 ? 0 : 1];
+      // platibanda: a beira do telhado é mais escura
+      if (!geoPoly(b.pts, wx + 2, wy + b.h) || !geoPoly(b.pts, wx - 2, wy + b.h) || !geoPoly(b.pts, wx, wy + b.h + 2) || !geoPoly(b.pts, wx, wy + b.h - 2)) col = shadeCol(t[2], 0.82);
+      else if (b.t === 'mall' || b.t === 'mercado') {
+        // claraboias e máquinas de ar no telhado
+        const u = ((wx % 60) + 60) % 60, v = ((wy % 44) + 44) % 44;
+        if (u > 8 && u < 30 && v > 8 && v < 16) col = (u + v) & 1 ? 0x8fb8d4 : 0xa6cbe2;
+        else if (u > 40 && u < 50 && v > 26 && v < 36) col = (u === 41 || u === 49 || v === 27 || v === 35) ? 0x6a6f74 : 0x9aa0a8;
+        else if (v < 1) col = t[2];
+      } else if (b.t === 'escola' && ((wx + wy) % 3 === 0)) col = t[2];
+      else if (((wy % 9) + 9) % 9 < 1) col = t[2];
+      if (b.txt) { // o nome escrito no telhado
+        const tx = Math.floor((wx - b.cx) / b.esc + b.txt.w / 2), ty = Math.floor((wy - b.cy) / b.esc + b.txt.h / 2);
+        if (tx >= 0 && ty >= 0 && tx < b.txt.w && ty < b.txt.h && b.txt.m[ty * b.txt.w + tx]) col = C.faixa[b.t];
+      }
+    } else if (geoPoly(b.pts, wx, wy)) {
+      // parede de frente para a câmera, com uma faixa de cor e janelas
+      let d = 0; while (d < b.h && !geoPoly(b.pts, wx, wy + d + 1)) d++;
+      col = C.parede[b.t] || C.parede.predio;
+      if (d >= b.h - 3) col = C.faixa[b.t] || C.faixa.predio;
+      else if (b.t !== 'telheiro' && d > 2 && d < b.h - 5 && (((wx % 7) + 7) % 7) < 3) col = 0x2c3d57;
+      if (d < 1) col = shadeCol(col, 0.7);
+    } else if (geoPoly(b.pts, wx - 6, wy - 4)) col = shadeCol(col, 0.7); // sombra no chão
+  }
+  // setas do trajeto no asfalto
+  for (let k = 0; k < gc.setas.length; k++) {
+    const s = gc.setas[k], dx = wx - s.x, dy = wy - s.y;
+    if (dx > 22 || dx < -22 || dy > 22 || dy < -22) continue;
+    const u = dx * s.ca + dy * s.sa, v = (-dx * s.sa + dy * s.ca) * s.dir; // u: para a frente; v: para o lado da curva
+    const haste = u > -14 && u < 4 && Math.abs(v) < 1.6, braco = Math.abs(u - 4) < 1.6 && v > -1.6 && v < 9, ponta = v >= 9 && v < 15 && Math.abs(u - 4) < (15 - v) * 0.85;
+    if ((haste || braco || ponta) && (hv & 7)) col = 0xf2f0ea;
+  }
   return col;
 }
 
-// casas ao longo das ruas, e o que há nas praças, campos e quadras
+// casas ao longo das ruas, pontes, prédios, e o que há nas praças, campos e quadras
 function geoScenery(W, h) {
   const g = W.geo, th = W.theme.geo || {}, tr = W.track, rnd = h.rnd, Q = { i: -1, fi: 0, d: 0, ad: 1e9 };
   const dim = (name) => { const m = getModel(name, W.night), c = m.def.col; return Array.isArray(c) ? [c[0] * 2, c[1] * 2] : [m.sw, m.sh]; };
   const longe = (x, y, min) => { trackQuery(tr, x, y, Q); return Q.i < 0 || Q.ad - tr.w[Q.i] >= min; };
+  // --- prédios: batentes invisíveis em volta da planta, para o carro não atravessar
+  for (const b of g.predios) for (let i = 0; i < b.pts.length; i++) {
+    const p = b.pts[i], q = b.pts[(i + 1) % b.pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(L / 9));
+    for (let k = 0; k < n; k++) h.add(null, p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, 0, { force: 1, col: 5 });
+  }
+  // --- pontes e viadutos: guarda-corpo dos dois lados
+  if (th.guarda) for (const r of g.ruas) if (r.ponte) for (let i = 0; i < r.pts.length - 1; i++) {
+    const ax = r.pts[i][0], ay = r.pts[i][1], dx = r.pts[i + 1][0] - ax, dy = r.pts[i + 1][1] - ay, L = Math.hypot(dx, dy), A = Math.atan2(dy, dx), ca = dx / L, sa = dy / L;
+    for (let t = 8; t < L; t += 16) for (const sd of [-1, 1]) {
+      const off = sd * (r.hw + 1.6), x = ax + ca * t - sa * off, y = ay + sa * t + ca * off, l = geoCell(g, x, y);
+      let ok = longe(x, y, 1.2) && l && geoEdge(l, x, y).e > 1;
+      for (const u of [-8, 8]) { const l2 = geoCell(g, x + ca * u, y + sa * u); if (!longe(x + ca * u, y + sa * u, 1.2) || (l2 && geoEdge(l2, x + ca * u, y + sa * u).e < 1)) ok = false; }
+      if (ok) h.add(th.guarda, x, y, A + (sd > 0 ? Math.PI : 0), { force: 1 });
+    }
+  }
   // --- áreas
   const campos = g.areas.filter(a => !a.pts);
   const naQuadra = (x, y, m) => campos.some(a => { const dx = x - a.cx, dy = y - a.cy; return Math.abs(dx * a.ca + dy * a.sa) < a.hw + m && Math.abs(-dx * a.sa + dy * a.ca) < a.hh + m; });
@@ -208,8 +329,15 @@ function geoScenery(W, h) {
       for (let ly = -a.hh + 6; ly <= a.hh - 6; ly += 16.5) for (const sd of [-1, 1]) { const p = loc(a, sd * (a.hw + 4), ly); h.add('br_alambrado', p[0], p[1], a.ang + Math.PI / 2, { force: 1 }); }
     }
   }
-  const arv = th.arvores || [['palm1', 1]], prop = th.praca || [['bench', 1]];
+  const arv = th.arvores || [['palm1', 1]], prop = th.praca || [['bench', 1]], parados = th.parados || [];
+  const livre = (x, y, r) => { const l = geoCell(g, x, y); return (!l || geoEdge(l, x, y).e > 3) && h.free(x, y, r) && !g.predios.some(b => geoNoPredio(b, x, y, 6)); };
   for (const a of g.areas) if (a.pts) {
+    if (a.t === 'estac') { // carros nas vagas
+      if (parados.length) for (let y = Math.ceil(a.y0 / 16) * 16 + 8; y < a.y1; y += 16) for (let x = Math.floor(a.x0 / 96) * 96; x < a.x1; x += 96) for (const u of [15, 63]) {
+        const px = x + u; if (rnd() < 0.42 && geoInArea(a, px, y) && geoInArea(a, px + 12, y) && geoInArea(a, px - 12, y) && livre(px, y, 9) && longe(px, y, 16)) h.add(h.pick(parados), px, y, (u === 15 ? 0 : Math.PI) + (rnd() - 0.5) * 0.06, { force: 1 });
+      }
+      continue;
+    }
     // árvores e bancos por dentro da borda da praça
     for (let i = 0; i < a.pts.length; i++) {
       const p = a.pts[i], q = a.pts[(i + 1) % a.pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L;
@@ -221,15 +349,14 @@ function geoScenery(W, h) {
     }
   }
   // --- postes na calçada e carros parados junto ao meio-fio das ruas vizinhas
-  const parados = th.parados || [];
-  for (const r of g.ruas) for (let i = 0; i < r.pts.length - 1; i++) {
+  for (const r of g.ruas) if (!r.ponte && !r.ped) for (let i = 0; i < r.pts.length - 1; i++) {
     const ax = r.pts[i][0], ay = r.pts[i][1], dx = r.pts[i + 1][0] - ax, dy = r.pts[i + 1][1] - ay, L = Math.hypot(dx, dy), A = Math.atan2(dy, dx), ca = dx / L, sa = dy / L;
     let lado = rnd() < 0.5 ? -1 : 1;
-    if (th.poste) for (let t = 30 + rnd() * 60; t < L - 20; t += 150 + rnd() * 60, lado = -lado) {
-      const off = lado * (r.hw + 3.6), x = ax + ca * t - sa * off, y = ay + sa * t + ca * off;
-      if (longe(x, y, 2.5)) h.add(th.poste, x, y, A - lado * Math.PI / 2, { force: 1 });
+    if (th.poste && r.hw > 16) for (let t = 30 + rnd() * 60; t < L - 20; t += 150 + rnd() * 60, lado = -lado) {
+      const off = lado * (r.hw + 3.6), x = ax + ca * t - sa * off, y = ay + sa * t + ca * off, l = geoCell(g, x, y);
+      if (longe(x, y, 2.5) && l && geoEdge(l, x, y).e > 2 && !g.predios.some(b => geoNoPredio(b, x, y, 3))) h.add(th.poste, x, y, A - lado * Math.PI / 2, { force: 1 });
     }
-    if (parados.length) for (let t = 40 + rnd() * 120; t < L - 40; t += 110 + rnd() * 260) {
+    if (parados.length && r.hw > 20) for (let t = 40 + rnd() * 120; t < L - 40; t += 110 + rnd() * 260) {
       const sd = rnd() < 0.5 ? -1 : 1, off = sd * (r.hw - 8.5), x = ax + ca * t - sa * off, y = ay + sa * t + ca * off;
       if (longe(x, y, 16) && h.free(x, y, 14)) h.add(h.pick(parados), x, y, A + (sd > 0 ? 0 : Math.PI) + (rnd() - 0.5) * 0.08, { force: 1 });
     }
@@ -237,7 +364,7 @@ function geoScenery(W, h) {
   // --- casas: uma fileira de frente para cada rua, e os fundos atrás
   const casas = th.casas, fundos = th.fundos || casas;
   if (!casas) return;
-  for (const r of g.ruas) for (let i = 0; i < r.pts.length - 1; i++) {
+  for (const r of g.ruas) if (!r.ponte && r.hw > 16) for (let i = 0; i < r.pts.length - 1; i++) {
     const ax = r.pts[i][0], ay = r.pts[i][1], dx = r.pts[i + 1][0] - ax, dy = r.pts[i + 1][1] - ay, L = Math.hypot(dx, dy), A = Math.atan2(dy, dx), ca = dx / L, sa = dy / L;
     for (const side of [-1, 1]) {
       let t = 3 + rnd() * 8;

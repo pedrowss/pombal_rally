@@ -82,12 +82,12 @@ const UI = (() => {
       let h = '<section class="screen" id="s-chars">' + bar('Escolha o seu piloto', 'title', '<span></span>') + '<div class="scroll"><div class="wrap"><div class="chs"><div class="cgrid">';
       for (const c of CHARS) h += '<button class="ccard' + (c.locked ? ' locked' : '') + (c.id === selChar ? ' on' : '') + '" data-a="' + (c.locked ? 'charlock' : 'char') + '" data-v="' + c.id + '" aria-label="' + (c.locked ? 'Piloto bloqueado' : c.name) + '"><canvas width="32" height="32" data-port="' + c.id + '"></canvas><span>' + c.name + '</span></button>';
       h += '</div><div class="panel cdet">';
-      if (!ch) h += '<div class="cvazio"><span class="pix" style="color:var(--hot)">2 de 9 disponíveis</span><h3>Quem vai correr?</h3><p>Toque num piloto para ver quem ele é e o carro que ele traz. Os outros ainda estão bloqueados.</p></div>';
+      if (!ch) h += '<div class="cvazio"><span class="pix" style="color:var(--hot)">' + CHARS.filter(c => !c.locked).length + ' de ' + CHARS.length + ' disponíveis</span><h3>Quem vai correr?</h3><p>Toque num piloto para ver quem ele é e o carro que ele traz. Os outros ainda estão bloqueados.</p></div>';
       else {
         const car = CAR_BY_ID[ch.car];
         h += '<div class="chead"><canvas class="cbig" width="32" height="32" data-port="' + ch.id + '"></canvas><div><span class="pix" style="color:var(--hot)">' + ch.tag + '</span><h3>' + ch.name + '</h3></div></div><p>' + ch.desc + '</p>' +
           CHAR_STATS.map((s, i) => '<div class="stat"><span>' + s + '</span><div class="tr"><i style="width:' + ch.stats[i] * 20 + '%"></i></div></div>').join('') +
-          '<div class="ccar"><canvas id="ccar" width="56" height="42"></canvas><div><span class="pix">O carro dele</span><b>' + car.name + '</b><p>' + ch.carDesc + '</p></div></div>' +
+          '<div class="ccar"><canvas id="ccar" width="72" height="54"></canvas><div><span class="pix">' + (ch.veic || 'O carro dele') + '</span><b>' + car.name + '</b><p>' + ch.carDesc + '</p></div></div>' +
           '<div class="acts"><button class="btn go" data-a="charok" data-v="' + ch.id + '">Correr com ' + ch.name + '</button></div>';
       }
       return h + '</div></div></div></div></section>';
@@ -141,6 +141,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Voz do copiloto</b><span>' + 'Em português, pela voz do seu navegador. Canta as curvas, lombadas, água e pontes' + '</span></div>' + seg('voice', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Notas do copiloto</b><span>Setas das próximas curvas: 1 é a mais fechada, 6 é quase reta</span></div>' + seg('notes', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Câmera</b><span>Fixa mantém o norte para cima e inclina um pouco com o carro. Suave acompanha a pista. Colada fica presa atrás do carro</span></div>' + seg('cam', [['fixed', 'Fixa'], ['chase', 'Suave'], ['tight', 'Colada']]) + '</div>' +
+        '<div class="panel opt"><div><b>Modo livre</b><span>Ligado, você roda por onde quiser e uma seta mostra o trajeto. Desligado, sair do trajeto recoloca o carro na pista</span></div>' + seg('livre', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Ritmo do jogo</b><span>Deixa a corrida mais devagar, para quem achar rápido demais. O relógio desacelera junto</span></div>' + seg('pace', [[1, 'Normal'], [0.85, 'Calmo'], [0.7, 'Lento']]) + '</div>' +
         '<div class="panel opt"><div><b>Acelerar sozinho</b><span>O carro anda para a frente por conta própria. Você vira e freia</span></div><div class="seg">' + [[1, 'Ligado'], [0, 'Desligado']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
@@ -312,6 +313,14 @@ const UI = (() => {
     if (deltaT > 0) { deltaT -= dt; if (deltaT <= 0) $('h-delta').hidden = true; }
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
     $('h-wrong').hidden = !wrong;
+    // fora do trajeto, no modo livre: uma seta aponta de volta, sem obrigar
+    const fora = !!run.livre && run.state === 'run' && car.edge > 45, hr = $('h-rota');
+    if (fora) {
+      const tk = run.W.track, i = clamp(Math.round(car.fi) + 2, 0, tk.n - 1), ax = scrX(tk.x[i], tk.y[i]) - scrX(car.x, car.y), ay = scrY(tk.x[i], tk.y[i]) - scrY(car.x, car.y);
+      hr.firstElementChild.style.transform = 'rotate(' + Math.atan2(ay, ax).toFixed(2) + 'rad)';
+      hr.lastElementChild.textContent = 'Trajeto a ' + Math.round(Math.hypot(tk.x[i] - car.x, tk.y[i] - car.y) / 6) + ' m';
+    }
+    hr.hidden = !fora;
     // surface call-outs
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
     if (surfT > 0) { surfT -= dt; if (surfT <= 0) $('h-surf').hidden = true; }

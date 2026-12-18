@@ -3,6 +3,13 @@
 // Cada piloto traz o seu carro, que não pode ser trocado. As quatro características
 // são só de apresentação: não mudam nada na física.
 const CHAR_STATS = ['Força', 'Frieza', 'Carisma', 'Mistério'];
+// o ônibus do 790: entra na lista de carros, mas só ele dirige
+(() => {
+  const bus = { id: 'onibus', name: 'Ônibus 790', tag: 'Comprido, alto e pesado. Demora para virar, mas ninguém fica na frente.', price: 0, soPiloto: true,
+    L: 40, W: 14, hood: 5, roof: 12, cab0: 0, cab1: 39, rakeF: 0.12, rakeR: 0, nose: 0, tail: 0, wr: 6, wf: 30,
+    power: 0.80, top: 0.82, grip: 1.0, steer: 0.86, loose: 0.95, drive: 'rwd', paints: [] };
+  CARS.push(bus); CAR_BY_ID[bus.id] = bus;
+})();
 const CHARS = [
   { id: 'milho12', name: 'Milho 12', tag: 'O mecânico da rua de baixo',
     desc: 'Cabeça raspada, regata branca e poucas palavras. Aprendeu a dirigir consertando o carro dos vizinhos e corre por quem senta à mesa dele no domingo.',
@@ -12,6 +19,10 @@ const CHARS = [
     desc: 'Uma silhueta em pedaços. A cada curva, quem decide é alguém diferente, e nenhum deles costuma frear cedo.',
     stats: [2, 4, 2, 5], car: 'kestrel', carDesc: 'Tração nas quatro rodas, pintura partida em roxo e branco. Aderência em qualquer piso.',
     paintDef: { body: 0x5a2d91, acc: 0xf0ede4, acc2: 0x1d1d24, style: 'split' } },
+  { id: 'c790', name: '790', tag: 'Sabe de cor todas as linhas',
+    desc: 'Cresceu na janela vendo ônibus passar e nunca mais pensou em outra coisa. Sabe o número, o trajeto e o ponto final de cada linha da cidade, e dirige o dele como quem está atrasado.',
+    stats: [3, 5, 3, 2], car: 'onibus', veic: 'O ônibus dele', carDesc: 'Não é carro, é ônibus: comprido, alto e pesado. Demora para virar, mas ninguém fica na frente.',
+    paintDef: { body: 0xf2f0ea, acc: 0x2c5fb8, acc2: 0xf2c230, style: 'side' } },
 ];
 while (CHARS.length < 9) CHARS.push({ id: 'vago' + CHARS.length, locked: true, name: '???' });
 // a pintura do piloto entra no fim da lista do carro, sem mexer nas que já existem
@@ -56,6 +67,30 @@ function charPortrait(id) {
     px(11, 12, 3, 1, 0xf2f0ea); px(18, 12, 3, 1, 0xf2f0ea); px(12, 12, 1, 1, escuro); px(19, 12, 1, 1, escuro);
     px(15, 12, 2, 4, sombra); px(15, 15, 3, 1, 0x8f5f3c);
     px(13, 18, 6, 1, 0x6e3f2a); px(14, 17, 4, 1, 0x8f5f3c);
+  } else if (id === 'c790') {
+    // fundo: amarelo de ponto de ônibus, com a lateral de um ônibus passando atrás
+    for (let y = 0; y < N; y++) px(0, y, N, 1, y < 12 ? 0xf2c230 : y < 22 ? 0xe9b62a : 0xd9a524);
+    px(0, 9, N, 9, 0xf2f0ea); px(0, 15, N, 2, 0x2c5fb8); px(0, 18, N, 1, 0x8a8478);
+    for (let x = 1; x < N; x += 7) px(x, 10, 5, 4, 0x27364f);
+    const pele = 0xead9a0, sombra = 0xd2bd84, luz = 0xf6ecc4, escuro = 0x4a3a26;
+    // ombros e camisa azul de motorista, com gravata
+    ell(16, 34, 15, 10, 0x7fb0d8);
+    ell(16, 34, 15, 10, 0x6a9cc6, (x, y) => x < 5 || x > 26);
+    px(13, 25, 6, 2, 0xf2f0ea); px(15, 26, 2, 6, 0x23304a); px(14, 27, 1, 1, 0xf2f0ea); px(17, 27, 1, 1, 0xf2f0ea);
+    px(21, 28, 3, 2, 0xf2c230);
+    // pescoço e cabeça careca, de pele clara e amarelada
+    px(12, 19, 8, 7, sombra); px(13, 19, 6, 6, pele);
+    ell(16, 12, 7, 8.4, pele);
+    ell(16, 12, 7, 8.4, sombra, (x, y) => x > 21);
+    px(8, 12, 1, 4, sombra); px(23, 12, 1, 4, sombra);
+    px(12, 4, 5, 1, luz); px(11, 5, 3, 1, luz);
+    // óculos redondos, sobrancelhas leves e um sorriso
+    px(10, 10, 4, 1, escuro); px(18, 10, 4, 1, escuro);
+    px(10, 11, 5, 1, escuro); px(10, 14, 5, 1, escuro); px(10, 11, 1, 4, escuro); px(14, 11, 1, 4, escuro);
+    px(17, 11, 5, 1, escuro); px(17, 14, 5, 1, escuro); px(17, 11, 1, 4, escuro); px(21, 11, 1, 4, escuro); px(15, 12, 2, 1, escuro);
+    px(11, 12, 3, 2, 0xdfeaf2); px(18, 12, 3, 2, 0xdfeaf2); px(12, 13, 1, 1, escuro); px(19, 13, 1, 1, escuro);
+    px(15, 14, 2, 3, sombra);
+    px(13, 18, 6, 1, 0x9a5a48); px(12, 17, 1, 1, 0x9a5a48); px(19, 17, 1, 1, 0x9a5a48);
   } else {
     // silhueta em cacos: cada caco é deslocado e tem um tom, com frestas entre eles
     const fundo = (x, y) => { const d = Math.hypot(x - 16, y - 13); return d < 9 ? 0xf0ebfa : d < 14 ? 0xdcd3f2 : 0xc6b9e6; };

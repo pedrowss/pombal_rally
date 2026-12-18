@@ -25,7 +25,8 @@ function stepCar(run, car, inp, dt, fx) {
   car.steer += clamp(st - car.steer, -rate * dt, rate * dt);
   car.thr = inp.thr; car.brk = inp.brk; car.hb = !!inp.hb;
   const S = surfaceAt(W, car.x, car.y, car.fi, _S);
-  car.fi = S.fi; car.on = S.on; car.edge = S.edge; car.d = S.d;
+  if (!(run.livre && S.edge > 150)) car.fi = S.fi; // longe do trajeto, o progresso fica onde o carro saiu
+  car.on = S.on; car.edge = S.edge; car.d = S.d;
   const su = SURFS[S.surf];
   let lat = su.lat, trac = su.trac, drag = su.drag, bump = su.bump;
   if (S.shoulder) { lat *= 0.92; drag += 0.12; bump = Math.max(bump, 0.5); }
@@ -200,6 +201,7 @@ function makeRun(W, carId, paint, mode) {
     W, car: makeCar(carId, paint), t: 0, state: mode === 'free' ? 'free' : 'count', count: 3.6, mode: mode || 'race',
     split: 0, splitT: [], penalty: 0, hits: 0, resets: 0, wrongT: 0, tick: 0, rec: [], finishT: 0, doneT: 0, topSpeed: 0, airT: 0, driftT: 0,
     wet: W.stage.weather === 'rain', msg: null,
+    livre: mode !== 'bot' && typeof Save !== 'undefined' && Save.d.set.livre !== 0, // modo livre: sair do trajeto não recoloca o carro
   };
   placeCar(W, run.car, W.track.startI - 9);
   return run;
@@ -246,12 +248,12 @@ function stepRun(run, inp, fx) {
     if (tr.names) { const k = run.nameI || 0; if (k < tr.names.length && car.fi >= tr.names[k].i - 6) { run.nameI = k + 1; if (fx) fx.msg(tr.names[k].nome); } }
     // wrong way
     const head = angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]);
-    if (Math.abs(head) > 2.0 && car.vf > 30) run.wrongT += dt; else run.wrongT = 0;
+    if (Math.abs(head) > 2.0 && car.vf > 30 && car.edge < 40) run.wrongT += dt; else run.wrongT = 0;
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
   // rescue
   if (car.sink > 0.55) { if (fx) fx.msg('Recolocado +3s'); resetCar(run, 3); }
-  else if (car.edge > 330) { if (fx) fx.msg('Recolocado'); resetCar(run, 0); }
+  else if (car.edge > 330 && !run.livre) { if (fx) fx.msg('Recolocado'); resetCar(run, 0); }
 }
 
 // ---------- robot driver ----------
