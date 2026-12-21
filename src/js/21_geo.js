@@ -82,7 +82,7 @@ function geoAttach(W) {
     const pts = o.pts.map(xf), hw = o.larg * upm / 2 * (kind === 0 ? GEO_LARG : 1);
     if (kind === 0 || kind === 3) g.ruas.push({ nome: o.nome, hw, pts, ponte: o.ponte || 0, ped: kind === 3 });
     for (let i = 0; i < pts.length - 1; i++) {
-      const sg = { ax: pts[i][0], ay: pts[i][1], bx: pts[i + 1][0], by: pts[i + 1][1], hw, kind, ponte: o.ponte || 0 };
+      const sg = { ax: pts[i][0], ay: pts[i][1], bx: pts[i + 1][0], by: pts[i + 1][1], hw, kind, ponte: o.ponte || 0, nome: o.nome || '' };
       sg.dx = sg.bx - sg.ax; sg.dy = sg.by - sg.ay; sg.l2 = sg.dx * sg.dx + sg.dy * sg.dy || 1; sg.len = Math.sqrt(sg.l2);
       g.segs.push(sg);
     }
@@ -404,6 +404,7 @@ function geoScenery(W, h) {
     }
     if (parados.length && r.hw > 20) for (let t = 40 + rnd() * 120; t < L - 40; t += 110 + rnd() * 260) {
       const sd = rnd() < 0.5 ? -1 : 1, off = sd * (r.hw - 8.5), x = ax + ca * t - sa * off, y = ay + sa * t + ca * off;
+      if (W.geo.semCarro && W.geo.semCarro(x, y, ca, sa)) continue;
       if (longe(x, y, 16) && h.free(x, y, 14)) h.add(h.pick(parados), x, y, A + (sd > 0 ? 0 : Math.PI) + (rnd() - 0.5) * 0.08, { force: 1 });
     }
   }

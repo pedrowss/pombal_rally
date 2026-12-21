@@ -40,7 +40,7 @@ function updateCam(run, dt, snap) {
     // Small bends leave it alone; a big corner swings it round slowly.
     const tr = run.W.track, i0 = Math.round(car.fi);
     tgt = va; rate = 1.5; dead = 0.24;
-    if (car.edge < 70 && !(run.wrongT > 0.6) && moving) {
+    if (!run.W.aberto && car.edge < 70 && !(run.wrongT > 0.6) && moving) {
       let sx = 0, sy = 0;
       for (let j = 2; j <= 62; j += 4) { const i = clamp(i0 + j, 0, tr.n - 1); sx += Math.cos(tr.a[i]); sy += Math.sin(tr.a[i]); }
       tgt = Math.atan2(sy, sx);
@@ -246,6 +246,13 @@ function renderFrame(G, dt) {
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if ((V.frame & 127) === 0) trimChunks(world, V.frame, 260);
+  if (world.missao && !G.attract) { // o destino da missão pulsa no chão
+    const M = world.missao, mx = scrX(M.x, M.y), my = scrY(M.x, M.y), f = (G.time * 0.8) % 1;
+    if (mx > -90 && mx < W + 90 && my > -90 && my < H + 90) {
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ff5a1f'; ctx.beginPath(); ctx.ellipse(mx, my, MISSAO_RAIO, MISSAO_RAIO * SQ, 0, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1 - f; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(mx, my, MISSAO_RAIO * f, MISSAO_RAIO * f * SQ, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  }
   // --- gather sprites ---
   const GC = world.GC;
   const gx0 = Math.max(0, Math.floor((wcx - vr - 40 - world.gx0) / GC)), gx1 = Math.min(world.ggw - 1, Math.floor((wcx + vr + 40 - world.gx0) / GC));

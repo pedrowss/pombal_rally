@@ -9,8 +9,10 @@
 21_geo.js
 21_geo_br1.js
 21_geo_br2.js
+21_geo_br3.js
 22_countries.js
 23_pars.js
+24_missao.js
 30_world.js
 40_sim.js
 50_render.js

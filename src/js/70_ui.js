@@ -18,6 +18,8 @@ const UI = (() => {
 
   // ----- stage mini maps -----
   const _mini = {};
+  const numFase = (st) => st.aberto ? 'Missão ' + (st.si + 1) : 'SS' + (st.si + 1);
+  const compFase = (st) => (st.aberto ? GEO[st.id].comprimento / 1000 : kmOf(miniOf(st).len)).toFixed(1) + ' km';
   function miniOf(stage) {
     if (_mini[stage.id]) return _mini[stage.id];
     const tr = buildTrack(stage.script, stage.country.surf, stage.country.width), pts = [];
@@ -26,7 +28,25 @@ const UI = (() => {
     for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
     return _mini[stage.id] = { pts, x0, y0, x1, y1, len: tr.length, notes: tr.notes.length };
   }
+  function drawMissao(cv, stage, pad) { // o bairro inteiro, com a partida e o destino
+    const c = cv.getContext('2d'), def = GEO[stage.id], b = plantaCaixa(def), W = cv.width, H = cv.height, sc = Math.min((W - pad * 2) / (b.x1 - b.x0), (H - pad * 2) / (b.y1 - b.y0));
+    const ox = (W - (b.x1 - b.x0) * sc) / 2, oy = (H - (b.y1 - b.y0) * sc) / 2, R = def.rota;
+    c.clearRect(0, 0, W, H); desenhaPlanta(c, def, b, sc, ox, oy);
+    for (const [p, col] of [[R[0], '#46d98a'], [R[R.length - 1], '#ff5a5a']]) { c.fillStyle = col; c.strokeStyle = '#15171c'; c.lineWidth = 2; c.beginPath(); c.arc(ox + (p[0] - b.x0) * sc, oy + (-p[1] - b.y0) * sc, 5.5, 0, TAU); c.fill(); c.stroke(); }
+  }
+  // minimapa da missão: a planta em volta do carro, com o destino (preso na beira quando está longe)
+  const MM = 0.12; // pixels por metro
+  function baseMissao(stage) { const def = GEO[stage.id], b = plantaCaixa(def), cv = makeCanvas(Math.ceil((b.x1 - b.x0) * MM), Math.ceil((b.y1 - b.y0) * MM)); desenhaPlanta(cv.getContext('2d'), def, b, MM, 0, 0); cv.caixa = b; return cv; }
+  function minimapaMissao(c, run) {
+    const g = run.W.geo, b = mapBase.caixa, P0 = g.def.rota[0], M = run.W.missao, car = run.car;
+    const px = (x) => (x / g.upm + P0[0] - b.x0) * MM, py = (y) => (y / g.upm - P0[1] - b.y0) * MM, cx = px(car.x), cy = py(car.y);
+    c.drawImage(mapBase, Math.round(42 - cx), Math.round(42 - cy));
+    const dx = px(M.x) - cx, dy = py(M.y) - cy, k = Math.min(1, 37 / Math.max(Math.abs(dx), Math.abs(dy), 0.01));
+    c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.fillStyle = '#ff5a5a'; c.beginPath(); c.arc(42 + dx * k, 42 + dy * k, 4, 0, TAU); c.fill(); c.stroke();
+    c.save(); c.translate(42, 42); c.rotate(car.a); c.fillStyle = '#46d98a'; c.beginPath(); c.moveTo(6, 0); c.lineTo(-4, -4); c.lineTo(-4, 4); c.closePath(); c.fill(); c.stroke(); c.restore();
+  }
   function drawMini(cv, stage, pad, lw) {
+    if (stage.aberto) return drawMissao(cv, stage, 6);
     const m = miniOf(stage), c = cv.getContext('2d'), W = cv.width, H = cv.height;
     c.clearRect(0, 0, W, H);
     const sc = Math.min((W - pad * 2) / (m.x1 - m.x0 || 1), (H - pad * 2) / (m.y1 - m.y0 || 1));
@@ -54,7 +74,7 @@ const UI = (() => {
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
     if (name === '') { ui.innerHTML = ''; return; }
-    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
+    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'missao' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
@@ -123,6 +143,11 @@ const UI = (() => {
           '<div class="tg num"><span>' + medalDot(3) + ' ' + fmtTime(mt[2]) + '</span><span>' + medalDot(2) + ' ' + fmtTime(mt[1]) + '</span><span>' + medalDot(1) + ' ' + fmtTime(mt[0]) + '</span></div></div>' +
           '<button class="btn go sm" data-a="drive" data-v="' + s.id + '">Correr</button></div>';
       });
+      (c.missoes || []).forEach((s) => {
+        const r = (Save.d.missoes || {})[s.id];
+        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">Fora da corrida · experimento</span><b>' + s.name + '</b><div class="meta">' + s.blurb + '</div>' +
+          '<div class="best num">' + (r ? fmtTime(r.t) : '<span style="color:var(--mute)">Ainda não concluída</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + s.id + '">Jogar</button></div>';
+      });
       h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="chars"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Trocar de piloto</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
         '<div class="panel side"><h3>Classificação' + (rb ? (rb.complete ? '' : ' após ' + rb.done + ' de ' + c.stages.length + ' especiais') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Sete rivais estão esperando. Corra uma especial para entrar na tabela.</p>') +
         (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS || !prox ? (prox && rb.pos <= UNLOCK_POS ? prox.name + ': aberto. ' : '') + 'Corra qualquer especial de novo para melhorar o total.' : 'É preciso terminar entre os ' + UNLOCK_POS + ' primeiros para abrir ' + prox.name + '. Melhore o tempo de qualquer especial.') + '</p>' : '') + '</div></div></div></div></div></section>';
@@ -168,7 +193,12 @@ const UI = (() => {
     },
     pause() {
       const st = G.W.stage;
-      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">SS' + (st.si + 1) + ' ' + st.name + '</span><h2>Pausa</h2><button class="btn go" data-a="resume">Continuar</button><button class="btn" data-a="restart">Recomeçar a especial</button><button class="btn" data-a="settings" data-v="pause">Ajustes</button><button class="btn" data-a="quit">Sair da especial</button></div></section>';
+      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + numFase(st) + ' ' + st.name + '</span><h2>Pausa</h2><button class="btn go" data-a="resume">Continuar</button><button class="btn" data-a="restart">Recomeçar ' + (st.aberto ? 'a missão' : 'a especial') + '</button><button class="btn" data-a="settings" data-v="pause">Ajustes</button><button class="btn" data-a="quit">Sair ' + (st.aberto ? 'da missão' : 'da especial') + '</button></div></section>';
+    },
+    missao(o) {
+      const st = G.W.stage, s = (n, um, mais) => n + ' ' + (n === 1 ? um : mais);
+      return '<section class="screen">' + bar('Objetivo cumprido', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">' + numFase(st) + ' · ' + st.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub"><span class="chip good">Você chegou: ' + st.destino + '</span>' + (o.novo ? '<span class="chip good">' + (o.antes ? 'Novo recorde' : 'Primeira vez') + '</span>' : '<span class="chip">Seu melhor: ' + fmtTime(o.antes.t) + '</span>') + '<span class="chip">' + (o.hits ? s(o.hits, 'batida', 'batidas') : 'Sem batidas') + '</span></div></div>' +
+        '<div class="acts" style="margin-top:12px"><button class="btn go" data-a="drive" data-v="' + st.id + '">Jogar de novo</button><button class="btn" data-a="rally" data-v="' + st.ci + '">Voltar às fases</button></div></div></div></section>';
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
@@ -262,22 +292,22 @@ const UI = (() => {
   function startStage(id) {
     const st = STAGE_BY_ID[id];
     lastStage = st; results = null;
-    { const pc = CHAR_BY_ID[Save.d.char]; G.guia = !!(charOpen(pc) && pc.guia); G.fura = !!(charOpen(pc) && pc.fura); }
+    { const pc = CHAR_BY_ID[Save.d.char]; const poder = charOpen(pc) && !st.aberto; G.guia = !!(poder && pc.guia); G.fura = !!(poder && pc.fura); } // na missão, a Bibi e o Puliça dirigem como os outros
     show(''); $('hud').hidden = true;
-    $('l-ss').textContent = st.country.rally + ' · SS' + (st.si + 1) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
+    $('l-ss').textContent = st.country.rally + ' · ' + numFase(st) + ' · ' + compFase(st) + ' · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
     Audio2.music(false); Audio2.silence();
-    const g = set().ghost ? Save.ghost(id) : null;
+    const g = set().ghost && !st.aberto ? Save.ghost(id) : null;
     const same = G.W && G.W.stage.id === id && G.W.bakedAll;
     const done = () => {
       $('loading').hidden = true; $('hud').hidden = false;
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
       $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
-      $('h-ss').textContent = 'SS' + (st.si + 1) + ' ' + st.name;
+      $('h-ss').textContent = numFase(st) + ' ' + st.name;
       // split ticks on the progress bar
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
-      mapBase = makeCanvas(84, 84); mapBase.info = drawMini(mapBase, st, 8, 2);
+      if (st.aberto) mapBase = baseMissao(st); else { mapBase = makeCanvas(84, 84); mapBase.info = drawMini(mapBase, st, 8, 2); }
       applySettings();
       G.W.bakedAll = true;
     };
@@ -322,14 +352,17 @@ const UI = (() => {
     const kmh = car.speed / 7.5 * 3.6;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
     $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
-    $('h-prog').firstElementChild.style.width = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI) * 100, 0, 100) + '%';
+    $('h-prog').firstElementChild.style.width = clamp((run.W.aberto ? 1 - (run.falta || 0) / (run.falta0 || 1) : (car.fi - tr.startI) / (tr.finishI - tr.startI)) * 100, 0, 100) + '%';
     if (countT > 0) { countT -= dt; if (countT <= 0) $('h-count').hidden = true; }
     if (deltaT > 0) { deltaT -= dt; if (deltaT <= 0) $('h-delta').hidden = true; }
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
     $('h-wrong').hidden = !wrong;
     // fora do trajeto, no modo livre: uma seta aponta de volta, sem obrigar
-    const fora = !!run.livre && run.state === 'run' && car.edge > 45, hr = $('h-rota');
-    if (fora) {
+    const ms = run.W.missao, fora = run.state === 'run' && (ms ? true : !!run.livre && car.edge > 45), hr = $('h-rota');
+    if (fora && ms) { // na missão a seta aponta sempre para o destino
+      hr.firstElementChild.style.transform = 'rotate(' + Math.atan2(scrY(ms.x, ms.y) - scrY(car.x, car.y), scrX(ms.x, ms.y) - scrX(car.x, car.y)).toFixed(2) + 'rad)';
+      hr.lastElementChild.textContent = ms.nome + ' a ' + Math.round(Math.hypot(ms.x - car.x, ms.y - car.y) / run.W.geo.upm) + ' m';
+    } else if (fora) {
       const tk = run.W.track, i = clamp(Math.round(car.fi) + 2, 0, tk.n - 1), ax = scrX(tk.x[i], tk.y[i]) - scrX(car.x, car.y), ay = scrY(tk.x[i], tk.y[i]) - scrY(car.x, car.y);
       hr.firstElementChild.style.transform = 'rotate(' + Math.atan2(ay, ax).toFixed(2) + 'rad)';
       hr.lastElementChild.textContent = 'Trajeto a ' + Math.round(Math.hypot(tk.x[i] - car.x, tk.y[i] - car.y) / 6) + ' m';
@@ -364,11 +397,14 @@ const UI = (() => {
     mapT -= dt;
     if (mapT <= 0 && mapBase) {
       mapT = 0.1; const c = $('h-map').getContext('2d'), inf = mapBase.info;
-      c.clearRect(0, 0, 84, 84); c.drawImage(mapBase, 0, 0);
+      c.clearRect(0, 0, 84, 84);
+      if (run.W.aberto) minimapaMissao(c, run); else {
+      c.drawImage(mapBase, 0, 0);
       c.fillStyle = '#ff5a1f'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(inf.ox + (car.x - inf.m.x0) * inf.sc, inf.oy + (car.y - inf.m.y0) * inf.sc, 3.5, 0, TAU); c.fill(); c.stroke();
+      }
     }
     // results after a breath
-    if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { show('results', results); if (results.medal) Audio2.medal(results.medal); }
+    if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { show(run.W.aberto ? 'missao' : 'results', results); if (results.medal) Audio2.medal(results.medal); }
   };
   U.count = (n) => { const e = $('h-count'); e.hidden = false; e.textContent = n === 0 ? 'VAI' : n; e.className = n === 0 ? 'go pop' : 'pop'; void e.offsetWidth; countT = n === 0 ? 0.9 : 1.2; };
   U.split = (run, i) => {
@@ -377,7 +413,12 @@ const UI = (() => {
     else { e.textContent = 'Parcial ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
-  U.finish = (run) => { if (G.attract) return; results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Chegada'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  function fimMissao(run) { // a missão guarda só o melhor tempo, separado do campeonato
+    const m = Save.d.missoes = Save.d.missoes || {}, id = run.W.stage.id, antes = m[id] || null, novo = !antes || run.finishT < antes.t;
+    if (novo) m[id] = { t: run.finishT, hits: run.hits };
+    Save.store(); return { t: run.finishT, hits: run.hits, antes, novo };
+  }
+  U.finish = (run) => { if (G.attract) return; if (run.W.aberto) { results = fimMissao(run); toast('Chegou'); return; } results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Chegada'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };

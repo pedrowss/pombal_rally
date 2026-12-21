@@ -33,6 +33,10 @@ const COUNTRIES = [
       { id: 'br1', name: 'Bangu', tod: 'day', weather: 'clear', blurb: 'Da Av. Maria Estrela à R. Ávila, por oito ruas do bairro.' },
       { id: 'br2', name: 'Passeio no Shopping', tod: 'day', weather: 'clear', blurb: 'Da R. Bilbao ao Bangu Shopping, pelo viaduto, por cima do rio e da linha do trem.' },
     ],
+    // fora da corrida: mapa aberto com objetivo. Não entra no campeonato, nas medalhas nem em STAGES
+    missoes: [
+      { id: 'br3', aberto: true, name: 'Bangu livre', destino: 'Hospital da Mulher', tod: 'day', weather: 'clear', blurb: 'O bairro inteiro aberto. Vá da Av. Maria Estrela ao Hospital da Mulher pelas ruas que quiser.' },
+    ],
   },
   {
     id: 'fi', hidden: true, name: 'Finlândia', rally: 'Lakeland Rally', surf: 'gravel', width: 50, free: true, blurb: 'Cascalho rápido entre pinheiros. Pé embaixo nas lombadas.',
@@ -176,6 +180,7 @@ const COUNTRIES = [
 const SHOWN = COUNTRIES.filter(c => !c.hidden);
 const STAGES = [], STAGE_BY_ID = {};
 COUNTRIES.forEach((c, ci) => c.stages.forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; s.no = STAGES.length; s.script = STAGE_SCRIPTS[s.id]; STAGES.push(s); STAGE_BY_ID[s.id] = s; }));
+COUNTRIES.forEach((c, ci) => (c.missoes || []).forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; s.no = 900 + si; s.script = 's8'; STAGE_BY_ID[s.id] = s; }));
 // rivals: pace factor against par, lower is quicker
 const RIVALS = [
   { name: 'Catatau', flag: 'br', home: 'fi', pace: 1.06 }, { name: 'Gente Fina', flag: 'br', home: 'it', pace: 1.11 }, { name: 'Newton', flag: 'br', home: 'ke', pace: 1.17 },

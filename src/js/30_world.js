@@ -10,6 +10,7 @@ function strSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h =
 function buildWorld(stage) {
   const c = stage.country, th = c.theme;
   const tr = buildTrack(stage.script, c.surf, c.width);
+  if (stage.aberto) abreTrilha(tr, GEO[stage.id]);
   const tod = TOD[stage.tod] || TOD.day;
   const W = {
     stage, country: c, theme: th, track: tr, seed: strSeed(stage.id) & 0xffff, night: !!tod.lights, tod,
@@ -37,7 +38,9 @@ function buildWorld(stage) {
     rv.index = new PolyIndex(rv.x, rv.y, rv.n, 60, 64);
     m.river = rv; W.rivers.push(rv);
   }
+  W.aberto = !!stage.aberto;
   geoAttach(W); // fase feita de um mapa: ruas, água e áreas do entorno
+  if (W.aberto) preparaMissao(W);
   placeScenery(W);
   return W;
 }
@@ -61,6 +64,7 @@ function lakeAt(W, x, y, ad) {
 // surface under a point for the physics
 const _sq = { i: -1, fi: 0, d: 0, ad: 1e9 };
 function surfaceAt(W, x, y, hintFi, out) {
+  if (W.aberto) return surfaceAberta(W, x, y, hintFi, out);
   const tr = W.track;
   const q = hintFi != null ? trackQueryLocal(tr, x, y, hintFi, 24, _sq) : trackQuery(tr, x, y, _sq);
   out.fi = q.fi; out.d = q.d; out.ad = q.ad; out.i = q.i;
@@ -369,6 +373,23 @@ function placeScenery(W) {
       if (rnd() < 0.05) { at(i + 2, side * (h + 36 + rnd() * 6)); add('gazebo' + ((rnd() * 3) | 0), P.x, P.y, P.a, {}); }
     }
   };
+  if (W.aberto) { // mapa inteiro: só o que vem das ruas, mais o mato dos terrenos vazios
+    const M = W.missao, perto = (x, y, qx, qy, r) => (x - qx) * (x - qx) + (y - qy) * (y - qy) < r * r;
+    // carro parado não fica na largada, no destino nem em cima de uma esquina
+    W.geo.semCarro = (x, y, ca, sa) => {
+      if (perto(x, y, 0, 0, 90) || perto(x, y, M.x, M.y, 90)) return true;
+      for (const s of geoCell(W.geo, x, y) || []) {
+        if (s.kind !== 0 || Math.abs(s.dx * sa - s.dy * ca) / s.len < 0.3) continue;
+        let t = ((x - s.ax) * s.dx + (y - s.ay) * s.dy) / s.l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        if (Math.hypot(x - s.ax - s.dx * t, y - s.ay - s.dy * t) < s.hw + 22) return true;
+      }
+      return false;
+    };
+    geoScenery(W, { add, pick, rnd, person, free });
+    const L = W.limite, lado = 130;
+    for (let y = L[1] - 200; y < L[3] + 200; y += lado) for (let x = L[0] - 200; x < L[2] + 200; x += lado) if (rnd() < 0.5) add(pick(th.open.m), x + rnd() * lado, y + rnd() * lado, rnd() * TAU, { space: 5 });
+    return congelaCenario(W, rnd);
+  }
   // start and finish
   arch('arch_start', tr.startI); arch('arch_finish', tr.finishI);
   crowd(tr.startI - 34, tr.startI + 22, -1, 3); crowd(tr.startI - 34, tr.startI + 22, 1, 3);
@@ -527,7 +548,10 @@ function placeScenery(W) {
       }
     }
   }
-  // freeze into typed arrays + grid
+  congelaCenario(W, rnd);
+}
+// passa o cenário para vetores compactos e monta a grade de busca
+function congelaCenario(W, rnd) {
   const n = W.ox.length;
   W.on = n;
   W.ox = Float32Array.from(W.ox); W.oy = Float32Array.from(W.oy); W.orot = Float32Array.from(W.orot); W.om = Int16Array.from(W.om);

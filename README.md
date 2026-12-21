@@ -27,6 +27,8 @@ src/
   js/12_stack.js     "sprite stacking": fatia o voxel em camadas e pré-renderiza as rotações
   js/13_models.js    cenário em voxel: árvores, pedras, casas, pessoas, animais, bandeiras, por país
   js/20_tracks.js    superfícies (asfalto, cascalho, neve...), linha central da pista, notas do navegador
+  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3)
+  js/24_missao.js    fase aberta: o mapa inteiro sem trajeto, com um destino (missão)
   js/21_scripts.js   STAGE_SCRIPTS: o "roteiro" de cada especial (retas, curvas, larguras)
   js/22_countries.js COUNTRIES, STAGES, RIVALS, pontuação, horário do dia/clima
   js/23_pars.js      PARS: tempo de referência de cada especial (base das medalhas)
@@ -52,6 +54,16 @@ Cerca de 70% do tamanho do arquivo são os dois blobs em base64 (voz e capa). O 
 - **Dificuldade e medalhas:** `PARS` (23), `medalTimes()` e `MEDAL_PAY` / `RALLY_PAY` (65)
 - **Física:** `stepCar()` em `40_sim.js`
 
+## Fase aberta (missão)
+
+`Bangu livre` (`br3`) é um experimento fora da corrida: o recorte inteiro do mapa (cerca de 3,8 x 3,8 km), sem trajeto, com um destino.
+
+- Fica em `missoes` do país, em `22_countries.js`, e não em `stages`: por isso não entra no campeonato, nas medalhas, nos prêmios nem em `tools/pars.js`.
+- `aberto: true` liga as regras de `24_missao.js`: superfície pelas ruas do mapa, recolocação na rua mais próxima, chegada por distância ao destino, seta e minimapa com as ruas.
+- O melhor tempo fica em `missoes` dentro do save, separado de `best`. Não há fantasma.
+- Os dados saem de `python3 -I tools/osm2fase.py br3` (a entrada `"tudo": True` leva o recorte inteiro). A largada e o destino são as duas `paradas`.
+- No mapa aberto o norte fica para cima e uma unidade do jogo vale 1/6 de metro: `x = leste * 6`, `y = -norte * 6`, a partir da largada.
+
 ## Salvamento
 
 O progresso fica no `localStorage` do navegador (`dustline.save.v1` e `dustline.ghost.<especial>`).
@@ -73,4 +85,5 @@ O `build.py` gera também `dist/admin.html`, uma página à parte que não entra
 - O identificador de cada componente é `família:nome`, com o nome do código: `modelo:cabin_red`, `carro:pikku`, `superficie:tarmac`, `tema:fi`. Clique nele para copiar.
 - "Comentar" guarda um rascunho no navegador (`localStorage`, chave `rally.admin.comentarios.v1`). "Copiar comentários" monta um texto com uma linha por comentário, para colar no chat.
 - O código fica em `src/admin/` (`admin.html`, `admin.css` e os `.js`, juntados em ordem alfabética). O admin carrega os módulos do `ORDER.txt`, menos os dois blobs em base64 e os que ligam o jogo (`70_ui`, `90_main`, `99_gallery`).
-- Uma aba nova (a do mapa está reservada) é um arquivo `.js` em `src/admin/` que chama `Admin.registrarAba({ id, titulo, montar(el) })`.
+- A aba **Mapa** (`src/admin/30_mapa.js`) mostra o bairro inteiro: arrastar anda, a rodinha aproxima, um clique cria uma marcação com texto. De perto aparecem as casas, os carros parados e as árvores que o jogo põe ali. "Copiar marcações" monta uma linha por marcação, com o identificador `mapa:M<n>`, a posição em metros a partir da largada da `br3`, a latitude e a longitude, a rua e o componente do jogo que está naquele ponto. As marcações ficam no navegador (`localStorage`, chave `rally.admin.marcas.v1`).
+- Uma aba nova é um arquivo `.js` em `src/admin/` que chama `Admin.registrarAba({ id, titulo, montar(el) })`.

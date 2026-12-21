@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Converte dados do OpenStreetMap + paradas de uma rota num arquivo de fase (src/js/21_geo_<id>.js).
 
-Uso:  python3 -I tools/osm2fase.py
+Uso:  python3 -I tools/osm2fase.py [id ...]     (sem ids, gera todas)
 Tudo sai em metros, x para leste e y para norte, com origem na primeira parada.
 Fonte dos dados: © colaboradores do OpenStreetMap (licença ODbL).
 """
-import json, math, heapq, collections, os
+import json, math, heapq, collections, os, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
@@ -41,6 +41,16 @@ FASES = [{
                 (-22.8769959, -43.4709833), (-22.8769754, -43.4700732),      # desvio na R. da Fábrica
                 (-22.8767428, -43.4664901)],
     "margem": 150,
+}, {
+    "id": "br3",
+    "osm": "mapas/osm-shopping/bangu.json",
+    "saida": "src/js/21_geo_br3.js",
+    "mao_unica": False,
+    "tudo": True,            # mapa aberto: entra o recorte inteiro, sem margem em volta da rota
+    # missão: da Av. Dra. Maria Estrela ao Hospital da Mulher, na Av. de Santa Cruz.
+    # A rota é só a referência do caminho mais curto; no jogo ninguém é obrigado a segui-la.
+    # A largada fica 60 m antes da esquina com a Estr. da Água Branca, para o carro sair com rua pela frente.
+    "paradas": [(-22.863911, -43.466430), (-22.8764821, -43.472536)],
 }]
 
 
@@ -161,9 +171,10 @@ def gera(F, d):
         for k in range(n + 1): amostra.append((ax + (bx - ax) * k / n, ay + (by - ay) * k / n))
     cel = collections.defaultdict(list)
     for x, y in amostra: cel[(int(x // 100), int(y // 100))].append((x, y))
-    M = F["margem"]
+    M = F.get("margem", 0)
 
     def perto(x, y, m=None):
+        if F.get("tudo"): return True
         m = m or M; r = int(m // 100) + 1; cx, cy = int(x // 100), int(y // 100)
         for j in range(cy - r, cy + r + 1):
             for i in range(cx - r, cx + r + 1):
@@ -252,11 +263,13 @@ def gera(F, d):
     for i in range(1, len(amostra)): acc.append(acc[-1] + math.dist(amostra[i], amostra[i - 1]))
     toca = sum(1 for i in range(0, len(amostra), 2) for j in range(i + 2, len(amostra), 2) if acc[j] - acc[i] > 150 and math.dist(amostra[i], amostra[j]) < 25)
 
-    fase = {"id": F["id"], "origem": [lat0, lon0], "fonte": "© colaboradores do OpenStreetMap (ODbL)", "rota": arr(pts), "trechos": trechos,
+    fase = {"id": F["id"], **({"comprimento": round(total)} if F.get("tudo") else {}), "origem": [lat0, lon0], "fonte": "© colaboradores do OpenStreetMap (ODbL)", "rota": arr(pts), "trechos": trechos,
             "ruas": ruas_out, "agua": agua, "trilhos": trilhos, "areas": areas, "predios": predios}
     js = ("// ==== %s ====\n// gerado por tools/osm2fase.py. Metros; x leste, y norte; origem na largada.\n"
           "// Dados de ruas e áreas: © colaboradores do OpenStreetMap (ODbL).\n"
-          "GEO.%s = %s;\nSTAGE_SCRIPTS.%s = geoScript(GEO.%s);\n") % (os.path.basename(F["saida"]), F["id"], json.dumps(fase, ensure_ascii=False, separators=(",", ":")), F["id"], F["id"])
+          "GEO.%s = %s;\n") % (os.path.basename(F["saida"]), F["id"], json.dumps(fase, ensure_ascii=False, separators=(",", ":")))
+    # o mapa aberto não tem roteiro de pista
+    if not F.get("tudo"): js += "STAGE_SCRIPTS.%s = geoScript(GEO.%s);\n" % (F["id"], F["id"])
     open(os.path.join(RAIZ, F["saida"]), "w", encoding="utf-8").write(js)
     print("  rota: %.0f m, %d pontos; toca em si mesma em %d pares de pontos" % (total, len(pts), toca))
     print("  trechos: " + " > ".join("%s" % t["nome"] for t in trechos))
@@ -267,8 +280,9 @@ def gera(F, d):
 
 
 def main():
-    cache = {}
+    cache = {}; ids = sys.argv[1:]
     for F in FASES:
+        if ids and F["id"] not in ids: continue
         print(F["id"])
         if F["osm"] not in cache: cache[F["osm"]] = json.load(open(os.path.join(RAIZ, F["osm"]), encoding="utf-8"))
         gera(F, cache[F["osm"]])

@@ -202,13 +202,14 @@ function makeRun(W, carId, paint, mode) {
     W, car: makeCar(carId, paint), t: 0, state: mode === 'free' ? 'free' : 'count', count: 3.6, mode: mode || 'race',
     split: 0, splitT: [], penalty: 0, hits: 0, resets: 0, wrongT: 0, tick: 0, rec: [], finishT: 0, doneT: 0, topSpeed: 0, airT: 0, driftT: 0,
     wet: W.stage.weather === 'rain', msg: null,
-    livre: mode !== 'bot' && typeof Save !== 'undefined' && Save.d.set.livre !== 0, // modo livre: sair do trajeto não recoloca o carro
+    livre: W.aberto || mode !== 'bot' && typeof Save !== 'undefined' && Save.d.set.livre !== 0, // modo livre: sair do trajeto não recoloca o carro
   };
-  placeCar(W, run.car, W.track.startI - 9);
+  placeCar(W, run.car, W.track.startI - (W.aberto ? 0 : 9));
   return run;
 }
 function resetCar(run, penalty) {
   const tr = run.W.track, car = run.car;
+  if (run.W.aberto) { recolocaAberto(run); run.resets++; if (penalty && run.state === 'run') run.penalty += penalty; return; }
   let fi = clamp(car.fi - 3, tr.startI - 9, tr.finishI + 60);
   // do not put the car in a ford or on a crest
   placeCar(run.W, car, fi);
@@ -227,7 +228,8 @@ function stepRun(run, inp, fx) {
     run.t += dt;
   } else if (run.state === 'done') {
     run.doneT += dt;
-    inp = { steer: clamp(-car.d * 0.03 - angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]) * 2, -1, 1), thr: 0, brk: car.speed > 4 ? 0.7 : 0, hb: false };
+    if (run.W.aberto) inp = { steer: 0, thr: 0, brk: car.speed > 4 ? 0.7 : 0, hb: false };
+    else inp = { steer: clamp(-car.d * 0.03 - angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]) * 2, -1, 1), thr: 0, brk: car.speed > 4 ? 0.7 : 0, hb: false };
   }
   const pfi = car.fi;
   stepCar(run, car, inp, dt, fx);
@@ -237,7 +239,8 @@ function stepRun(run, inp, fx) {
     else run.forca = Math.max(0, (run.forca || 0) - dt * 0.6);
     car.tocou = 0;
   }
-  if (run.state === 'run') {
+  if (run.W.aberto) { if (run.state === 'run') stepMissao(run, fx); }
+  else if (run.state === 'run') {
     if (car.speed > run.topSpeed) run.topSpeed = car.speed;
     if (car.air) run.airT += dt;
     if (car.slip > 45 && car.speed > 60) run.driftT += dt;
