@@ -276,7 +276,7 @@ function renderFrame(G, dt) {
   const car = run.car;
   const csx = scrX(car.x, car.y), csy = scrY(car.x, car.y);
   _item[n] = -1; _dx[n] = csx; _dy[n] = csy; _key[n] = csy + 3; _ord[n] = n; n++;
-  if (run.npc) { const c = run.npc.car; _item[n] = -1000; _dx[n] = scrX(c.x, c.y); _dy[n] = scrY(c.x, c.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; }
+  if (run.viaturas) run.viaturas.forEach((v, k) => { if (v.estado === 'fora') return; const c = v.car; _item[n] = -1000 - k; _dx[n] = scrX(c.x, c.y); _dy[n] = scrY(c.x, c.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; });
   if (G.ghost) { const g = G.ghost; _item[n] = -2; _dx[n] = scrX(g.x, g.y); _dy[n] = scrY(g.x, g.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; }
   for (let i = 0; i < debris.length; i++) { const d = debris[i]; _item[n] = -3 - i; _dx[n] = scrX(d.x, d.y); _dy[n] = scrY(d.x, d.y); _key[n] = _dy[n]; _ord[n] = n; n++; }
   _ord.length = n;
@@ -288,7 +288,7 @@ function renderFrame(G, dt) {
     for (let i = 0; i < nObj; i++) { const o = _item[i]; drawBakedShadow(sx2, models[om[o]], _dx[i], _dy[i], world.orot[o] + cam.phi); }
     for (let i = 0; i < debris.length; i++) { const d = debris[i]; drawBakedShadow(sx2, d.m, scrX(d.x, d.y) + d.z * SH_DX, scrY(d.x, d.y) + d.z * SH_DY, d.rot + cam.phi); }
     if (car.sink < 0.2) drawStackShadowLive(sx2, car.model, csx, csy, car.a + cam.phi, car.z);
-    if (run.npc) { const c = run.npc.car; drawStackShadowLive(sx2, c.model, scrX(c.x, c.y), scrY(c.x, c.y), c.a + cam.phi, 0); }
+    if (run.viaturas) for (const v of run.viaturas) if (v.estado !== 'fora') { const c = v.car; drawStackShadowLive(sx2, c.model, scrX(c.x, c.y), scrY(c.x, c.y), c.a + cam.phi, 0); }
     ctx.globalAlpha = dark ? 0.16 : (world.stage.weather === 'fog' || world.stage.weather === 'rain' ? 0.2 : 0.3);
     ctx.drawImage(V.sh, 0, 0);
     ctx.globalAlpha = 1;
@@ -309,8 +309,8 @@ function renderFrame(G, dt) {
       if (car.sink > 0.2) continue;
       const jig = car.bump > 0.2 && (V.frame & 2) ? 1 : 0;
       drawStackLive(ctx, car.model, csx, csy - car.z - jig, car.a + cam.phi, { roll: car.roll, pitch: car.pitch + (car.air ? clamp(car.vz / 900, -0.12, 0.12) : 0), spread: 1 - car.squash * 0.25 });
-    } else if (o === -1000) { // a viatura da Federal
-      const c = run.npc.car;
+    } else if (o <= -1000) { // uma viatura
+      const c = run.viaturas[-1000 - o].car;
       drawStackLive(ctx, c.model, _dx[i], _dy[i], c.a + cam.phi, { roll: c.roll, pitch: c.pitch });
     } else if (o === -2) {
       const g = G.ghost;

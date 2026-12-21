@@ -58,6 +58,13 @@ def('br_cabine', { N: 48, col: [7, 6] }, () => {
   v.box(0, 0, 11, 16, 14, 13, (x, y, z) => z === 12 ? 0x23262e : 0x1d1d24); v.box(6, 5, 13, 10, 9, 14, 0xf2c230, 2);
   return v;
 });
+// barreira listrada de plástico: cai quando o carro passa por ela
+def('br_barreira', { N: 32, col: [7, 1.6], knock: true }, () => {
+  const v = new Vox(14, 3, 7);
+  for (const x of [1, 12]) v.box(x, 0, 0, x + 1, 3, 2, 0x34363e);
+  v.box(0, 1, 2, 14, 2, 7, (x, y, z) => ((x + z) >> 1) & 1 ? 0xf2f0ea : 0xd0362e);
+  return v;
+});
 def('br_cancela', { N: 32, col: 1.4 }, () => {
   const v = new Vox(5, 5, 20);
   v.box(1, 1, 0, 4, 4, 7, 0x4a4d57); v.box(2, 2, 7, 3, 3, 20, (x, y, z) => (((z - 7) / 3) | 0) & 1 ? 0xf2f0ea : 0xd0362e); v.set(2, 2, 19, 0xff5040, 2);

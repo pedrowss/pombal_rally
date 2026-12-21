@@ -58,7 +58,7 @@ const UI = (() => {
     const ponto = (x, y, cor, raio, quad) => { const dx = sx(x) - h, dy = sy(y) - h, k = Math.min(1, (h - 6) / Math.max(Math.abs(dx), Math.abs(dy), 0.01)), qx = h + dx * k, qy = h + dy * k; c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.fillStyle = cor; c.beginPath(); if (quad) c.rect(qx - raio, qy - raio, raio * 2, raio * 2); else c.arc(qx, qy, raio, 0, TAU); c.fill(); c.stroke(); };
     if (ms.k === P.antes && ms.posto === 'pendente') ponto(P.x, P.y, '#f2c230', 3.5, true);
     ponto(M.x, M.y, '#ff5a5a', 5);
-    if (run.npc.estado === 'atras') ponto(run.npc.car.x, run.npc.car.y, (G.time * 4 | 0) & 1 ? '#2c6cf0' : '#e0262c', 4.5);
+    for (const v of run.viaturas) if (v.estado === 'atras') ponto(v.car.x, v.car.y, (G.time * 4 | 0) & 1 ? '#2c6cf0' : '#e0262c', 4.5);
     c.save(); c.translate(h, h); c.rotate(car.a); c.fillStyle = '#46d98a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(8, 0); c.lineTo(-5, -5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.stroke(); c.restore();
   }
   function drawMini(cv, stage, pad, lw) {
@@ -394,8 +394,8 @@ const UI = (() => {
     hr.hidden = !fora;
     // o nome da rua em que o carro está, embaixo
     { const e = $('h-rua'), t = run.state === 'run' && run.rua ? run.rua : ''; if (e.textContent !== t) e.textContent = t; e.hidden = !t; }
-    // a Federal atrás: quantos toques já foram
-    { const e = $('h-blitz'), on = !!run.ms && run.ms.posto === 'fugindo' && run.state === 'run'; e.hidden = !on; if (on) { e.textContent = 'Federal atrás de você · toques ' + run.ms.toques + ' de ' + BLITZ.toques; e.className = (G.time * 3 | 0) & 1 ? 'b' : ''; } }
+    // polícia atrás: quem é, e se a sirene já está ligada
+    { const e = $('h-blitz'), v = run.viaturas && run.state === 'run' ? perseguido(run) : null; e.hidden = !v; if (v) { e.textContent = v.sirene ? v.nome + ' atrás de você: não deixe encostar' : v.nome + ' vem aí'; e.className = v.sirene && ((G.time * 3 | 0) & 1) ? 'b' : ''; } }
     // surface call-outs
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
     if (surfT > 0) { surfT -= dt; if (surfT <= 0) $('h-surf').hidden = true; }

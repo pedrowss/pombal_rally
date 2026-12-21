@@ -35,7 +35,7 @@ const CHARS = [
     paintDef: { body: 0x1f4fb0, acc: 0xf2f0ea, acc2: 0xf2f0ea, style: 'side', sirene: 1 } },
   // o policial do posto: aparece na lista, mas não é jogável. É ele quem persegue na fase aberta
   { id: 'federal', name: 'Puliça Federal', tag: 'O dono da cancela', npc: true,
-    desc: 'Boné preto, bigode e nenhuma pressa. Fica na cabine da Av. de Santa Cruz conferindo quem passa. Quem para e espera, segue viagem. Quem passa direto ganha uma viatura no retrovisor.',
+    desc: 'Boné preto, bigode e nenhuma pressa. Fica na cabine da Av. de Santa Cruz conferindo quem passa. Quem para e espera, segue viagem. Quem rompe a barreira ganha uma viatura no retrovisor, e basta ela encostar uma vez.',
     stats: [5, 5, 1, 4], car: 'tundra', veic: 'A viatura dele', carDesc: 'Preta com faixa dourada e sirene. Não é rápida na saída, mas não desiste de ninguém.',
     paintDef: { body: 0x1d1d24, acc: 0xf2c230, acc2: 0xf2c230, style: 'side', sirene: 1 } },
 ];

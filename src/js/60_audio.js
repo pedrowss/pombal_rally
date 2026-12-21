@@ -65,8 +65,18 @@ const Audio2 = (() => {
   A.splash = () => { if (ready) burst(ac.currentTime, 0.5, 0.3, 'bandpass', 2600, 0.7, 700); };
   A.whoosh = () => { if (ready) burst(ac.currentTime, 0.35, 0.1, 'bandpass', 500, 1.5, 1600); };
   let crowdNear = 0;
+  // sirene de viatura: dois tons alternados, ligada enquanto houver perseguição com a sirene acesa
+  let sirO = null, sirG = null;
+  A.sirene = (on, perto) => {
+    if (!ready) return;
+    if (!sirO) { if (!on) return; sirO = ac.createOscillator(); sirO.type = 'square'; sirG = ac.createGain(); sirG.gain.value = 0; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800; sirO.connect(f); f.connect(sirG); sirG.connect(master); sirO.start(); }
+    const t = ac.currentTime;
+    sirG.gain.setTargetAtTime(on ? 0.02 + 0.06 * perto : 0, t, 0.08);
+    if (on) sirO.frequency.setTargetAtTime((t * 1.6 | 0) & 1 ? 960 : 720, t, 0.03);
+  };
   A.update = (run, dt, G) => {
     if (!ready) return;
+    { const v = G.state === 'race' && run.viaturas ? run.viaturas.find(n => n.estado === 'atras' && n.sirene) : null; A.sirene(!!v, v ? clamp(1 - Math.hypot(v.car.x - run.car.x, v.car.y - run.car.y) / 1500, 0, 1) : 0); }
     const car = run.car, t = ac.currentTime, quiet = G.state !== 'race';
     const gainM = quiet ? (G.state === 'attract' ? 0.25 : 0) : 1;
     const sp = car.spec, rpm = car.rpm;
@@ -99,7 +109,7 @@ const Audio2 = (() => {
     crowdGain.gain.setTargetAtTime(crowdNear * 0.11 * gainM, t, 0.1);
   };
   A.tap = () => { init(); if (!ac) return null; const d = ac.createMediaStreamDestination(); master.connect(d); return d.stream; }; // the trailer tool records the game's own sound
-  A.silence = () => { if (!ready) return; const t = ac.currentTime; for (const g of [engGain, skidGain, rollGain, ambGain, crowdGain]) g.gain.setTargetAtTime(0, t, 0.05); };
+  A.silence = () => { if (!ready) return; const t = ac.currentTime; if (sirG) sirG.gain.setTargetAtTime(0, t, 0.05); for (const g of [engGain, skidGain, rollGain, ambGain, crowdGain]) g.gain.setTargetAtTime(0, t, 0.05); };
   // a small looping groove for the menus
   const SCALE = [0, 3, 5, 7, 10, 12, 15, 17];
   const BASS = [0, 0, 7, 0, 5, 5, 3, 3], ARP = [0, 2, 4, 2, 5, 4, 2, 4, 1, 2, 4, 6, 5, 4, 2, 1];

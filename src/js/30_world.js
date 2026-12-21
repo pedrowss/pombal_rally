@@ -391,10 +391,12 @@ function placeScenery(W) {
     { // o posto da Federal: cabine de um lado, cancela dos dois, cones afunilando a chegada
       const Pm = M.posto, pos = (u, v) => [Pm.x + Pm.ca * u - Pm.sa * v, Pm.y + Pm.sa * u + Pm.ca * v];
       let p = pos(0, Pm.hw + 10); add('br_cabine', p[0], p[1], Pm.a, { force: 1 });
-      for (const sd of [-1, 1]) {
-        p = pos(0, sd * (Pm.hw + 1.5)); add('br_cancela', p[0], p[1], Pm.a, { force: 1 });
-        for (const u of [-58, -44, -30, 30, 44, 58]) { p = pos(u, sd * (Pm.hw - 3 - (60 - Math.abs(u)) * 0.12)); if (!(sd > 0 && u > 0)) add('cone', p[0], p[1], 0, { force: 1 }); }
-      }
+      for (const sd of [-1, 1]) { p = pos(0, sd * (Pm.hw + 1.5)); add('br_cancela', p[0], p[1], Pm.a, { force: 1 }); }
+      // zigue-zague: fileiras de cones que saem ora de um lado, ora do outro, e deixam meia pista
+      [[-150, -1], [-100, 1], [100, -1], [150, 1]].forEach(([u, sd]) => { for (let v = Pm.hw - 3; v > -Pm.hw * 0.12; v -= 7.5) { p = pos(u, sd * v); add('cone', p[0], p[1], 0, { force: 1 }); } });
+      // barreiras de um lado ao outro, logo depois da faixa: dá para romper, e saem quando o posto libera
+      M.barreiras = [];
+      for (let v = -Pm.hw + 8; v <= Pm.hw - 8; v += (Pm.hw * 2 - 16) / 4) { p = pos(7, v); M.barreiras.push(add('br_barreira', p[0], p[1], Pm.a + Math.PI / 2, { force: 1 })); }
     }
     const L = W.limite, lado = 130;
     for (let y = L[1] - 200; y < L[3] + 200; y += lado) for (let x = L[0] - 200; x < L[2] + 200; x += lado) if (rnd() < 0.5) add(pick(th.open.m), x + rnd() * lado, y + rnd() * lado, rnd() * TAU, { space: 5 });
