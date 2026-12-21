@@ -6,7 +6,7 @@
 // das ruas, que serve ao GPS do minimapa e à viatura. O norte do mapa fica para cima.
 const MISSAO_RAIO = 9 * GEO_UPM; // distância do objetivo que conta como chegada
 // o posto e a ronda: tamanho da zona de parada, segundos parado, batidas toleradas e como a fuga termina
-const BLITZ = { zona: 60, saiu: 115, espera: 5, batidas: 3, longe: 80 * GEO_UPM, longeT: 4, multa: 10 };
+const BLITZ = { zona: 60, saiu: 115, espera: 5, batidas: 5, longe: 80 * GEO_UPM, longeT: 4, multa: 10 };
 
 // alinha o toco de pista com a primeira rua e tira dele tudo o que é de corrida
 function abreTrilha(tr, def) {

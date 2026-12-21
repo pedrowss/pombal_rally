@@ -216,7 +216,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #touch.auto #t-hb{right:calc(var(--gr) + 15px);bottom:calc(var(--sb) + 138px)}
 @media (max-height:480px){.tb{width:76px;height:76px}#t-right{left:calc(var(--gl) + 88px)}#t-brake{right:calc(var(--gr) + 88px);bottom:calc(var(--sb) + 18px)}#t-gas,#t-left,#t-right{bottom:calc(var(--sb) + 18px)}#t-hb{right:calc(var(--gr) + 94px);bottom:calc(var(--sb) + 104px);width:64px;height:64px}#touch.auto #t-brake{width:84px;height:84px;bottom:calc(var(--sb) + 18px)}#touch.auto #t-hb{right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + 112px)}#h-map{display:none}}
 @media (max-width:420px){#touch:not(.auto) .tb{width:78px;height:78px}#touch:not(.auto) #t-right{left:calc(var(--gl) + 84px)}#touch:not(.auto) #t-brake{right:calc(var(--gr) + 86px)}#touch:not(.auto) #t-hb{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 118px);width:66px;height:66px}}
-@media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
+@media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}#hud.aberto #h-reset{right:auto}}
 @media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
 @media (prefers-reduced-motion:reduce){#h-count.pop{animation:none}}
 /* escolha de piloto: grade 3 x 3 de retratos e o painel do escolhido */
@@ -240,6 +240,16 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 @media (prefers-reduced-motion:reduce){.ccard{transition:none}}
 #h-rota{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(13,15,21,.82);color:var(--paper);border:2px solid var(--hot);border-radius:4px;padding:5px 12px 5px 8px;font-family:var(--disp);font-weight:800;font-size:20px;text-transform:uppercase}
 #h-rota svg{width:30px;height:30px;color:var(--hot);flex:none}
+/* fase aberta: o mapa sobe para logo abaixo do velocímetro, os botões vão para a esquerda dele e o objetivo vira uma legenda discreta embaixo do mapa */
+#hud.aberto #h-map{top:calc(var(--st) + 70px);box-shadow:0 0 0 2px rgba(243,240,230,.35)}
+#hud.aberto #h-pause{right:calc(var(--gr) + var(--ms,132px) + 8px)}
+#hud.aberto #h-reset{right:calc(var(--gr) + var(--ms,132px) + 62px)}
+#hud.aberto #h-rota{left:auto;right:var(--gr);top:calc(var(--st) + var(--ms,132px) + 76px);transform:none;width:var(--ms,132px);box-sizing:border-box;gap:5px;background:rgba(13,15,21,.6);border:0;border-right:3px solid var(--hot);border-radius:3px;padding:3px 7px 3px 5px;font-weight:700;font-size:13px;line-height:1.15;opacity:.9}
+#hud.aberto #h-rota svg{width:16px;height:16px}
+#hud.aberto #h-rota span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud.aberto #h-blitz{top:22%}
+/* celular deitado: fora da fase aberta o mapa some; nela ele aparece no alto, e a legenda vai para a esquerda dele */
+@media (max-height:480px){#hud.aberto #h-map{display:block;top:calc(var(--st) + 66px)}#hud.aberto #h-rota{right:calc(var(--gr) + var(--ms,132px) + 8px);top:calc(var(--st) + 122px);width:auto;max-width:200px}}
 .ccard.secreto span{color:var(--mute)}.ccard.secreto canvas{opacity:.9}
 .ccod{display:flex;gap:10px;align-items:stretch;margin-top:8px}.ccod input{flex:1;min-width:0;font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:4px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:var(--paper)}.ccod input:focus{outline:none;border-color:var(--hot)}.ccod .btn{flex:none}
 </style>

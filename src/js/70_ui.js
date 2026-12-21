@@ -37,10 +37,13 @@ const UI = (() => {
   // minimapa da missão: a planta em volta do carro, com o destino (preso na beira quando está longe)
   const MM = 0.16; // pixels por metro
   const MAPA_PX = [0, 84, 132, 200]; // tamanhos do minimapa (Ajustes)
+  const MAPA_AB = [0, 112, 164, 236]; // os mesmos três tamanhos na fase aberta, onde o mapa é o guia
   // prepara o minimapa da fase no tamanho escolhido
   function montaMapa(st) {
-    const S = MAPA_PX[set().mapa] || 132, cv = $('h-map');
+    // na fase aberta o mapa é maior, mas nunca toma mais que 44% da largura ou 34% da altura da tela (celular)
+    const S = st.aberto ? Math.max(96, Math.min(MAPA_AB[set().mapa] || 164, Math.round(innerWidth * 0.44), Math.round(innerHeight * 0.34))) : MAPA_PX[set().mapa] || 132, cv = $('h-map');
     cv.width = cv.height = S; cv.style.width = cv.style.height = S + 'px';
+    $('hud').classList.toggle('aberto', !!st.aberto); $('hud').style.setProperty('--ms', S + 'px');
     if (st.aberto) { if (!mapBase || !mapBase.caixa || mapBase.fase !== st.id) { mapBase = baseMissao(st); mapBase.fase = st.id; } }
     else { mapBase = makeCanvas(S, S); mapBase.info = drawMini(mapBase, st, 8, 2); }
     mapT = 0;
@@ -385,7 +388,7 @@ const UI = (() => {
     const ms = run.alvo, fora = run.state === 'run' && (ms ? true : !!run.livre && car.edge > 45), hr = $('h-rota');
     if (fora && ms) { // na missão a seta aponta sempre para o destino
       hr.firstElementChild.style.transform = 'rotate(' + Math.atan2(scrY(ms.x, ms.y) - scrY(car.x, car.y), scrX(ms.x, ms.y) - scrX(car.x, car.y)).toFixed(2) + 'rad)';
-      hr.lastElementChild.textContent = ms.nome + ' a ' + Math.round(Math.hypot(ms.x - car.x, ms.y - car.y) / run.W.geo.upm) + ' m';
+      hr.lastElementChild.textContent = ms.nome + ' · ' + Math.round(Math.hypot(ms.x - car.x, ms.y - car.y) / run.W.geo.upm) + ' m';
     } else if (fora) {
       const tk = run.W.track, i = clamp(Math.round(car.fi) + 2, 0, tk.n - 1), ax = scrX(tk.x[i], tk.y[i]) - scrX(car.x, car.y), ay = scrY(tk.x[i], tk.y[i]) - scrY(car.x, car.y);
       hr.firstElementChild.style.transform = 'rotate(' + Math.atan2(ay, ax).toFixed(2) + 'rad)';
@@ -454,6 +457,8 @@ const UI = (() => {
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };
   U.loading = (p, t) => { $('l-bar').style.width = Math.round(p * 100) + '%'; $('l-text').textContent = t; };
   U.resize = () => { };
+  // girar o celular ou mudar a janela: o mapa da fase aberta se ajusta ao novo tamanho da tela
+  window.addEventListener('resize', () => { if (lastStage && lastStage.aberto && G.W && !G.attract && G.W.stage === lastStage) montaMapa(lastStage); });
 
   // ----- input -----
   let pad = { steer: 0, thr: 0, brk: 0, hb: false, on: false }, padPrev = {};

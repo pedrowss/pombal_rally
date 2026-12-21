@@ -61,6 +61,7 @@ function buildCarVox(sp, pt, o) {
   const TY = 0x16161b, RIM = 0x9a9aa6, DK = 0x25252d, GL = 0x27364f, GLF = 0x3b5578, HEAD = 0xfff2b0, TAIL = 0xe0262c;
   const B = pt.body, L = sp.L, W = sp.W;
   if (sp.buggy) return buildBuggyVox(sp, pt);
+  if (sp.vox) return sp.vox(sp, pt); // veículo com modelo próprio (bicicleta, moto)
   const lift = sp.lift || 0, z0 = 1 + lift, hood = sp.hood + lift, roof = sp.roof + lift;
   const v = new Vox(L, W, roof + 4);
   v.box(0, 0, z0, L, W, hood + 1, B);
