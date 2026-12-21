@@ -236,6 +236,12 @@
           el('button', { class: 'mapa-bt', onclick: verTudo }, 'Ver tudo'), caixa('Trajetos das fases', 'trajetos'), caixa('Cenário do jogo (de perto)', 'cenario'), conta),
         el('div', { class: 'mapa-area' }, cv), pe),
       el('aside', { class: 'mapa-dir' },
+        // modo debug: abre o jogo já numa etapa da missão, para não ter de jogar as anteriores
+        el('div', { class: 'mapa-debug' }, el('b', { text: 'Testar a fase (debug)' }), el('span', { text: 'Abre o jogo em outra aba, já na etapa escolhida. O tempo não é guardado.' }),
+          el('div', { class: 'mapa-debug-bts' },
+            def.objetivos.map((o, i) => [
+              i === def.postoAntes ? el('button', { class: 'mapa-bt', title: 'Começa a 70 m da cancela, na etapa ' + (i + 1), onclick: () => window.open('index.html?depura=posto', 'pombal-debug') }, 'Antes do posto') : null,
+              el('button', { class: 'mapa-bt', title: i ? 'Começa em ' + def.objetivos[i - 1].nome : 'Começa na largada', onclick: () => window.open('index.html?depura=' + (i + 1), 'pombal-debug') }, 'Etapa ' + (i + 1) + ' · até ' + o.nome)]))),
         el('div', { class: 'mapa-acoes' }, el('button', { class: 'mapa-bt forte', onclick: () => copiar(false) }, 'Copiar marcações'), el('button', { class: 'mapa-bt', onclick: () => copiar(true), title: 'Copia todas, inclusive as já copiadas' }, 'Copiar todas')),
         lista)));
     pe.textContent = 'Arraste para andar, use a rodinha para aproximar e clique para marcar.';

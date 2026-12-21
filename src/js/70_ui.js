@@ -327,7 +327,7 @@ const UI = (() => {
       $('loading').hidden = true; $('hud').hidden = false;
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
       $('h-notes').innerHTML = ''; $('h-rua').hidden = true; $('h-blitz').hidden = true; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
-      $('h-ss').textContent = numFase(st) + ' ' + st.name;
+      $('h-ss').textContent = numFase(st) + ' ' + st.name + (st.aberto && DEPURA.etapa ? ' · debug: ' + (DEPURA.posto ? 'antes do posto' : 'etapa ' + DEPURA.etapa) : '');
       // split ticks on the progress bar
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
@@ -443,6 +443,7 @@ const UI = (() => {
   };
   function fimMissao(run) { // a missão guarda só o melhor tempo, separado do campeonato
     const m = Save.d.missoes = Save.d.missoes || {}, id = run.W.stage.id, antes = m[id] || null, novo = !antes || run.finishT < antes.t;
+    if (DEPURA.etapa) return { t: run.finishT, hits: run.hits, antes, novo: false }; // em debug o tempo não é guardado
     if (novo) m[id] = { t: run.finishT, hits: run.hits };
     Save.store(); return { t: run.finishT, hits: run.hits, antes, novo };
   }
@@ -524,6 +525,13 @@ const UI = (() => {
     applySettings();
     show('title');
     Save.initCloud(() => { applySettings(); if (screen === 'title') show('title'); else toast('Progresso carregado da sua conta'); });
+    // modo debug, aberto pelo admin: index.html?depura=2 (etapa) ou ?depura=posto. Só vale rodando local
+    const dep = new URLSearchParams(location.search).get('depura'), local = /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
+    if (dep && local) {
+      const mi = STAGE_BY_ID.br3, alvoPosto = GEO.br3.postoAntes + 1;
+      DEPURA.posto = dep === 'posto'; DEPURA.etapa = DEPURA.posto ? alvoPosto : clamp(+dep || 1, 1, GEO.br3.objetivos.length);
+      Save.d.seen.help = 1; startStage(mi.id); return;
+    }
     const ns = firstStage(); // o fundo do título é sempre a primeira fase
     loadStage(ns.id, 'kestrel', 0, { attract: true, quiet: true }).then(() => { G.W.bakedAll = true; });
   };

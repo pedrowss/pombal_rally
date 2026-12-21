@@ -151,6 +151,17 @@ function iniciaMissao(run) {
     fazViatura(run, 'federal', 'posto', { x: P.x + P.ca * 38 - P.sa * (P.hw - 9), y: P.y + P.sa * 38 + P.ca * (P.hw - 9), a: P.a }), // encostada logo depois da cancela
     fazViatura(run, dePolicia ? 'federal' : 'policia', 'batidas', null),
   ];
+  if (DEPURA.etapa) pulaEtapa(run);
+}
+// modo debug (só local, ligado pelo admin): começa a missão numa etapa adiante, ou logo antes do posto.
+// etapa: 1, 2, 3... (0 = desligado); posto: true põe o carro a 70 m da cancela.
+const DEPURA = { etapa: 0, posto: false };
+function pulaEtapa(run) {
+  const M = run.W.missao, ms = run.ms, P = M.posto, k = clamp(DEPURA.etapa - 1, 0, M.alvos.length - 1);
+  ms.k = k; run.alvo = M.alvos[k]; ms.falta0 = 0; ms.gpsT = 0;
+  if (k > P.antes) { ms.posto = 'liberado'; abreBarreira(run.W); }
+  if (DEPURA.posto && k === P.antes) paraCarro(run.car, P.x - P.ca * 420, P.y - P.sa * 420, P.a);
+  else if (k > 0) { const r = geoRuaPerto(run.W.geo, M.alvos[k - 1].x, M.alvos[k - 1].y); paraCarro(run.car, r.x, r.y, r.a); }
 }
 const abreQuadro = (fx, o) => { if (fx && fx.quadro) fx.quadro(o); else o.botoes[0][1](); };
 const perseguido = (run) => run.viaturas.find(n => n.estado === 'atras');
