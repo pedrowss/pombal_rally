@@ -355,6 +355,8 @@ function geoScenery(W, h) {
       const off = sd * (r.hw + 1.6), x = ax + ca * t - sa * off, y = ay + sa * t + ca * off, l = geoCell(g, x, y);
       let ok = longe(x, y, 1.2) && l && geoEdge(l, x, y).e > 1;
       for (const u of [-8, 8]) { const l2 = geoCell(g, x + ca * u, y + sa * u); if (!longe(x + ca * u, y + sa * u, 1.2) || (l2 && geoEdge(l2, x + ca * u, y + sa * u).e < 1)) ok = false; }
+      // no mapa aberto dá para andar na rua que passa por baixo: ali o guarda-corpo não entra
+      if (ok && W.aberto && (l || []).some(q => { if (q.kind !== 0 || q.ponte) return false; let t = ((x - q.ax) * q.dx + (y - q.ay) * q.dy) / q.l2; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(x - q.ax - q.dx * t, y - q.ay - q.dy * t) < q.hw + 9; })) ok = false;
       if (ok) h.add(th.guarda, x, y, A + (sd > 0 ? Math.PI : 0), { force: 1 });
     }
   }

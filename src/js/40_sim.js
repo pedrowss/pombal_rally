@@ -205,6 +205,7 @@ function makeRun(W, carId, paint, mode) {
     livre: W.aberto || mode !== 'bot' && typeof Save !== 'undefined' && Save.d.set.livre !== 0, // modo livre: sair do trajeto não recoloca o carro
   };
   placeCar(W, run.car, W.track.startI - (W.aberto ? 0 : 9));
+  if (W.aberto) iniciaMissao(run);
   return run;
 }
 function resetCar(run, penalty) {
@@ -255,7 +256,7 @@ function stepRun(run, inp, fx) {
       run.state = 'done'; run.doneT = 0;
       if (fx) fx.finish(run);
     }
-    if (tr.names) { const k = run.nameI || 0; if (k < tr.names.length && car.fi >= tr.names[k].i - 6) { run.nameI = k + 1; if (fx) fx.msg(tr.names[k].nome); } }
+    if (tr.names) { const k = run.nameI || 0; if (k < tr.names.length && car.fi >= tr.names[k].i - 6) { run.nameI = k + 1; run.rua = tr.names[k].nome; } }
     // wrong way
     const head = angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]);
     if (Math.abs(head) > 2.0 && car.vf > 30 && car.edge < 40) run.wrongT += dt; else run.wrongT = 0;

@@ -191,6 +191,12 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-count.pop{animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(1.5);opacity:.2}40%{opacity:1}100%{transform:scale(1)}}
 #h-wrong{position:absolute;left:50%;top:34%;transform:translateX(-50%);background:var(--bad);color:#2a0606;font-family:var(--disp);font-weight:900;font-size:34px;padding:4px 16px;border-radius:3px;text-transform:uppercase;white-space:nowrap}
+#h-rua{position:absolute;left:50%;bottom:calc(var(--sb) + 14px);transform:translateX(-50%);max-width:56%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(13,15,21,.78);color:var(--paper);border-left:4px solid var(--hot);border-radius:3px;padding:4px 14px 5px 10px;font-family:var(--disp);font-weight:800;font-size:22px;text-transform:uppercase}
+#h-blitz{position:absolute;left:50%;top:calc(22% + 50px);transform:translateX(-50%);background:#2c6cf0;color:#fff;border-radius:4px;padding:4px 12px;font-family:var(--disp);font-weight:800;font-size:20px;text-transform:uppercase;white-space:nowrap}
+#h-blitz.b{background:#d0362e}
+.dlg .qtop{display:flex;gap:12px;align-items:center;text-align:left}
+.dlg .qtop canvas{width:72px;height:72px;image-rendering:pixelated;border-radius:4px;flex:none}
+.dlg .qtop h2{margin:2px 0 0}
 #h-surf{position:absolute;left:var(--gl);bottom:calc(var(--sb) + 14px);color:var(--paper);background:rgba(13,15,21,.6);padding:4px 7px;border-radius:3px}
 #toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--paper);color:#15171c;font-family:var(--disp);font-weight:900;font-size:30px;padding:5px 16px 6px;border-radius:3px;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
@@ -251,6 +257,8 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
     <div id="h-wrong" hidden>Contramão</div>
     <div id="h-rota" hidden><svg viewBox="0 0 24 24"><path d="M3 10h11V5l8 7-8 7v-5H3z" fill="currentColor"/></svg><span></span></div>
     <div id="h-surf" class="pix" hidden></div>
+    <div id="h-rua" hidden></div>
+    <div id="h-blitz" hidden></div>
     <div id="touch" hidden>
       <button class="tb" id="t-left" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>
       <button class="tb" id="t-right" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></button>

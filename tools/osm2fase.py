@@ -47,11 +47,20 @@ FASES = [{
     "saida": "src/js/21_geo_br3.js",
     "mao_unica": False,
     "tudo": True,            # mapa aberto: entra o recorte inteiro, sem margem em volta da rota
-    # missão: da Av. Dra. Maria Estrela ao Hospital da Mulher, na Av. de Santa Cruz.
-    # A rota é só a referência do caminho mais curto; no jogo ninguém é obrigado a segui-la.
-    # A largada fica 60 m antes da esquina com a Estr. da Água Branca, para o carro sair com rua pela frente.
-    "paradas": [(-22.863911, -43.466430), (-22.8764821, -43.472536)],
+    # A largada fica na Av. Dra. Maria Estrela, 60 m antes da esquina com a Estr. da Água Branca,
+    # para o carro sair com rua pela frente. Os objetivos são cumpridos em ordem.
+    "largada": (-22.863911, -43.466430),
+    "objetivos": [("Hospital da Mulher", -22.8764821, -43.472536),
+                  ("Bangu Shopping", -22.8767428, -43.4664901),
+                  ("Caixa Econômica", -22.8715363, -43.4652857)],
+    # o posto da Federal: na Av. de Santa Cruz, num trecho de 110 m sem esquina, no caminho do
+    # hospital para o shopping. É passagem obrigatória antes do objetivo de índice "posto_antes".
+    "posto": (-22.875617, -43.467950), "posto_antes": 1,
 }]
+for _F in FASES:  # a rota de referência do mapa aberto: largada, objetivos em ordem, com o posto no meio
+    if _F.get("tudo"):
+        _o = [(la, lo) for _n, la, lo in _F["objetivos"]]
+        _F["paradas"] = [_F["largada"]] + _o[:_F["posto_antes"]] + [_F["posto"]] + _o[_F["posto_antes"]:]
 
 
 def nome_curto(n):
@@ -209,7 +218,8 @@ def gera(F, d):
     for w in vias:
         t = w["tags"]
         if t.get("tunnel") in ("yes", "building_passage"): continue
-        for c in recorta(linha_de(w)):
+        # no mapa aberto as ruas saem com os pontos originais: é neles que as ruas se cruzam (grafo do GPS)
+        for c in ([linha_de(w)] if F.get("tudo") else recorta(linha_de(w))):
             o = {"nome": nome_curto(t.get("name", "")), "larg": LARGURA[t["highway"]], "pts": arr(c)}
             if t.get("bridge"): o["ponte"] = 2 if t["bridge"] == "viaduct" or "Viaduto" in t.get("name", "") else 1
             if t["highway"] == "pedestrian": o["ped"] = 1
@@ -265,6 +275,10 @@ def gera(F, d):
 
     fase = {"id": F["id"], **({"comprimento": round(total)} if F.get("tudo") else {}), "origem": [lat0, lon0], "fonte": "© colaboradores do OpenStreetMap (ODbL)", "rota": arr(pts), "trechos": trechos,
             "ruas": ruas_out, "agua": agua, "trilhos": trilhos, "areas": areas, "predios": predios}
+    if F.get("tudo"):
+        m = lambda la, lo: [round((lo - lon0) * kx, 1), round((la - lat0) * ky, 1)]
+        fase["objetivos"] = [{"nome": n, "p": m(la, lo)} for n, la, lo in F["objetivos"]]
+        fase["posto"] = m(*F["posto"]); fase["postoAntes"] = F["posto_antes"]
     js = ("// ==== %s ====\n// gerado por tools/osm2fase.py. Metros; x leste, y norte; origem na largada.\n"
           "// Dados de ruas e áreas: © colaboradores do OpenStreetMap (ODbL).\n"
           "GEO.%s = %s;\n") % (os.path.basename(F["saida"]), F["id"], json.dumps(fase, ensure_ascii=False, separators=(",", ":")))

@@ -33,6 +33,11 @@ const CHARS = [
     desc: 'Topete, óculos escuros, corrente de ouro e a carteira com o distintivo sempre na mão. Não aceita ficar preso atrás de nada: se a rua trava, ele mostra o distintivo, insiste e passa.',
     stats: [4, 4, 2, 3], car: 'tundra', veic: 'A viatura dele', carDesc: 'Viatura azul com faixa branca e sirene no teto. Na primeira batida ela para; segurando o acelerador, atravessa o obstáculo.',
     paintDef: { body: 0x1f4fb0, acc: 0xf2f0ea, acc2: 0xf2f0ea, style: 'side', sirene: 1 } },
+  // o policial do posto: aparece na lista, mas não é jogável. É ele quem persegue na fase aberta
+  { id: 'federal', name: 'Puliça Federal', tag: 'O dono da cancela', npc: true,
+    desc: 'Boné preto, bigode e nenhuma pressa. Fica na cabine da Av. de Santa Cruz conferindo quem passa. Quem para e espera, segue viagem. Quem passa direto ganha uma viatura no retrovisor.',
+    stats: [5, 5, 1, 4], car: 'tundra', veic: 'A viatura dele', carDesc: 'Preta com faixa dourada e sirene. Não é rápida na saída, mas não desiste de ninguém.',
+    paintDef: { body: 0x1d1d24, acc: 0xf2c230, acc2: 0xf2c230, style: 'side', sirene: 1 } },
 ];
 // um piloto secreto só vale depois de liberado com o código (fica guardado no save)
 function charOpen(c) { return !!c && !c.locked && (!c.secret || !!(Save.d.codes && Save.d.codes[c.id])); }
@@ -121,6 +126,21 @@ function charPortrait(key) {
     px(15, 15, 2, 2, sombra); px(12, 18, 8, 2, 0x7a2a2a); px(13, 18, 6, 1, 0xf2f0ea); px(11, 17, 1, 1, 0x7a2a2a); px(20, 17, 1, 1, 0x7a2a2a);
     // a carteira com o distintivo, erguida na frente
     px(2, 15, 3, 3, pele); px(1, 17, 7, 9, 0x16161c); px(2, 18, 5, 7, 0x24242c); px(3, 19, 3, 3, ouro); px(4, 20, 1, 1, 0xd9ae2e); px(3, 23, 3, 1, 0x8a8a92);
+  } else if (id === 'federal') {
+    // fundo azul-escuro com uma faixa dourada
+    for (let y = 0; y < N; y++) px(0, y, N, 1, y < 12 ? 0x18243c : y < 22 ? 0x1f2e4c : 0x26385c);
+    px(0, 20, N, 2, 0xf2c230);
+    const pele = 0xb9825a, sombra = 0x9a6a46, preto = 0x16161c, ouro = 0xf2c230;
+    // ombros: colete preto com a tarja dourada no peito
+    ell(16, 34, 15, 10, preto); px(11, 28, 10, 2, ouro); px(4, 27, 3, 1, 0x34343e); px(25, 27, 3, 1, 0x34343e);
+    // pescoço e rosto quadrado
+    px(12, 20, 8, 6, sombra); px(13, 20, 6, 5, pele);
+    ell(16, 14.5, 7, 7.4, pele); ell(16, 14.5, 7, 7.4, sombra, (x, y) => x > 21 || y > 20);
+    // boné preto com aba e distintivo
+    ell(16, 8, 8, 4.4, preto); px(8, 8, 16, 3, preto); px(7, 11, 15, 1, 0x0c0c10); px(15, 6, 3, 3, ouro); px(16, 7, 1, 1, 0xd9ae2e);
+    // sobrancelhas baixas, olhos miúdos, nariz e bigode
+    px(10, 13, 5, 1, preto); px(17, 13, 5, 1, preto); px(12, 14, 2, 1, 0x101014); px(18, 14, 2, 1, 0x101014);
+    px(15, 15, 2, 3, sombra); px(11, 18, 10, 2, 0x2a1c14); px(13, 20, 6, 1, 0x7a4a3a);
   } else if (id === 'c790') {
     // fundo: amarelo de ponto de ônibus, com a lateral de um ônibus passando atrás
     for (let y = 0; y < N; y++) px(0, y, N, 1, y < 12 ? 0xf2c230 : y < 22 ? 0xe9b62a : 0xd9a524);

@@ -56,12 +56,15 @@ Cerca de 70% do tamanho do arquivo são os dois blobs em base64 (voz e capa). O 
 
 ## Fase aberta (missão)
 
-`Bangu livre` (`br3`) é um experimento fora da corrida: o recorte inteiro do mapa (cerca de 3,8 x 3,8 km), sem trajeto, com um destino.
+`Bangu livre` (`br3`) é um experimento fora da corrida: o recorte inteiro do mapa (cerca de 3,8 x 3,8 km), sem trajeto, com três objetivos em sequência e o posto da Federal no caminho.
 
 - Fica em `missoes` do país, em `22_countries.js`, e não em `stages`: por isso não entra no campeonato, nas medalhas, nos prêmios nem em `tools/pars.js`.
 - `aberto: true` liga as regras de `24_missao.js`: superfície pelas ruas do mapa, recolocação na rua mais próxima, chegada por distância ao destino, seta e minimapa com as ruas.
 - O melhor tempo fica em `missoes` dentro do save, separado de `best`. Não há fantasma.
-- Os dados saem de `python3 -I tools/osm2fase.py br3` (a entrada `"tudo": True` leva o recorte inteiro). A largada e o destino são as duas `paradas`.
+- Os dados saem de `python3 -I tools/osm2fase.py br3` (a entrada `"tudo": True` leva o recorte inteiro). A largada, os `objetivos` (nome, latitude, longitude) e o `posto` ficam nessa entrada; `posto_antes` diz antes de qual objetivo o posto é obrigatório.
+- A cada objetivo cumprido abre um quadro com a próxima missão. O minimapa (três tamanhos, em Ajustes) mostra o caminho sugerido, calculado no grafo das ruas (`fazGrafo`, `caminhoPts`).
+- O posto (`stepPosto`): parar na zona por 5 s libera. Quem passa direto é seguido pela viatura (`stepFederal`), que pergunta se a pessoa para; três toques prendem e o objetivo recomeça; ficar a mais de 80 m por 4 s despista. Os números estão em `BLITZ`.
+- O Puliça Federal está em `CHARS` com `npc: true`: aparece na lista de pilotos, mas não pode ser escolhido.
 - No mapa aberto o norte fica para cima e uma unidade do jogo vale 1/6 de metro: `x = leste * 6`, `y = -norte * 6`, a partir da largada.
 
 ## Salvamento

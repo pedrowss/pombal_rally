@@ -25,6 +25,9 @@ const FX = {
   split(run, i) { if (G.attract) return; Audio2.chime(); if (hasUI) UI.split(run, i); },
   finish(run) { if (G.attract) return; Audio2.finish(); if (hasUI) UI.finish(run); },
   msg(t) { if (hasUI && !G.attract) UI.toast(t); },
+  chime() { if (!G.attract) Audio2.chime(); },
+  // um quadro que para o jogo até a pessoa escolher um botão (fase aberta)
+  quadro(o) { if (hasUI && !G.attract) UI.quadro(o); else o.botoes[0][1](); },
 };
 
 function loadStage(stageId, carId, paint, opts) {
@@ -97,6 +100,7 @@ function stepGame(dt) {
     else if (G.attract || G.auto) botDrive(run, G.auto || 0.8, inp); else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); if (G.guia) guiaPiloto(run, inp); }
     if (G.attract && run.state === 'count') run.count = Math.min(run.count, 0.5);
     stepRun(run, inp, FX);
+    if (G.state === 'paused') break; // um quadro abriu no meio do passo
     if (G.attract && run.state === 'done' && run.doneT > 2.5) { G.run = makeRun(G.W, run.car.spec.id, 0); debris.length = 0; return; }
   }
   if (G.ghostRec && run.state !== 'count') {

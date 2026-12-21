@@ -127,6 +127,12 @@
       }
       // trajetos
       if (opc.trajetos) for (const t of trajetos) {
+        if (t.aberto) { // objetivos em ordem e o posto da Federal
+          def.objetivos.forEach((o, i) => { const px = tx(o.p[0]), py = ty(o.p[1]); ctx.fillStyle = '#ff5a5a'; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.fill(); ctx.stroke(); if (s > 0.3) { ctx.font = '600 11px system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeText((i + 1) + '. ' + o.nome, px, py - 13); ctx.fillStyle = '#fff'; ctx.fillText((i + 1) + '. ' + o.nome, px, py - 13); } });
+          const px = tx(def.posto[0]), py = ty(def.posto[1]); ctx.fillStyle = '#f2c230'; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 2; ctx.fillRect(px - 5, py - 5, 10, 10); ctx.strokeRect(px - 5, py - 5, 10, 10); if (s > 0.3) { ctx.lineWidth = 3; ctx.strokeText('Posto da Federal', px, py + 14); ctx.fillStyle = '#fff'; ctx.fillText('Posto da Federal', px, py + 14); }
+          const a = t.pts[0]; ctx.fillStyle = '#46d98a'; ctx.strokeStyle = '#14161a'; ctx.beginPath(); ctx.arc(tx(a[0]), ty(a[1]), 6, 0, 7); ctx.fill(); ctx.stroke(); if (s > 0.3) { ctx.lineWidth = 3; ctx.strokeText('Largada da missão', tx(a[0]), ty(a[1]) - 13); ctx.fillStyle = '#fff'; ctx.fillText('Largada da missão', tx(a[0]), ty(a[1]) - 13); }
+          continue;
+        }
         if (!t.aberto) { ctx.setLineDash([8, 6]); linha(t, t.id === 'br1' ? '#46d98a' : '#5fc8ff', 2.5); ctx.setLineDash([]); }
         const a = t.pts[0], b = t.pts[t.pts.length - 1];
         for (const [p, cor, txt] of [[a, '#46d98a', t.aberto ? 'Largada da missão' : 'Largada ' + t.id], [b, '#ff5a5a', t.aberto ? 'Destino da missão' : 'Chegada ' + t.id]]) {

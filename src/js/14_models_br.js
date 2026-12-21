@@ -51,6 +51,18 @@ def('br_bicicleta', { N: 32, col: 2.6, knock: true }, () => {
   v.box(4, 1, 7, 7, 2, 8, 0x3a2a20); v.box(10, 0, 7, 11, 3, 8, 0x8a8a92); v.set(10, 1, 6, 0x8a8a92);
   return v;
 });
+// posto da Federal: cabine com janelas e teto largo, e a cancela levantada
+def('br_cabine', { N: 48, col: [7, 6] }, () => {
+  const v = new Vox(16, 14, 14);
+  v.box(1, 1, 0, 15, 13, 11, (x, y, z) => z < 2 ? 0x2a2d36 : (z >= 5 && z < 9 && (((x > 2 && x < 13) && (y === 1 || y === 12)) || ((y > 2 && y < 11) && (x === 1 || x === 14)))) ? 0x27364f : z === 3 ? 0xf2c230 : 0xe8e6de);
+  v.box(0, 0, 11, 16, 14, 13, (x, y, z) => z === 12 ? 0x23262e : 0x1d1d24); v.box(6, 5, 13, 10, 9, 14, 0xf2c230, 2);
+  return v;
+});
+def('br_cancela', { N: 32, col: 1.4 }, () => {
+  const v = new Vox(5, 5, 20);
+  v.box(1, 1, 0, 4, 4, 7, 0x4a4d57); v.box(2, 2, 7, 3, 3, 20, (x, y, z) => (((z - 7) / 3) | 0) & 1 ? 0xf2f0ea : 0xd0362e); v.set(2, 2, 19, 0xff5040, 2);
+  return v;
+});
 // poste de concreto com transformador e braço de luz
 def('br_poste', { N: 24, col: 1.2, night: true }, (night) => {
   const v = new Vox(9, 5, 26);

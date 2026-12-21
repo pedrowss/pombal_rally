@@ -35,7 +35,7 @@ const COUNTRIES = [
     ],
     // fora da corrida: mapa aberto com objetivo. Não entra no campeonato, nas medalhas nem em STAGES
     missoes: [
-      { id: 'br3', aberto: true, name: 'Bangu livre', destino: 'Hospital da Mulher', tod: 'day', weather: 'clear', blurb: 'O bairro inteiro aberto. Vá da Av. Maria Estrela ao Hospital da Mulher pelas ruas que quiser.' },
+      { id: 'br3', aberto: true, name: 'Bangu livre', tod: 'day', weather: 'clear', blurb: 'O bairro inteiro aberto e três objetivos em sequência: Hospital da Mulher, Bangu Shopping e Caixa Econômica. As ruas, você escolhe.' },
     ],
   },
   {
