@@ -19,9 +19,9 @@ function preparaMissao(W) {
   const g = W.geo, def = g.def, R = def.rota;
   const naRua = (p) => { const q = g.xf(p); return geoRuaPerto(g, q[0], q[1]); };
   const alvos = def.objetivos.map(o => { const r = naRua(o.p); return { x: r.x, y: r.y, nome: o.nome, rua: r.nome }; });
-  const pr = naRua(def.posto), posto = { x: pr.x, y: pr.y, a: pr.a, ca: Math.cos(pr.a), sa: Math.sin(pr.a), hw: pr.hw, rua: pr.nome, antes: def.postoAntes };
-  g.lombadas.push({ x: posto.x, y: posto.y, ca: posto.ca, sa: posto.sa, hw: posto.hw }); // faixa amarela e preta no chão, na linha da cancela
-  W.missao = { alvos, posto, grafo: fazGrafo(g) };
+  const pr = def.posto && naRua(def.posto), posto = pr && { x: pr.x, y: pr.y, a: pr.a, ca: Math.cos(pr.a), sa: Math.sin(pr.a), hw: pr.hw, rua: pr.nome, antes: def.postoAntes };
+  if (posto) g.lombadas.push({ x: posto.x, y: posto.y, ca: posto.ca, sa: posto.sa, hw: posto.hw }); // faixa amarela e preta no chão, na linha da cancela
+  W.missao = { alvos, posto, grafo: fazGrafo(g), desafios: marcaDesafios(W) };
   // a largada olha para o lado do caminho; se houver uma esquina a menos de 40 m, olha para o lado com mais rua
   const tr = W.track, r0 = geoRuaPerto(g, 0, 0), livre = (a) => { let d = 0; while (d < 900 && geoOnStreet(g, Math.cos(a) * (d + 6), Math.sin(a) * (d + 6))) d += 6; return d; };
   const p1 = g.xf(R[1]), ida = Math.abs(angDiff(r0.a, Math.atan2(p1[1], p1[0]))) < Math.PI / 2 ? r0.a : r0.a + Math.PI;
@@ -118,6 +118,7 @@ function surfaceAberta(W, x, y, fi, out) {
   out.on = e <= 0 || patio; out.edge = patio ? 0 : e;
   out.shoulder = !out.on && e < GEO_CALC;
   out.surf = out.on || out.shoulder ? SURF.tarmac : SURF.rough;
+  if (out.on && g.buracos.length && geoBuraco(g, x, y)) out.surf = SURF.rough;
   return out;
 }
 
@@ -147,10 +148,10 @@ function iniciaMissao(run) {
   run.ms = { k: 0, posto: 'pendente', dentro: false, parado: 0, avisou: false, gpsT: 0, falta0: 0, naoT: 0, batidas: 0, hits0: 0 };
   run.alvo = M.alvos[0]; run.gps = null;
   const dePolicia = typeof Save !== 'undefined' && Save.d.char === 'policia';
-  run.viaturas = [
-    fazViatura(run, 'federal', 'posto', { x: P.x + P.ca * 38 - P.sa * (P.hw - 9), y: P.y + P.sa * 38 + P.ca * (P.hw - 9), a: P.a }), // encostada logo depois da cancela
-    fazViatura(run, dePolicia ? 'federal' : 'policia', 'batidas', null),
-  ];
+  run.viaturas = [];
+  if (P) run.viaturas.push(fazViatura(run, 'federal', 'posto', { x: P.x + P.ca * 38 - P.sa * (P.hw - 9), y: P.y + P.sa * 38 + P.ca * (P.hw - 9), a: P.a })); // encostada logo depois da cancela
+  run.viaturas.push(fazViatura(run, dePolicia ? 'federal' : 'policia', 'batidas', null));
+  if (run.W.stage.correio) { run.ms.noPrazo = 0; abrePrazo(run, 0, 0); }
   if (DEPURA.etapa) pulaEtapa(run);
 }
 // modo debug (só local, ligado pelo admin): começa a missão numa etapa adiante, ou logo antes do posto.
@@ -159,9 +160,9 @@ const DEPURA = { etapa: 0, posto: false };
 function pulaEtapa(run) {
   const M = run.W.missao, ms = run.ms, P = M.posto, k = clamp(DEPURA.etapa - 1, 0, M.alvos.length - 1);
   ms.k = k; run.alvo = M.alvos[k]; ms.falta0 = 0; ms.gpsT = 0;
-  if (k > P.antes) { ms.posto = 'liberado'; abreBarreira(run.W); }
-  if (DEPURA.posto && k === P.antes) paraCarro(run.car, P.x - P.ca * 420, P.y - P.sa * 420, P.a);
-  else if (k > 0) { const r = geoRuaPerto(run.W.geo, M.alvos[k - 1].x, M.alvos[k - 1].y); paraCarro(run.car, r.x, r.y, r.a); }
+  if (P && k > P.antes) { ms.posto = 'liberado'; abreBarreira(run.W); }
+  if (P && DEPURA.posto && k === P.antes) paraCarro(run.car, P.x - P.ca * 420, P.y - P.sa * 420, P.a);
+  else if (k > 0) { const r = geoRuaPerto(run.W.geo, M.alvos[k - 1].x, M.alvos[k - 1].y); paraCarro(run.car, r.x, r.y, r.a); if (run.W.stage.correio) abrePrazo(run, r.x, r.y); }
 }
 const abreQuadro = (fx, o) => { if (fx && fx.quadro) fx.quadro(o); else o.botoes[0][1](); };
 const perseguido = (run) => run.viaturas.find(n => n.estado === 'atras');
@@ -173,14 +174,18 @@ function stepMissao(run, fx) {
   run.falta = Math.hypot(alvo.x - car.x, alvo.y - car.y);
   if (!ms.falta0) ms.falta0 = run.falta;
   run.prog = (ms.k + clamp(1 - run.falta / ms.falta0, 0, 1)) / M.alvos.length; // barra de progresso
-  stepPosto(run, fx); stepBatidas(run, fx);
+  if (M.posto) stepPosto(run, fx);
+  if (W.stage.correio) stepCorreio(run, fx);
+  stepBatidas(run, fx);
   for (const n of run.viaturas) if (n.estado === 'atras' || n.estado === 'volta') stepViatura(run, n, fx);
   // chegada ao objetivo
   ms.naoT = Math.max(0, ms.naoT - dt);
   if (run.falta < MISSAO_RAIO && run.alvo === alvo) {
     const atras = perseguido(run);
     if (atras) { if (ms.naoT <= 0) { ms.naoT = 4; if (fx) fx.msg(atras.nome + ' ainda está atrás de você'); } }
-    else if (ms.k === M.posto.antes && ms.posto !== 'liberado') { if (ms.naoT <= 0) { ms.naoT = 4; if (fx) fx.msg('Antes, passe pelo posto da Federal'); } }
+    else if (W.stage.correio && car.speed > CORREIO.parado) { if (ms.naoT <= 0) { ms.naoT = 3; if (fx) fx.msg('Pare no círculo'); } }
+    else if (M.posto && ms.k === M.posto.antes && ms.posto !== 'liberado') { if (ms.naoT <= 0) { ms.naoT = 4; if (fx) fx.msg('Antes, passe pelo posto da Federal'); } }
+    else if (W.stage.correio && entregaCarta(run, fx)) { /* o quadro da entrega já abriu */ }
     else if (ms.k === M.alvos.length - 1) { run.finishT = run.t + run.penalty; run.state = 'done'; run.doneT = 0; run.prog = 1; if (fx) fx.finish(run); return; }
     else {
       ms.k++; ms.falta0 = 0; ms.gpsT = 0; run.alvo = M.alvos[ms.k];
@@ -192,7 +197,7 @@ function stepMissao(run, fx) {
   ms.gpsT -= dt;
   if (ms.gpsT <= 0) {
     ms.gpsT = 1; const a = run.alvo;
-    if (ms.k === M.posto.antes && ms.posto === 'pendente') run.gps = caminhoPts(M.grafo, car.x, car.y, M.posto.x, M.posto.y).concat(caminhoPts(M.grafo, M.posto.x, M.posto.y, a.x, a.y).slice(2));
+    if (M.posto && ms.k === M.posto.antes && ms.posto === 'pendente') run.gps = caminhoPts(M.grafo, car.x, car.y, M.posto.x, M.posto.y).concat(caminhoPts(M.grafo, M.posto.x, M.posto.y, a.x, a.y).slice(2));
     else run.gps = caminhoPts(M.grafo, car.x, car.y, a.x, a.y);
   }
   if (run.tick % 12 === 0) { // o nome da rua só troca depois de o carro firmar nela, não a cada esquina cruzada
@@ -225,7 +230,7 @@ function stepPosto(run, fx) {
 function abreBarreira(W) { for (const o of W.missao.barreiras || []) W.ofl[o] |= OB_GONE; }
 // batidas: passou do limite, a ronda é chamada e aparece numa rua atrás do jogador
 function stepBatidas(run, fx) {
-  const ms = run.ms, n = run.viaturas[1], car = run.car;
+  const ms = run.ms, n = run.viaturas.find(v => v.motivo === 'batidas'), car = run.car;
   if (run.hits <= ms.hits0) return;
   const novas = run.hits - ms.hits0; ms.hits0 = run.hits;
   if (perseguido(run)) return; // já tem polícia atrás
@@ -303,7 +308,84 @@ function prisao(run, n, fx) {
   ms.dentro = false; ms.parado = 0; ms.batidas = 0; ms.hits0 = run.hits; ms.gpsT = 0; ms.falta0 = 0;
   const r = geoRuaPerto(run.W.geo, de.x, de.y);
   paraCarro(run.car, r.x, r.y, r.a); run.prisoes = (run.prisoes || 0) + 1;
-  abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: 'Você foi preso', texto: 'A viatura encostou e o carro não sai mais do lugar. Você volta para ' + (ms.k > 0 ? de.nome : 'a largada') + ' e recomeça este objetivo: ' + run.alvo.nome + '.', botoes: [['Recomeçar o objetivo', () => { }]] });
+  if (run.W.stage.correio) run.car.a = abrePrazo(run, r.x, r.y); // a mesma carta, com o prazo inteiro de novo e já virado para o caminho
+  abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: 'Você foi preso', texto: 'A viatura encostou e o carro não sai mais do lugar. ' + (run.W.stage.correio ? 'Você volta para onde pegou esta carta' + (ms.atrasada ? '.' : ', com o prazo inteiro de novo.') : 'Você volta para ' + (ms.k > 0 ? de.nome : 'a largada') + ' e recomeça este objetivo: ' + run.alvo.nome + '.'), botoes: [['Recomeçar o objetivo', () => { }]] });
+}
+
+// ---------- Correio do Pombal (stage.correio): cartas com prazo e desafios montados na rua ----------
+// Cada carta tem um prazo, calculado pelo caminho e pelo carro. Atrasar custa segundos, mas nunca acaba com a fase.
+// ref: ritmo esperado, em unidades por segundo, para um carro com top = 1; folga: segundos a mais em toda carta.
+const CORREIO = { ref: 120, folga: 12, atraso: 10, parado: 45, medalhas: [3, 5, 6] }; // medalhas: cartas no prazo para bronze, prata e ouro
+function abrePrazo(run, x, y) {
+  const c = caminhoPts(run.W.missao.grafo, x, y, run.alvo.x, run.alvo.y); let L = 0;
+  for (let i = 2; i < c.length; i += 2) L += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+  // ms.atrasada só volta a falso numa carta nova: quem é preso já atrasado não paga duas vezes
+  run.ms.prazo = CORREIO.folga + L / (CORREIO.ref * Math.min(1, run.car.spec.top));
+  return Math.atan2(c[3] - y, c[2] - x); // para que lado começa o caminho
+}
+// quem recebe a carta k: se for o próprio piloto que está dirigindo, outro assina por ele
+function quemRecebe(run, k) {
+  const o = run.W.geo.def.objetivos[k], temSave = typeof Save !== 'undefined', c = CHAR_BY_ID[o.quem];
+  if (temSave && Save.d.char === o.quem) return { retrato: 'decon', nome: CHAR_BY_ID.decon.name, fala: 'Quem devia receber está ao volante, então eu assino. Quem sou eu? Depende da hora.' };
+  return c.secret && !(temSave && charOpen(c)) ? { retrato: o.quem + ':s', nome: '???', fala: o.fala } : { retrato: o.quem, nome: c.name, fala: o.fala };
+}
+const proximaCarta = (run, k) => { const o = run.W.geo.def.objetivos[k]; return quemRecebe(run, k).nome + ', ' + o.onde + '. ' + o.dica; };
+function quadroInicio(run) {
+  const k = run.ms.k; // só passa de zero no modo debug
+  return { retrato: quemRecebe(run, k).retrato, selo: 'Correio do Pombal', titulo: 'Seis cartas', texto: 'Pare no círculo para entregar. Cada carta tem um prazo; se passar, são +' + CORREIO.atraso + ' s e a entrega continua valendo. Primeira carta: ' + proximaCarta(run, k), botoes: [['Pegar as cartas', () => { }]] };
+}
+// entrega a carta da vez. Devolve false na última: aí quem encerra é a chegada normal da missão
+function entregaCarta(run, fx) {
+  const ms = run.ms, M = run.W.missao, k = ms.k, q = quemRecebe(run, k), noPrazo = !ms.atrasada;
+  if (noPrazo) ms.noPrazo++;
+  if (k === M.alvos.length - 1) return false;
+  ms.k++; ms.falta0 = 0; ms.gpsT = 0; ms.atrasada = false; ms.naoT = 0; run.alvo = M.alvos[ms.k];
+  abrePrazo(run, run.car.x, run.car.y);
+  if (fx && fx.chime) fx.chime();
+  abreQuadro(fx, { retrato: q.retrato, selo: 'Carta ' + ms.k + ' de ' + M.alvos.length + (noPrazo ? ' no prazo' : ' atrasada'), titulo: q.nome, texto: '“' + q.fala + '” Próxima carta: ' + proximaCarta(run, ms.k), botoes: [['Seguir', () => { }]] });
+  return true;
+}
+function stepCorreio(run, fx) {
+  const ms = run.ms, car = run.car;
+  if (!ms.atrasada) { ms.prazo -= DT; if (ms.prazo <= 0) { ms.prazo = 0; ms.atrasada = true; run.penalty += CORREIO.atraso; if (fx) fx.msg('Carta atrasada: +' + CORREIO.atraso + ' s'); } }
+  // quebra-molas: quem passa correndo sai do chão, como nas fases de corrida
+  if (!car.air && car.speed > 115) for (const l of run.W.geo.lombadas) {
+    const dx = car.x - l.x, dy = car.y - l.y, u = dx * l.ca + dy * l.sa, v = -dx * l.sa + dy * l.ca, ant = u - (car.vx * l.ca + car.vy * l.sa) * DT;
+    if (Math.abs(v) < l.hw && u * ant <= 0 && u !== ant) { car.air = true; car.vz = Math.min(120, car.speed * 0.44); car.z = 0.1; if (fx) fx.jump(car); break; }
+  }
+}
+const medalhaCorreio = (n) => CORREIO.medalhas.filter(m => n >= m).length;
+
+// os pontos de cada desafio, presos ao meio da rua e virados no sentido de quem vem
+function marcaDesafios(W) {
+  const g = W.geo;
+  return (g.def.desafios || []).map(d => {
+    const a = g.xf(d.de), b = g.xf(d.ate), rumo = Math.atan2(b[1] - a[1], b[0] - a[0]), pts = [];
+    for (let i = 0; i < d.n; i++) {
+      const t = d.n > 1 ? i / (d.n - 1) : 0, r = geoRuaPerto(g, lerp(a[0], b[0], t), lerp(a[1], b[1], t)), an = Math.abs(angDiff(r.a, rumo)) > Math.PI / 2 ? r.a + Math.PI : r.a;
+      pts.push({ x: r.x, y: r.y, a: an, ca: Math.cos(an), sa: Math.sin(an), hw: r.hw });
+    }
+    if (d.t === 'quebramola') for (const p of pts) g.lombadas.push(p);
+    return { t: d.t, pts };
+  });
+}
+// tudo é feito com peças que já existem no jogo. O meio da rua, ou um dos lados, fica sempre livre
+function montaDesafios(W, h) {
+  for (const d of W.missao.desafios) d.pts.forEach((p, i) => {
+    const pos = (u, v) => [p.x + p.ca * u - p.sa * v, p.y + p.sa * u + p.ca * v], sd = i & 1 ? 1 : -1;
+    const poe = (m, u, v, rot) => { const q = pos(u, v); return h.add(m, q[0], q[1], p.a + (rot || 0), { force: 1 }); };
+    const gente = (u, v, rot) => { const q = pos(u, v); h.person(q[0], q[1], p.a + rot); };
+    if (d.t === 'cones') for (let v = p.hw - 3; v > 0; v -= 7.5) poe('cone', 0, sd * v);
+    else if (d.t === 'feira') for (const s of [-1, 1]) {
+      poe('stall', 0, s * (p.hw - 5), s > 0 ? Math.PI : 0); poe('umbrella', 26, s * (p.hw + 2));
+      gente(-4, s * (p.hw + 4), -s * Math.PI / 2); gente(8, s * (p.hw + 5), -s * Math.PI / 2);
+    } else if (d.t === 'obra') {
+      W.geo.buracos.push({ x: pos(0, sd * p.hw * 0.5)[0], y: pos(0, sd * p.hw * 0.5)[1], r: 9 });
+      poe('br_barreira', -26, sd * (p.hw - 8), Math.PI / 2); poe('cone', -16, sd * (p.hw - 3)); poe('cone', 16, sd * (p.hw - 3));
+    } else if (d.t === 'chegada') for (const s of [-1, 1]) {
+      poe('flag_br', 6, s * (p.hw + 3)); for (let k = 0; k < 3; k++) gente(-10 + k * 6, s * (p.hw + 5), -s * Math.PI / 2);
+    }
+  });
 }
 
 // planta das ruas em metros do mapa (x leste, y para baixo), para o minimapa e o cartão da fase

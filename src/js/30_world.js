@@ -377,7 +377,7 @@ function placeScenery(W) {
     const M = W.missao, perto = (x, y, qx, qy, r) => (x - qx) * (x - qx) + (y - qy) * (y - qy) < r * r;
     // carro parado não fica na largada, no destino nem em cima de uma esquina
     W.geo.semCarro = (x, y, ca, sa) => {
-      if (perto(x, y, 0, 0, 90) || perto(x, y, M.posto.x, M.posto.y, 240) || M.alvos.some(a => perto(x, y, a.x, a.y, 90))) return true;
+      if (perto(x, y, 0, 0, 90) || (M.posto && perto(x, y, M.posto.x, M.posto.y, 240)) || M.desafios.some(d => d.pts.some(p => perto(x, y, p.x, p.y, 150))) || M.alvos.some(a => perto(x, y, a.x, a.y, 90))) return true;
       // tem de haver meio-fio de um dos lados: onde duas pistas se encostam, a beira de uma é o meio da outra
       if (geoOnStreet(W.geo, x - sa * 14, y + ca * 14) && geoOnStreet(W.geo, x + sa * 14, y - ca * 14)) return true;
       for (const s of geoCell(W.geo, x, y) || []) {
@@ -388,7 +388,8 @@ function placeScenery(W) {
       return false;
     };
     geoScenery(W, { add, pick, rnd, person, free });
-    { // o posto da Federal: cabine de um lado, cancela dos dois, cones afunilando a chegada
+    montaDesafios(W, { add, person });
+    if (M.posto) { // o posto da Federal: cabine de um lado, cancela dos dois, cones afunilando a chegada
       const Pm = M.posto, pos = (u, v) => [Pm.x + Pm.ca * u - Pm.sa * v, Pm.y + Pm.sa * u + Pm.ca * v];
       let p = pos(0, Pm.hw + 10); add('br_cabine', p[0], p[1], Pm.a, { force: 1 });
       for (const sd of [-1, 1]) { p = pos(0, sd * (Pm.hw + 1.5)); add('br_cancela', p[0], p[1], Pm.a, { force: 1 }); }

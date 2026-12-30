@@ -172,6 +172,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-tl{left:var(--gl);top:calc(var(--st) + 14px)}
 #h-time{font-family:var(--disp);font-weight:800;font-size:40px;line-height:.9;font-variant-numeric:tabular-nums;min-width:3.6ch}
 #h-delta{font-family:var(--disp);font-weight:800;font-size:22px;line-height:1;margin-top:5px;padding:2px 7px 3px;border-radius:2px;display:inline-block}
+#h-prazo{font-family:var(--disp);font-weight:800;font-size:20px;line-height:1;margin-top:5px;padding:2px 7px 3px;border-radius:2px;display:table}#h-prazo[hidden]{display:none}#h-prazo.neu{background:var(--paper);color:#15171c}#h-prazo.bad{background:var(--bad);color:#2a0606}
 #h-delta.good{background:var(--good);color:#06240f}#h-delta.bad{background:var(--bad);color:#2a0606}#h-delta.neu{background:var(--paper);color:#15171c}
 #h-tr{right:var(--gr);top:calc(var(--st) + 14px);display:flex;align-items:flex-end;gap:10px}
 #h-speed{font-family:var(--disp);font-weight:800;font-size:40px;line-height:.9;font-variant-numeric:tabular-nums;text-align:right;min-width:2.4ch}
@@ -257,7 +258,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
   <canvas id="game"></canvas>
   <div id="hud" hidden>
     <div id="h-prog"><i></i></div>
-    <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div></div>
+    <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div><div id="h-prazo" hidden></div></div>
     <div id="h-tr" class="hbox"><div id="h-speed">0</div><div class="pix u"><span id="h-gear">1</span><span id="h-unit">km/h</span></div></div>
     <button id="h-pause" aria-label="Pausa"><i></i></button>
     <button id="h-reset">Recolocar</button>

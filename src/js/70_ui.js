@@ -59,7 +59,7 @@ const UI = (() => {
     if (r && r.length > 3) for (const [cor, w] of [['rgba(13,15,21,.85)', 6], ['#3fd0ff', 3.2]]) { c.strokeStyle = cor; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.beginPath(); c.moveTo(h, h); for (let i = 2; i < r.length; i += 2) c.lineTo(sx(r[i]), sy(r[i + 1])); c.stroke(); }
     // um ponto fora do quadro fica preso na beira, para mostrar o lado
     const ponto = (x, y, cor, raio, quad) => { const dx = sx(x) - h, dy = sy(y) - h, k = Math.min(1, (h - 6) / Math.max(Math.abs(dx), Math.abs(dy), 0.01)), qx = h + dx * k, qy = h + dy * k; c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.fillStyle = cor; c.beginPath(); if (quad) c.rect(qx - raio, qy - raio, raio * 2, raio * 2); else c.arc(qx, qy, raio, 0, TAU); c.fill(); c.stroke(); };
-    if (ms.k === P.antes && ms.posto === 'pendente') ponto(P.x, P.y, '#f2c230', 3.5, true);
+    if (P && ms.k === P.antes && ms.posto === 'pendente') ponto(P.x, P.y, '#f2c230', 3.5, true);
     ponto(M.x, M.y, '#ff5a5a', 5);
     for (const v of run.viaturas) if (v.estado === 'atras') ponto(v.car.x, v.car.y, (G.time * 4 | 0) & 1 ? '#2c6cf0' : '#e0262c', 4.5);
     c.save(); c.translate(h, h); c.rotate(car.a); c.fillStyle = '#46d98a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(8, 0); c.lineTo(-5, -5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.stroke(); c.restore();
@@ -164,8 +164,8 @@ const UI = (() => {
       });
       (c.missoes || []).forEach((s) => {
         const r = (Save.d.missoes || {})[s.id];
-        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">Fora da corrida · experimento</span><b>' + s.name + '</b><div class="meta">' + s.blurb + '</div>' +
-          '<div class="best num">' + (r ? fmtTime(r.t) : '<span style="color:var(--mute)">Ainda não concluída</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + s.id + '">Jogar</button></div>';
+        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">' + (s.nova ? 'Fase nova · ' + compFase(s) : 'Fora da corrida · experimento') + '</span><b>' + s.name + '</b><div class="meta">' + s.blurb + '</div>' +
+          '<div class="best num">' + (r ? (s.correio ? medalDot(r.medal) : '') + fmtTime(r.t) : '<span style="color:var(--mute)">Ainda não concluída</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + s.id + '">Jogar</button></div>';
       });
       h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="chars"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Trocar de piloto</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
         '<div class="panel side"><h3>Classificação' + (rb ? (rb.complete ? '' : ' após ' + rb.done + ' de ' + c.stages.length + ' especiais') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Sete rivais estão esperando. Corra uma especial para entrar na tabela.</p>') +
@@ -221,7 +221,7 @@ const UI = (() => {
     },
     missao(o) {
       const st = G.W.stage, s = (n, um, mais) => n + ' ' + (n === 1 ? um : mais);
-      return '<section class="screen">' + bar('Missão cumprida', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">' + numFase(st) + ' · ' + st.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub"><span class="chip good">' + G.W.missao.alvos.length + ' objetivos cumpridos</span>' + (o.novo ? '<span class="chip good">' + (o.antes ? 'Novo recorde' : 'Primeira vez') + '</span>' : '<span class="chip">Seu melhor: ' + fmtTime(o.antes.t) + '</span>') + '<span class="chip">' + (o.hits ? s(o.hits, 'batida', 'batidas') : 'Sem batidas') + '</span>' + (G.run.penalty ? '<span class="chip bad">+' + G.run.penalty + ' s de bronca</span>' : '') + (G.run.prisoes ? '<span class="chip bad">' + s(G.run.prisoes, 'prisão', 'prisões') + '</span>' : '') + '</div></div>' +
+      return '<section class="screen">' + bar('Missão cumprida', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">' + numFase(st) + ' · ' + st.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub"><span class="chip good">' + (st.correio ? 'Seis cartas entregues' : G.W.missao.alvos.length + ' objetivos cumpridos') + '</span>' + (st.correio ? '<span class="chip ' + ['', 'bronze', 'silver', 'gold'][o.medal] + '">' + o.noPrazo + ' de 6 no prazo' + (o.medal ? ' · ' + MEDAL_NAMES[o.medal] : '') + '</span>' : '') + (o.novo ? '<span class="chip good">' + (o.antes ? 'Novo recorde' : 'Primeira vez') + '</span>' : '<span class="chip">Seu melhor: ' + fmtTime(o.antes.t) + '</span>') + '<span class="chip">' + (o.hits ? s(o.hits, 'batida', 'batidas') : 'Sem batidas') + '</span>' + (G.run.penalty ? '<span class="chip bad">+' + G.run.penalty + (st.correio ? ' s de atraso ou bronca' : ' s de bronca') + '</span>' : '') + (G.run.prisoes ? '<span class="chip bad">' + s(G.run.prisoes, 'prisão', 'prisões') + '</span>' : '') + '</div></div>' + (st.correio ? '<p class="note">' + o.recado + '</p>' : '') +
         '<div class="acts" style="margin-top:12px"><button class="btn go" data-a="drive" data-v="' + st.id + '">Jogar de novo</button><button class="btn" data-a="rally" data-v="' + st.ci + '">Voltar às fases</button></div></div></div></section>';
     },
     results(o) {
@@ -337,6 +337,7 @@ const UI = (() => {
       montaMapa(st);
       applySettings();
       G.W.bakedAll = true;
+      if (st.correio) U.quadro(quadroInicio(G.run));
     };
     loadStage(id, Save.d.car, Save.d.paint[Save.d.car] || 0, { ghost: g }).then(done);
   }
@@ -395,6 +396,8 @@ const UI = (() => {
       hr.lastElementChild.textContent = 'Trajeto a ' + Math.round(Math.hypot(tk.x[i] - car.x, tk.y[i] - car.y) / 6) + ' m';
     }
     hr.hidden = !fora;
+    // o prazo da carta da vez
+    { const e = $('h-prazo'), p = run.W.stage.correio && run.state !== 'done' ? run.ms : null; e.hidden = !p; if (p) { e.textContent = p.atrasada ? 'Carta atrasada' : 'Prazo ' + Math.ceil(p.prazo) + ' s'; e.className = p.atrasada || p.prazo < 10 ? 'bad' : 'neu'; } }
     // o nome da rua em que o carro está, embaixo
     { const e = $('h-rua'), t = run.state === 'run' && run.rua ? run.rua : ''; if (e.textContent !== t) e.textContent = t; e.hidden = !t; }
     // polícia atrás: quem é, e se a sirene já está ligada
@@ -447,6 +450,12 @@ const UI = (() => {
   function fimMissao(run) { // a missão guarda só o melhor tempo, separado do campeonato
     const m = Save.d.missoes = Save.d.missoes || {}, id = run.W.stage.id, antes = m[id] || null, novo = !antes || run.finishT < antes.t;
     if (DEPURA.etapa) return { t: run.finishT, hits: run.hits, antes, novo: false }; // em debug o tempo não é guardado
+    if (run.W.stage.correio) { // a medalha é a melhor de todas as vezes, mesmo que o tempo não seja
+      const noPrazo = run.ms.noPrazo, medal = medalhaCorreio(noPrazo), q = quemRecebe(run, run.ms.k), melhor = Math.max(medal, antes ? antes.medal || 0 : 0);
+      m[id] = novo ? { t: run.finishT, hits: run.hits, medal: melhor } : Object.assign({}, antes, { medal: melhor });
+      Save.store();
+      return { t: run.finishT, hits: run.hits, antes, novo, medal, noPrazo, recado: q.nome + ': “' + q.fala + '”' + (medal < 3 ? ' Para a medalha de ' + MEDAL_NAMES[medal + 1].toLowerCase() + ', entregue ' + CORREIO.medalhas[medal] + ' cartas no prazo.' : '') };
+    }
     if (novo) m[id] = { t: run.finishT, hits: run.hits };
     Save.store(); return { t: run.finishT, hits: run.hits, antes, novo };
   }
@@ -533,8 +542,8 @@ const UI = (() => {
     // modo debug, aberto pelo admin: index.html?depura=2 (etapa) ou ?depura=posto. Só vale rodando local
     const dep = new URLSearchParams(location.search).get('depura'), local = /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
     if (dep && local) {
-      const mi = STAGE_BY_ID.br3, alvoPosto = GEO.br3.postoAntes + 1;
-      DEPURA.posto = dep === 'posto'; DEPURA.etapa = DEPURA.posto ? alvoPosto : clamp(+dep || 1, 1, GEO.br3.objetivos.length);
+      const mi = STAGE_BY_ID[new URLSearchParams(location.search).get('fase')] || STAGE_BY_ID.br3, alvoPosto = GEO.br3.postoAntes + 1;
+      DEPURA.posto = dep === 'posto'; DEPURA.etapa = DEPURA.posto ? alvoPosto : clamp(+dep || 1, 1, GEO[mi.id].objetivos.length);
       Save.d.seen.help = 1; startStage(mi.id); return;
     }
     const ns = firstStage(); // o fundo do título é sempre a primeira fase
