@@ -56,7 +56,7 @@ src/
   js/27_vida.js      lugares com placa, árvores em flor, pombos, pipas, bandeirinhas e trem (usado pela br5)
   js/28_ruas.js      o mesmo enfeite do 27 nas fases br1 a br4, sem mudar nenhum obstáculo
   js/26_passeio.js   Cidade aberta: andar sem missão, com gasolina e postos
-  js/29_transito.js  Cidade aberta: carros, ônibus e pedestres
+  js/29_transito.js  Cidade aberta: carros, ônibus, pedestres, semáforos e sirenes
   js/25_seta.js      seta de direção da fase aberta: lê o caminho do GPS e diz para que lado virar
   js/21_scripts.js   STAGE_SCRIPTS: o "roteiro" de cada especial (retas, curvas, larguras)
   js/22_countries.js COUNTRIES, STAGES, RIVALS, pontuação, horário do dia/clima
@@ -142,6 +142,8 @@ O mapa do Bangu livre só para andar: sem missão, contagem, relógio nem rankin
 - **Gasolina** (`set.gas`): os números estão em `GAS`. Os postos são os lugares do mapa com `tipo: "posto"`. Na reserva, `run.alvo` e `run.gps` apontam para o mais perto. Frear dentro do círculo enche o tanque; vazio e parado, o guincho leva ao posto.
 - **Mapa grande** (`abreMapa`, em `70_ui.js`): abre na largada e ao tocar no mapa do canto (ou tecla M), com o jogo pausado. Os pontos importantes estão em `DESTINOS`; tocar em qualquer rua também serve. O escolhido vira `run.destino`, que o GPS e a seta seguem.
 - **Trânsito e pedestres** (`29_transito.js`, `set.transito` e `set.gente`): só existem perto do jogador e nascem fora da tela. As quantidades e velocidades estão em `TRANS`. A mão das ruas vem de `21_geo_maos.js`, gerado por `python3 -I tools/maos.py`; rode de novo se as ruas da `br3` mudarem. Derrubar alguém chama a mesma ronda das batidas.
+- **Semáforos** (`montaSinais`, junto do trânsito): 11 cruzamentos vêm de `GEO_SINAIS` (sinais de verdade do OpenStreetMap, em `mapas/overture-bangu/sinais.json`, gravados por `tools/maos.py`) e 9 são escolha nossa, em `SINAIS_EXTRA`. Os tempos estão em `TRANS`. Furar o vermelho três vezes (`TRANS.furos`) chama a ronda.
+- **Bombeiro e polícia com sirene** (`nasceSocorro`): passam de vez em quando (`TRANS.socorro`), sempre pelo jogador, sem parar em sinal; os carros encostam.
 - A gasolina só vale aqui, porque mudaria os tempos das corridas. O velocímetro (`set.vel`) pode ser desligado em todas as fases.
 
 ## Correio do Pombal (`br4`)
@@ -191,7 +193,7 @@ O crédito aparece no fim da tela Ajustes (`CREDITO_MAPAS`, em `70_ui.js`). As l
 
 | Fonte | O que vem dela | Licença |
 | --- | --- | --- |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores do OpenStreetMap) | ruas, áreas, rio e trilhos: `mapas/osm-*`, `mapas/overture-bangu/leste-mapa.json` (via Overture) e `src/js/21_geo_br*.js` | [ODbL](https://opendatacommons.org/licenses/odbl/) |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores do OpenStreetMap) | ruas, áreas, rio e trilhos: `mapas/osm-*`, `mapas/overture-bangu/leste-mapa.json` e `sinais.json` (via Overture) e `src/js/21_geo_br*.js` | [ODbL](https://opendatacommons.org/licenses/odbl/) |
 | [Overture Maps Foundation](https://docs.overturemaps.org/attribution), overturemaps.org | lugares com nome: `lugares.json`, `bairro.json` e `leste.json`, em `mapas/overture-bangu/` | CDLA-Permissive-2.0 |
 | [Google Open Buildings](https://sites.research.google/open-buildings/) | contorno de alguns prédios (`planta`, em `lugares.json`, e a UPA, em `leste-mapa.json`), afastado da rua quando preciso | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 

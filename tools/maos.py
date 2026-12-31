@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mão das ruas do mapa aberto, para o trânsito e o GPS da Cidade aberta.
+"""Mão das ruas e semáforos do mapa aberto, para o trânsito e o GPS da Cidade aberta.
 
 Uso:  python3 -I tools/maos.py      gera src/js/21_geo_maos.js. Rode de novo se as ruas da br3 mudarem.
 Lê o oneway do OpenStreetMap (mapas/osm-shopping) e, no lado leste, o do Overture (leste-maos.json).
@@ -46,8 +46,9 @@ for r in ruas:
         L = math.dist(a, b)
         if L: s += L * mao(a, b); t += L
     out += ">" if s > t * 0.5 else "<" if s < -t * 0.5 else "-"
+sinais = [[round(c, 1) for c in m(*p)] for p in json.loads(le("mapas/overture-bangu/sinais.json"))["sinais"]]
 open(os.path.join(RAIZ, "src/js/21_geo_maos.js"), "w", encoding="utf-8").write(
     "// ==== 21_geo_maos.js ====\n// gerado por tools/maos.py: a mão de cada rua de GEO.br3.ruas (> no sentido dos pontos, < no contrário, - nos dois).\n"
-    "// © colaboradores do OpenStreetMap (ODbL), em parte via Overture Maps Foundation.\nconst GEO_MAOS = '%s';\n" % out)
+    "// © colaboradores do OpenStreetMap (ODbL), em parte via Overture Maps Foundation.\nconst GEO_MAOS = '%s';\n// os semáforos de verdade do bairro (sinais.json), em metros na origem da br3\nconst GEO_SINAIS = %s;\n" % (out, json.dumps(sinais, separators=(",", ":"))))
 print(len(out), "ruas:", collections.Counter(out))
 for n in ("Av. Brasil", "Av. de Santa Cruz", "Av. Min. Ary Franco"): print(n, collections.Counter(o for o, r in zip(out, ruas) if r["nome"] == n))

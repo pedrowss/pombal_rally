@@ -212,7 +212,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Velocímetro</b><span>Mostra a velocidade e a marcha, em todas as fases</span></div>' + seg('vel', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Gasolina</b><span>Só na Cidade aberta. O tanque esvazia e você abastece nos postos do mapa: entre no círculo amarelo e freie</span></div>' + seg('gas', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
-        '<div class="panel opt"><div><b>Trânsito</b><span>Só na Cidade aberta. Carros e ônibus pelas ruas</span></div>' + seg('transito', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Trânsito</b><span>Só na Cidade aberta. Carros, ônibus e semáforos. Quem fura três sinais recebe a visita da polícia</span></div>' + seg('transito', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Pedestres</b><span>Só na Cidade aberta. Se você derrubar alguém, a polícia vem</span></div>' + seg('gente', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Velocidade em</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
         '<div class="panel opt"><div><b>Vibração</b><span>Nos celulares que têm</span></div>' + seg('vib', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +

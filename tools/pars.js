@@ -11,7 +11,7 @@ const ctx = () => new Proxy({}, { get: (t, k) => k === 'getImageData' || k === '
 const sandbox = { document: { createElement: () => ({ width: 0, height: 0, getContext: ctx }), getElementById: () => null }, console, performance: { now: () => Date.now() }, Math, location: { hash: '' } };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-const codigo = ordem.map(f => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n') + '\n;globalThis.__api = { STAGES, STAGE_BY_ID, botTime, makeRun, stepRun, resetCar, surfaceAt, caminhoPts, RUAS_FASE, PARS, buildTrack, buildWorld, GEO: typeof GEO !== "undefined" ? GEO : {}, STAGE_SCRIPTS };';
+const codigo = ordem.map(f => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n') + '\n;globalThis.__api = { STAGES, STAGE_BY_ID, botTime, makeRun, luzDe, TRANS, stepRun, resetCar, surfaceAt, caminhoPts, RUAS_FASE, PARS, buildTrack, buildWorld, GEO: typeof GEO !== "undefined" ? GEO : {}, STAGE_SCRIPTS };';
 vm.runInContext(codigo, sandbox, { filename: 'jogo.js' });
 const A = sandbox.__api;
 if (require.main === module) {

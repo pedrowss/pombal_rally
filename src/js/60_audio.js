@@ -78,7 +78,7 @@ const Audio2 = (() => {
   };
   A.update = (run, dt, G) => {
     if (!ready) return;
-    { const v = G.state === 'race' && run.viaturas ? run.viaturas.find(n => n.estado === 'atras' && n.sirene) : null; A.sirene(!!v, v ? clamp(1 - Math.hypot(v.car.x - run.car.x, v.car.y - run.car.y) / 1500, 0, 1) : 0); }
+    { const v = G.state === 'race' && run.viaturas ? run.viaturas.find(n => n.estado === 'atras' && n.sirene) || (run.transito && run.transito.socorro && { car: run.transito.socorro }) : null; A.sirene(!!v, v ? clamp(1 - Math.hypot(v.car.x - run.car.x, v.car.y - run.car.y) / 1500, 0, 1) : 0); }
     const car = run.car, t = ac.currentTime, quiet = G.state !== 'race';
     const gainM = quiet ? (G.state === 'attract' ? 0.25 : 0) : 1;
     const sp = car.spec, rpm = car.rpm;
