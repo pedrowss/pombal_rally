@@ -108,7 +108,27 @@ function passeio(A, W, ligado) {
   c.x = g.x - 10; c.y = g.y; c.a = 0; c.vx = 120; c.vy = 0;
   for (let i = 0; i < 120 * 90 && !msgs.includes('Levou uma bronca'); i++) A.stepRun(r2, zero, fx);
   confere(r2.transito.atropelos && msgs.includes('Levou uma bronca'), 'derrubar um pedestre não trouxe a ronda: ' + msgs.join(', '));
-  return M.postos.length + ' postos e ' + M.destinos.length + ' destinos com rota, abasteceu em ' + t.toFixed(0) + ' s, guincho ok, chegou a ' + nome + ', trânsito com ' + (parados / n * 100).toFixed(0) + '% parados, ' + furou + ' de ' + passou + ' carros furaram o sinal, socorro e ronda ok';
+  const nos = nitro(A, W);
+  return M.postos.length + ' postos e ' + M.destinos.length + ' destinos com rota, abasteceu em ' + t.toFixed(0) + ' s, guincho ok, chegou a ' + nome + ', trânsito com ' + (parados / n * 100).toFixed(0) + '% parados, ' + furou + ' de ' + passou + ' carros furaram o sinal, socorro e ronda ok, ' + nos;
+}
+// nitro: só na Cidade aberta. Corre mais, acaba, espera soltar o botão, recarrega, e não anda sem gasolina
+function nitro(A, W) {
+  for (const s of Object.values(A.STAGE_BY_ID)) if (s.aberto && !s.passeio) confere(!A.makeRun(A.buildWorld(s), 'kestrel', 0, 'bot').nitro, s.id + ' tem ranking e não pode ter nitro');
+  const reta = (nos) => { // acelera numa reta sem nada em volta e devolve a maior velocidade
+    const r = A.makeRun(W, 'kestrel', 0, 'bot'), inp = { steer: 0, thr: 1, brk: 0, hb: false, nos }; let top = 0;
+    r.atravessa = 1e9; r.transito.carros.length = 0;
+    for (let i = 0; i < 120 * 8; i++) { const c = r.car; c.x = 0; c.y = 0; c.a = 0; c.vy = 0; A.stepRun(r, inp, null); top = Math.max(top, c.speed); }
+    return { r, top, inp };
+  };
+  const sem = reta(false), com = reta(true), n = com.r.nitro;
+  confere(com.top > sem.top * 1.1, 'com nitro o carro não correu mais: ' + com.top.toFixed(0) + ' contra ' + sem.top.toFixed(0));
+  confere(!n.on && !n.solto && n.v > 0.3, 'a carga não acabou nem voltou com o botão ainda apertado');
+  com.inp.nos = false; for (let i = 0; i < 120 * 9; i++) { com.r.car.x = com.r.car.y = 0; A.stepRun(com.r, com.inp, null); }
+  confere(n.v === 1 && n.solto, 'solto por 9 s, o nitro não recarregou'); confere(com.r.car.speed < sem.top * 1.1, 'depois do nitro o carro não voltou à velocidade normal');
+  com.inp.nos = true; A.stepRun(com.r, com.inp, null); confere(n.on, 'recarregado, o nitro não ligou de novo');
+  com.inp.brk = 1; A.stepRun(com.r, com.inp, null); confere(!n.on, 'frear não desligou o nitro');
+  com.inp.brk = 0; com.r.gas.v = 0; com.r.car.vx = 100; A.stepRun(com.r, com.inp, null); confere(!n.on, 'sem gasolina, o nitro não podia ligar');
+  return 'nitro ' + (com.top / sem.top * 100 - 100).toFixed(0) + '% mais rápido';
 }
 // robô do mapa aberto: segue o caminho do GPS com a física do jogador, freia nas esquinas, para no posto
 // e nos círculos das cartas, e dá ré quando encosta em alguma coisa

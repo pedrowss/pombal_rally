@@ -192,9 +192,15 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-delta{font-family:var(--disp);font-weight:800;font-size:22px;line-height:1;margin-top:5px;padding:2px 7px 3px;border-radius:2px;display:inline-block}
 #h-prazo{font-family:var(--disp);font-weight:800;font-size:20px;line-height:1;margin-top:5px;padding:2px 7px 3px;border-radius:2px;display:table}#h-prazo[hidden]{display:none}#h-prazo.neu{background:var(--paper);color:#15171c}#h-prazo.bad{background:var(--bad);color:#2a0606}
 #h-delta.good{background:var(--good);color:#06240f}#h-delta.bad{background:var(--bad);color:#2a0606}#h-delta.neu{background:var(--paper);color:#15171c}
-#h-tr{right:var(--gr);top:calc(var(--st) + 14px);display:flex;align-items:flex-end;gap:10px}
-#h-speed{font-family:var(--disp);font-weight:800;font-size:40px;line-height:.9;font-variant-numeric:tabular-nums;text-align:right;min-width:2.4ch}
-#h-tr .u{color:var(--mute);line-height:1.5;text-align:left}
+/* velocímetro de ponteiro. No computador fica embaixo à direita; no toque, onde estão os freios, sobe para o alto.
+   --vs é o tamanho dele e --vt, a altura em que começa o que vem embaixo (pausa, mapa, legenda) */
+#hud{--vs:148px;--vt:14px}
+#hud.toque{--vs:98px;--vt:118px}#hud.toque.semvel{--vt:14px}
+#h-tr{position:absolute;right:var(--gr);bottom:calc(var(--sb) + 14px);width:var(--vs);height:var(--vs)}
+#hud.toque #h-tr{bottom:auto;top:calc(var(--st) + 14px)}
+#h-dial{display:block;width:100%;height:100%}
+#h-speed{position:absolute;left:0;right:0;top:57%;font-family:var(--disp);font-weight:800;font-size:calc(var(--vs) * .24);line-height:.9;font-variant-numeric:tabular-nums;text-align:center}
+#h-tr .u{position:absolute;left:0;right:0;top:79%;color:var(--mute);line-height:1;text-align:center;font-size:calc(var(--vs) * .05 + 3px);letter-spacing:0}
 #h-tr[hidden],#h-time[hidden],#h-prog[hidden]{display:none}
 /* mapa grande da Cidade aberta */
 #hud.passeio #h-map{pointer-events:auto;cursor:pointer}
@@ -212,11 +218,12 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 /* tanque de gasolina (Cidade aberta) */
 #h-gas{position:relative;width:118px;height:16px;margin-top:5px;background:rgba(243,240,230,.18);border:2px solid var(--paper);border-radius:3px;box-sizing:border-box}#h-gas[hidden]{display:none}
 #h-gas i{display:block;height:100%;background:var(--good)}#h-gas.pouca i{background:var(--bad)}#h-gas.pouca{border-color:var(--bad)}
-#h-gear{color:var(--sun);font-size:14px;display:block}
-#h-pause{pointer-events:auto;position:absolute;right:var(--gr);top:calc(var(--st) + 70px);width:46px;height:46px;border-radius:4px;background:rgba(13,15,21,.72);display:grid;place-items:center}
+#h-gear{color:var(--sun)}
+#h-nos{width:118px;height:10px;margin-top:5px;background:rgba(243,240,230,.18);border:2px solid #3fd0ff;border-radius:3px;box-sizing:border-box}#h-nos[hidden]{display:none}#h-nos i{display:block;height:100%;background:#3fd0ff}
+#h-pause{pointer-events:auto;position:absolute;right:var(--gr);top:calc(var(--st) + var(--vt));width:46px;height:46px;border-radius:4px;background:rgba(13,15,21,.72);display:grid;place-items:center}
 #h-pause i{display:block;width:16px;height:16px;border-left:5px solid var(--paper);border-right:5px solid var(--paper);box-sizing:border-box}
-#h-reset{pointer-events:auto;position:absolute;right:calc(var(--gr) + 54px);top:calc(var(--st) + 70px);height:46px;padding:0 10px;border-radius:4px;background:rgba(13,15,21,.72);font-family:var(--pix);font-size:10px;text-transform:uppercase}
-#h-map{position:absolute;right:var(--gr);top:calc(var(--st) + 124px);width:84px;height:84px;background:rgba(13,15,21,.5);border-radius:4px}
+#h-reset{pointer-events:auto;position:absolute;right:calc(var(--gr) + 54px);top:calc(var(--st) + var(--vt));height:46px;padding:0 10px;border-radius:4px;background:rgba(13,15,21,.72);font-family:var(--pix);font-size:10px;text-transform:uppercase}
+#h-map{position:absolute;right:var(--gr);top:calc(var(--st) + var(--vt) + 54px);width:84px;height:84px;background:rgba(13,15,21,.5);border-radius:4px}
 #h-notes{position:absolute;left:50%;top:calc(var(--st) + 18px);transform:translateX(-50%);display:flex;gap:6px;align-items:flex-start}
 .pn{background:rgba(13,15,21,.82);border-radius:4px;border:2px solid var(--c,#fff);color:var(--c,#fff);display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;font-family:var(--disp);font-weight:900;font-size:34px;line-height:1;text-transform:uppercase;white-space:nowrap}
 .pn svg{width:44px;height:44px;flex:none}
@@ -263,9 +270,16 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #touch.auto #t-hb{right:calc(var(--gr) + 15px);bottom:calc(var(--sb) + 138px)}
 @media (max-height:480px){.tb{width:76px;height:76px}#t-right{left:calc(var(--gl) + 88px)}#t-brake{right:calc(var(--gr) + 88px);bottom:calc(var(--sb) + 18px)}#t-gas,#t-left,#t-right{bottom:calc(var(--sb) + 18px)}#t-hb{right:calc(var(--gr) + 94px);bottom:calc(var(--sb) + 104px);width:64px;height:64px}#touch.auto #t-brake{width:84px;height:84px;bottom:calc(var(--sb) + 18px)}#touch.auto #t-hb{right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + 112px)}#h-map{display:none}}
 @media (max-width:420px){#touch:not(.auto) .tb{width:78px;height:78px}#touch:not(.auto) #t-right{left:calc(var(--gl) + 84px)}#touch:not(.auto) #t-brake{right:calc(var(--gr) + 86px)}#touch:not(.auto) #t-hb{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 118px);width:66px;height:66px}}
-@media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}#hud.aberto #h-reset{right:auto}}
+@media (max-width:420px){#h-time{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#hud.aberto #h-reset{right:auto}}
 @media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
 @media (prefers-reduced-motion:reduce){#h-count.pop{animation:none}}
+/* nitro: o anel azul é a carga. Fica ao lado do freio de mão ou, com o botão de acelerar na tela, em cima dele; nunca sobre os freios */
+#t-nos{border:0;width:74px;height:74px;right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + 130px);background:radial-gradient(circle,rgba(13,15,21,.82) 0 58%,transparent 59%),conic-gradient(#3fd0ff var(--c,360deg),rgba(255,255,255,.28) 0)}
+#t-nos[hidden]{display:none}#t-nos.on{background:radial-gradient(circle,#1173b8 0 58%,transparent 59%),conic-gradient(#c9f4ff var(--c,360deg),rgba(255,255,255,.28) 0)}
+#t-nos.vazio span{opacity:.45}
+#touch.auto #t-nos{right:calc(var(--gr) + 97px);bottom:calc(var(--sb) + 138px)}
+@media (max-height:480px){#t-nos{width:66px;height:66px;bottom:calc(var(--sb) + 104px)}#touch.auto #t-nos{right:calc(var(--gr) + 88px);bottom:calc(var(--sb) + 111px)}}
+@media (max-width:420px){#touch:not(.auto) #t-nos{width:70px;height:70px;right:calc(var(--gr) + 8px);bottom:calc(var(--sb) + 118px)}}
 /* escolha de piloto: grade 3 x 3 de retratos e o painel do escolhido */
 .chs{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:760px){.chs{grid-template-columns:minmax(0,1fr)}}
@@ -288,15 +302,21 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-avisos #h-rota{display:flex;align-items:center;gap:8px;background:rgba(13,15,21,.82);color:var(--paper);border:2px solid var(--hot)}
 #h-rota svg{width:30px;height:30px;color:var(--hot);flex:none}
 /* fase aberta: o mapa sobe para logo abaixo do velocímetro, os botões vão para a esquerda dele e o objetivo vira uma legenda discreta embaixo do mapa */
-#hud.aberto #h-map{top:calc(var(--st) + 70px);box-shadow:0 0 0 2px rgba(243,240,230,.35)}
+#hud.aberto #h-map{top:calc(var(--st) + var(--vt));box-shadow:0 0 0 2px rgba(243,240,230,.35)}
 #hud.aberto #h-pause{right:calc(var(--gr) + var(--ms,132px) + 8px)}
 #hud.aberto #h-reset{right:calc(var(--gr) + var(--ms,132px) + 62px)}
-#hud.aberto #h-rota{position:absolute;display:flex;align-items:center;font-family:var(--disp);text-transform:uppercase;color:var(--paper);right:var(--gr);top:calc(var(--st) + var(--ms,132px) + 76px);width:var(--ms,132px);box-sizing:border-box;gap:5px;background:rgba(13,15,21,.6);border:0;border-right:3px solid var(--hot);border-radius:3px;padding:3px 7px 3px 5px;font-weight:700;font-size:13px;line-height:1.15;opacity:.9}
+#hud.aberto #h-rota{position:absolute;display:flex;align-items:center;font-family:var(--disp);text-transform:uppercase;color:var(--paper);right:var(--gr);top:calc(var(--st) + var(--vt) + var(--ms,132px) + 6px);width:var(--ms,132px);box-sizing:border-box;gap:5px;background:rgba(13,15,21,.6);border:0;border-right:3px solid var(--hot);border-radius:3px;padding:3px 7px 3px 5px;font-weight:700;font-size:13px;line-height:1.15;opacity:.9}
 #hud.aberto #h-rota svg{width:16px;height:16px}
 #hud.aberto #h-rota span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+@media (min-height:481px){#hud.toque.aberto #h-pause{top:calc(var(--st) + 70px)}}
+@media (min-width:421px) and (min-height:481px){#hud.toque.aberto #h-reset{top:calc(var(--st) + 70px)}}
 /* celular deitado: fora da fase aberta o mapa some; nela ele aparece no alto, e a legenda vai para a esquerda dele */
-@media (max-height:480px){#hud.aberto #h-map{display:block;top:calc(var(--st) + 66px)}#hud.aberto #h-rota{right:calc(var(--gr) + var(--ms,132px) + 8px);top:calc(var(--st) + 122px);width:auto;max-width:200px}}
+@media (max-height:480px){#hud.aberto #h-map{display:block;top:calc(var(--st) + 14px)}#hud.aberto #h-rota{top:calc(var(--st) + var(--ms,132px) + 20px)}
+  /* no toque, com o mapa no alto, o relógio vai para o lado dele, embaixo da pausa */
+  #hud.toque:not(.aberto):not(.semvel) #h-pause{top:calc(var(--st) + 14px);right:calc(var(--gr) + var(--vs) + 8px)}#hud.toque:not(.aberto):not(.semvel) #h-reset{top:calc(var(--st) + 66px);right:calc(var(--gr) + var(--vs) + 8px)}
+  #hud.toque.aberto #h-pause{top:calc(var(--st) + 14px)}#hud.toque.aberto #h-reset{top:calc(var(--st) + 68px);right:auto;left:var(--gl);height:40px}#hud.toque.aberto:not(.semvel) #h-tr{top:calc(var(--st) + 66px);right:calc(var(--gr) + var(--ms,132px) + 8px)}
+  #hud:not(.toque){--vs:120px}}
 /* seta de direção da fase aberta: lugar fixo no alto, no meio; no celular em pé, à esquerda do mapa */
 #h-seta{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:236px;box-sizing:border-box;padding:6px 10px 6px 6px;background:rgba(13,15,21,.82);color:var(--paper);border:3px solid var(--paper);border-radius:6px;font-family:var(--disp);text-transform:uppercase}
 #h-seta[hidden]{display:none}
@@ -312,7 +332,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 @media (max-width:420px) and (orientation:portrait){#h-seta{top:calc(var(--st) + 160px)}}
 @media (max-height:480px){#h-seta{left:calc(50% - 10px);width:190px;padding:3px 8px 3px 3px}#h-seta svg{width:54px;height:54px}#h-seta b{font-size:24px}#h-seta i{font-size:18px}#h-seta small{font-size:12px}}
 @media (max-width:640px) and (orientation:portrait){#h-count,#toast{max-width:min(320px,calc(100% - var(--gl) - var(--gr) - 104px))}#h-avisos{top:calc(var(--st) + 158px);max-width:calc(100% - var(--gl) - var(--gr) - var(--ms,132px) - 8px)}
-  #hud.aberto #h-avisos{left:auto;right:var(--gr);top:calc(var(--st) + var(--ms,132px) + 100px);transform:translateY(-100%);width:var(--ms,132px);max-width:none}#h-avisos>*{font-size:17px}#h-avisos svg{width:20px;height:20px}#hud.aberto #h-avisos>*{font-size:15px;padding:4px 7px}#hud.aberto.blitz #h-rota{display:none}}
+  #hud.aberto #h-avisos{left:auto;right:var(--gr);top:calc(var(--st) + var(--vt) + var(--ms,132px) + 30px);transform:translateY(-100%);width:var(--ms,132px);max-width:none}#h-avisos>*{font-size:17px}#h-avisos svg{width:20px;height:20px}#hud.aberto #h-avisos>*{font-size:15px;padding:4px 7px}#hud.aberto.blitz #h-rota{display:none}}
 @media (max-height:480px){#toast{font-size:19px}.dlg{padding:12px 18px;gap:8px;max-height:96%}.dlg h2{font-size:36px}.dlg>.btn.go{position:sticky;bottom:0;flex:none}}
 /* o quadro com pergunta para o jogo: em pé fica no alto, longe dos polegares, para ninguém responder sem querer */
 @media (orientation:portrait){.dlg.quadro{margin-top:calc(var(--st) + 14px)}}
@@ -338,8 +358,8 @@ table.rk tr.vaga td{color:var(--mute);opacity:.55}
   <canvas id="game"></canvas>
   <div id="hud" hidden>
     <div id="h-prog"><i></i></div>
-    <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div><div id="h-prazo" hidden></div><div id="h-gas" hidden><i></i></div></div>
-    <div id="h-tr" class="hbox"><div id="h-speed">0</div><div class="pix u"><span id="h-gear">1</span><span id="h-unit">km/h</span></div></div>
+    <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div><div id="h-prazo" hidden></div><div id="h-gas" hidden><i></i></div><div id="h-nos" hidden><i></i></div></div>
+    <div id="h-tr"><canvas id="h-dial"></canvas><div id="h-speed">0</div><div class="pix u"><span id="h-gear">1</span> <span id="h-unit">km/h</span></div></div>
     <button id="h-pause" aria-label="Pausa"><i></i></button>
     <button id="h-reset">Recolocar</button>
     <canvas id="h-map" width="84" height="84"></canvas>
@@ -356,6 +376,7 @@ table.rk tr.vaga td{color:var(--mute);opacity:.55}
       <button class="tb" id="t-right" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></button>
       <button class="tb" id="t-brake" aria-label="Freio"><span>Freio</span></button>
       <button class="tb" id="t-gas" aria-label="Acelerar"><span>Acel.</span></button>
+      <button class="tb" id="t-nos" aria-label="Nitro" hidden><span>Nitro</span></button>
       <button class="tb" id="t-hb" aria-label="Freio de mão"><span>Freio<br>de mão</span></button>
     </div>
   </div>

@@ -210,7 +210,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Seta de direção</b><span>Na fase aberta, mostra no alto da tela para que lado virar na próxima esquina</span></div>' + seg('seta', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Tamanho do mapa</b><span>O mapa do canto da tela. Na fase aberta ele mostra as ruas em volta e o caminho sugerido</span></div>' + seg('mapa', [[1, 'Pequeno'], [2, 'Médio'], [3, 'Grande']]) + '</div>' +
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
-        '<div class="panel opt"><div><b>Velocímetro</b><span>Mostra a velocidade e a marcha, em todas as fases</span></div>' + seg('vel', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Velocímetro</b><span>O relógio de ponteiro, com a velocidade e a marcha, em todas as fases</span></div>' + seg('vel', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Gasolina</b><span>Só na Cidade aberta. O tanque esvazia e você abastece nos postos do mapa: entre no círculo amarelo e freie</span></div>' + seg('gas', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Trânsito</b><span>Só na Cidade aberta. Carros, ônibus e semáforos. Quem fura três sinais recebe a visita da polícia</span></div>' + seg('transito', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Pedestres</b><span>Só na Cidade aberta. Se você derrubar alguém, a polícia vem</span></div>' + seg('gente', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
@@ -226,8 +226,8 @@ const UI = (() => {
       const modo = (v, nome, txt) => { const on = (set().modo === 'leao') === (v === 'leao'); return '<button data-a="modo" data-v="' + v + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '"><b>' + nome + '</b><span>' + txt + '</span></button>'; };
       const auto = set().auto == null ? touchMode : !!set().auto;
       return '<section class="screen"><div class="panel dlg"><h2>Como dirigir</h2>' +
-        (touchMode ? '<p>Escolha como virar. Dá para trocar depois em Ajustes.</p><div class="modos">' + modo('normal', 'Modo Normal', 'Duas setas na tela') + modo('leao', 'Modo Leão', 'Joystick que segue o polegar') + '</div><div class="keys"><kbd>Lado esquerdo</kbd><span>' + (set().modo === 'leao' ? 'Direção. Encoste o polegar na metade de baixo e arraste para o lado: quanto mais longe, mais vira' : 'Direção. Deslize o polegar entre as duas setas') + '</span><kbd>Freio</kbd><span>Reduz. Parado, segure para dar ré</span><kbd>Freio de mão</kbd><span>Solta a traseira nas curvas fechadas</span>' + (auto ? '<kbd>Acelerador</kbd><span>O carro acelera sozinho. Mude isso em Ajustes</span>' : '<kbd>Acelerador</kbd><span>Acelera</span>') + '</div>'
-          : '<div class="keys"><kbd>Setas / WASD</kbd><span>Direção, acelerar, frear e dar ré</span><kbd>Espaço</kbd><span>Freio de mão, para as curvas fechadas</span><kbd>R</kbd><span>Recoloca o carro na pista</span><kbd>C</kbd><span>Troca a câmera</span><kbd>Esc</kbd><span>Pausa</span></div><p>Controle de videogame também funciona.</p>') +
+        (touchMode ? '<p>Escolha como virar. Dá para trocar depois em Ajustes.</p><div class="modos">' + modo('normal', 'Modo Normal', 'Duas setas na tela') + modo('leao', 'Modo Leão', 'Joystick que segue o polegar') + '</div><div class="keys"><kbd>Lado esquerdo</kbd><span>' + (set().modo === 'leao' ? 'Direção. Encoste o polegar na metade de baixo e arraste para o lado: quanto mais longe, mais vira' : 'Direção. Deslize o polegar entre as duas setas') + '</span><kbd>Freio</kbd><span>Reduz. Parado, segure para dar ré</span><kbd>Freio de mão</kbd><span>Solta a traseira nas curvas fechadas</span><kbd>Nitro</kbd><span>Só na Cidade aberta. Segure para correr mais; a carga volta sozinha</span>' + (auto ? '<kbd>Acelerador</kbd><span>O carro acelera sozinho. Mude isso em Ajustes</span>' : '<kbd>Acelerador</kbd><span>Acelera</span>') + '</div>'
+          : '<div class="keys"><kbd>Setas / WASD</kbd><span>Direção, acelerar, frear e dar ré</span><kbd>Espaço</kbd><span>Freio de mão, para as curvas fechadas</span><kbd>N</kbd><span>Nitro, só na Cidade aberta: segure para correr mais. No controle, LB</span><kbd>R</kbd><span>Recoloca o carro na pista</span><kbd>C</kbd><span>Troca a câmera</span><kbd>Esc</kbd><span>Pausa</span></div><p>Controle de videogame também funciona.</p>') +
         '<p>Os cartões no alto são as notas do copiloto. O número diz o quanto a curva é fechada: 1 é um grampo, 6 é quase reta.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Vai</button></div></section>';
     },
     pause() {
@@ -341,7 +341,7 @@ const UI = (() => {
     const s = set();
     Audio2.setVol(s.vol); Audio2.setMusic(s.music); Audio2.setVoice(s.voice);
     cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0; G.pace = clamp(+s.pace || 1, 0.5, 1);
-    $('h-tr').hidden = s.vel === 0;
+    $('h-tr').hidden = s.vel === 0; $('hud').classList.toggle('semvel', s.vel === 0); $('hud').classList.toggle('toque', touchMode);
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
@@ -374,6 +374,7 @@ const UI = (() => {
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
       montaMapa(st);
+      $('t-nos').hidden = !G.run.nitro;
       applySettings();
       G.W.bakedAll = true;
       if (st.correio) U.quadro(quadroInicio(G.run));
@@ -382,7 +383,10 @@ const UI = (() => {
     loadStage(id, Save.d.car, Save.d.paint[Save.d.car] || 0, { ghost: g }).then(done);
   }
   function pause() { if (G.state !== 'race' || G.run.state === 'done') return; G.state = 'paused'; Audio2.silence(); show('pause'); }
-  function resume() { if (G.state !== 'paused') return; show(''); G.state = 'race'; G.last = performance.now(); }
+  function resume() {
+    if (G.state !== 'paused') return; show(''); G.state = 'race'; G.last = performance.now();
+    const n = G.run.nitro; if (n && !n.dica) { n.dica = true; if (!touchMode) toast(pad.on ? 'Nitro: segure LB' : 'Nitro: segure N'); } // no celular o botão já está na tela
+  }
 
   // ----- mapa grande (Cidade aberta): abre tocando no mapa do canto, com o jogo pausado -----
   let mapao = { lista: [], sel: null };
@@ -477,6 +481,9 @@ const UI = (() => {
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
     const kmh = car.speed / 7.5 * 3.6;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
+    if (set().vel !== 0) Velocimetro.desenha($('h-dial'), set().mph ? kmh * 0.621 : kmh, !!set().mph, run.nitro, dt);
+    if (run.nitro) { const e = $('t-nos'), n = run.nitro; e.style.setProperty('--c', (n.v * 360).toFixed(0) + 'deg'); e.classList.toggle('vazio', !n.on && (n.v < NITRO.minimo || !n.solto)); $('h-nos').firstElementChild.style.width = (n.v * 100).toFixed(1) + '%'; }
+    $('h-nos').hidden = !run.nitro || touchMode || set().vel !== 0; // sem o relógio e sem o botão, a carga aparece embaixo da gasolina
     $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
     $('h-prog').firstElementChild.style.width = clamp((run.W.aberto ? run.prog || 0 : (car.fi - tr.startI) / (tr.finishI - tr.startI)) * 100, 0, 100) + '%';
     if (countT > 0) { countT -= dt; if (countT <= 0) $('h-count').hidden = true; }
@@ -571,7 +578,7 @@ const UI = (() => {
   window.addEventListener('resize', () => { if (lastStage && lastStage.aberto && G.W && !G.attract && G.W.stage === lastStage) montaMapa(lastStage); });
 
   // ----- input -----
-  let pad = { steer: 0, thr: 0, brk: 0, hb: false, on: false }, padPrev = {};
+  let pad = { steer: 0, thr: 0, brk: 0, hb: false, nos: false, on: false }, padPrev = {};
   function pollPad() {
     pad.on = false;
     if (!navigator.getGamepads) return;
@@ -580,7 +587,7 @@ const UI = (() => {
     const dz = (v) => Math.abs(v) < 0.14 ? 0 : (v - sign(v) * 0.14) / 0.86, b = (i) => gp.buttons[i] ? gp.buttons[i].value : 0, pr = (i) => gp.buttons[i] && gp.buttons[i].pressed;
     pad.on = true;
     pad.steer = dz(gp.axes[0] || 0) + (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0);
-    pad.thr = Math.max(b(7), pr(0) ? 1 : 0); pad.brk = Math.max(b(6), pr(2) ? 1 : 0); pad.hb = pr(1) || pr(5);
+    pad.thr = Math.max(b(7), pr(0) ? 1 : 0); pad.brk = Math.max(b(6), pr(2) ? 1 : 0); pad.hb = pr(1) || pr(5); pad.nos = !!pr(4);
     const edge = (i) => { const now = pr(i), was = padPrev[i]; padPrev[i] = now; return now && !was; };
     if (edge(9)) { if (G.state === 'race') pause(); else if (G.state === 'paused' && screen !== 'quadro') resume(); } // um aviso só fecha com uma resposta
     if (edge(3) && G.state === 'race') resetCar(G.run, 0);
@@ -608,9 +615,9 @@ const UI = (() => {
     if (auto && !brk && !hb) thr = 1;
     if (auto && hb) thr = Math.max(thr, 0.6);
     inp.joy = Math.abs(joy.v) > Math.abs(steer); if (inp.joy) steer = joy.v;
-    inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb;
+    inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb; inp.nos = !!(keys.nos || tb.nos || (pad.on && pad.nos));
   };
-  const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb' };
+  const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb', KeyN: 'nos' };
   function bindInput() {
     window.addEventListener('keydown', (e) => {
       if (e.target && e.target.tagName === 'INPUT' && e.code !== 'Escape') return; // digitando o código de um piloto
@@ -650,7 +657,7 @@ const UI = (() => {
       el.addEventListener('pointermove', (e) => { if (steerIds[e.pointerId]) { steerIds[e.pointerId] = steerAt(e.clientX); refreshSteer(); } });
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { delete steerIds[e.pointerId]; refreshSteer(); });
     }
-    for (const [id, k] of [['t-brake', 'brake'], ['t-gas', 'gas'], ['t-hb', 'hb']]) {
+    for (const [id, k] of [['t-brake', 'brake'], ['t-gas', 'gas'], ['t-hb', 'hb'], ['t-nos', 'nos']]) {
       const el = $(id);
       el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } tb[k] = 1; el.classList.add('on'); });
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { tb[k] = 0; el.classList.remove('on'); });

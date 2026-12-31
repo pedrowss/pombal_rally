@@ -398,6 +398,10 @@ function dustCol(world, surf) {
 }
 function carEffects(G, dt) {
   const run = G.run, car = run.car, world = G.W;
+  if (run.nitro && run.nitro.on) { // fogo azul no escapamento
+    const c = Math.cos(car.a), s = Math.sin(car.a);
+    for (const lado of [-3, 3]) spawnP(0, car.x - c * 16 - s * lado, car.y - s * 16 + c * lado, 3 + car.z, car.vx * 0.55 + (Math.random() - 0.5) * 14, car.vy * 0.55 + (Math.random() - 0.5) * 14, 0, 0.16 + Math.random() * 0.12, 3, -8, Math.random() < 0.35 ? '#e8fbff' : '#3fb4ff');
+  }
   if (car.air || car.sink > 0) return;
   const ca = Math.cos(car.a), sa = Math.sin(car.a);
   const su = SURFS[car.surf];

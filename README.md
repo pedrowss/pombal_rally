@@ -63,12 +63,14 @@ src/
   js/23_pars.js      PARS: tempo de referência de cada especial (base das medalhas)
   js/30_world.js     mundo: chão em chunks 128 px, rios/lagos, posicionamento do cenário
   js/40_sim.js       física do carro a 120 Hz, colisões, regras da especial, piloto robô, fantasma
+  js/41_nitro.js     nitro, só na Cidade aberta
   js/50_render.js    câmera, partículas, luzes, clima, desenho de cada quadro
   js/60_audio.js     som 100% sintetizado com Web Audio (motor, pedras, etc.)
   js/61_voice.js     voz do navegador: um MP3 em base64 (~330 KB) + mapa de trechos
   js/65_career.js    progresso salvo, medalhas, prêmios, desbloqueio, campeonato
   js/66_chars.js     CHARS: pilotos, com retrato e carro próprio
   js/67_ranking.js   ranking online: o top 10 de cada fase e o apelido de quem entrou
+  js/69_velocimetro.js  o velocímetro redondo, de ponteiro
   js/70_ui.js        telas e menus (título, lista de ralis, garagem, resultados)
   js/90_main.js      inicialização, laço principal (requestAnimationFrame), controles
   js/95_cover.js     imagem de capa (JPEG em base64, ~270 KB) para a prévia do link
@@ -144,7 +146,12 @@ O mapa do Bangu livre só para andar: sem missão, contagem, relógio nem rankin
 - **Trânsito e pedestres** (`29_transito.js`, `set.transito` e `set.gente`): só existem perto do jogador e nascem fora da tela. As quantidades e velocidades estão em `TRANS`. A mão das ruas vem de `21_geo_maos.js`, gerado por `python3 -I tools/maos.py`; rode de novo se as ruas da `br3` mudarem. Derrubar alguém chama a mesma ronda das batidas.
 - **Semáforos** (`montaSinais`, junto do trânsito): 11 cruzamentos vêm de `GEO_SINAIS` (sinais de verdade do OpenStreetMap, em `mapas/overture-bangu/sinais.json`, gravados por `tools/maos.py`) e 9 são escolha nossa, em `SINAIS_EXTRA`. Os tempos estão em `TRANS`. Furar o vermelho três vezes (`TRANS.furos`) chama a ronda.
 - **Bombeiro e polícia com sirene** (`nasceSocorro`): passam de vez em quando (`TRANS.socorro`), sempre pelo jogador, sem parar em sinal; os carros encostam.
-- A gasolina só vale aqui, porque mudaria os tempos das corridas. O velocímetro (`set.vel`) pode ser desligado em todas as fases.
+- **Nitro** (`41_nitro.js`): segurar o botão NITRO, a tecla N ou o LB do controle. Os números estão em `NITRO`. Freio, freio de mão e tanque vazio desligam. A carga aparece no anel do botão e no arco azul do velocímetro.
+- A gasolina e o nitro só valem aqui, porque mudariam os tempos das outras fases, que têm ranking. Nitro numa delas exige decidir antes o que fazer com os recordes já gravados.
+
+## Velocímetro
+
+Um relógio de ponteiro em todas as fases (`69_velocimetro.js`), que pode ser desligado em Ajustes (`set.vel`). No computador fica embaixo à direita. No toque (`#hud.toque`) esse canto é dos freios, então ele sobe para o alto. O tamanho está em `--vs` e o começo do que vem embaixo dele, em `--vt`, no `head.html`.
 
 ## Correio do Pombal (`br4`)
 

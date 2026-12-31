@@ -42,7 +42,9 @@ module.exports = async function navegador(id) {
       await p.evaluate(() => { G.run.count = 0; }); await p.keyboard.down('ArrowUp');
       await p.waitForFunction(() => G.run.car.speed > 40); await p.keyboard.up('ArrowUp');
     });
+    await passo('velocímetro', async () => { if (await p.evaluate(() => { const c = document.getElementById('h-dial'); return !c.width || !c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3] || !/^\d+$/.test(document.getElementById('h-speed').textContent); })) throw new Error('o relógio não foi desenhado'); });
     if (await p.evaluate(() => !!G.W.stage.passeio)) { // o passeio não tem chegada: acaba a gasolina, vem o guincho e a pessoa sai pela pausa
+      await passo('nitro pelo teclado', async () => { await p.keyboard.down('n'); await p.waitForFunction(() => G.run.nitro.on && G.run.car.nos > 0.5); await p.keyboard.up('n'); await p.waitForFunction(() => !G.run.nitro.on); });
       await passo('ficar sem gasolina', async () => { await p.evaluate(() => { G.run.gas.v = 0; paraCarro(G.run.car, G.run.car.x, G.run.car.y, 0); }); await p.locator('#ui [data-a="q"]').first().click(); await p.waitForFunction(() => G.state === 'race' && G.run.gas.v >= 1); });
       await passo('sair pela pausa', async () => { await p.locator('#h-pause').click(); await p.locator('#ui [data-a="quit"]').click(); await p.locator('#ui [data-v="' + id + '"][data-a="drive"]').waitFor(); });
       return 'carregou, andou, abasteceu com o guincho e saiu sem erro';
