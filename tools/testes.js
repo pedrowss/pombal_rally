@@ -42,7 +42,7 @@ function corrida(id) {
 // ---------- aberto: tem rua até cada objetivo, e um robô cumpre a missão inteira dirigindo ----------
 function aberto(id) {
   const A = require('./pars.js'), W = A.buildWorld(A.STAGE_BY_ID[id]), M = W.missao, G = M.grafo;
-  confere(M.alvos.length, 'a missão não tem objetivo');
+  if (!W.stage.passeio) confere(M.alvos.length, 'a missão não tem objetivo');
   // caminhoPts sempre devolve um caminho, mesmo até o trecho errado. Por isso a conferência é aqui:
   // o ponto precisa estar em cima de uma rua que se liga à largada
   const ligado = (nome, p) => {
@@ -56,6 +56,7 @@ function aberto(id) {
   };
   for (const a of M.alvos) ligado('"' + a.nome + '"', a);
   if (M.posto) ligado('o posto da Federal', M.posto);
+  if (W.stage.passeio) return passeio(A, W, ligado);
   const run = A.makeRun(W, 'kestrel', 0, 'bot'), inp = { steer: 0, thr: 0, brk: 0, hb: false }, est = {};
   while (run.state !== 'done' && run.t < 900) { dirigeAberto(run, inp, est); A.stepRun(run, inp, null); }
   const onde = () => ' em x=' + (run.car.x / W.geo.upm).toFixed(0) + ' m, y=' + (-run.car.y / W.geo.upm).toFixed(0) + ' m da largada';
@@ -64,6 +65,35 @@ function aberto(id) {
   let det = M.alvos.length + ' objetivos em ' + run.finishT.toFixed(0) + ' s, ' + run.hits + ' batidas';
   if (W.stage.correio) { det += ', ' + run.ms.noPrazo + ' cartas no prazo'; confere(run.ms.noPrazo >= 3, 'menos de 3 cartas no prazo, nem bronze: ' + det); }
   return det;
+}
+// Cidade aberta: todo posto tem rota, o robô chega ao mais perto na reserva e abastece, e o guincho resolve o tanque vazio
+function passeio(A, W, ligado) {
+  const M = W.missao; confere(M.postos.length, 'não há posto de gasolina no mapa');
+  for (const p of M.postos) ligado('"' + p.nome + '"', p);
+  const run = A.makeRun(W, 'kestrel', 0, 'bot'), inp = { steer: 0, thr: 0, brk: 0, hb: false }, est = {}, anda = (ate, s) => { for (const fim = run.t + s; run.t < fim && !ate();) { dirigeAberto(run, inp, est); A.stepRun(run, inp, null); } return ate(); };
+  confere(run.state === 'run', 'o passeio deveria começar sem contagem');
+  run.gas.v = 0.2;
+  confere(anda(() => run.gas.v >= 1, 240), 'o robô não conseguiu abastecer em 4 minutos; tanque em ' + (run.gas.v * 100).toFixed(0) + '%');
+  const t = run.t; confere(!run.alvo && !run.gps, 'o caminho até o posto continuou depois de abastecer');
+  // longe de qualquer posto, sem gasolina e acelerando: para e o guincho leva ao posto
+  run.car.x = 0; run.car.y = -6000; A.resetCar(run, 0); run.gas.v = 0.001;
+  for (let i = 0; i < 120 * 60 && run.gas.v < 0.4; i++) { inp.steer = 0; inp.thr = 1; inp.brk = 0; A.stepRun(run, inp, null); }
+  confere(run.gas.v >= 0.4 && M.postos.some(p => Math.hypot(p.x - run.car.x, p.y - run.car.y) < 60), 'sem gasolina, o guincho não levou o carro ao posto');
+  // o mapa grande: todo destino tem rota, e o robô chega a um deles no meio do trânsito
+  confere(M.destinos.length >= 10, 'só ' + M.destinos.length + ' destinos: algum nome de DESTINOS mudou em lugares');
+  for (const d of M.destinos) ligado('"' + d.nome + '"', d);
+  run.gas.v = 1; run.destino = M.destinos.slice().sort((a, b) => Math.hypot(a.x - run.car.x, a.y - run.car.y) - Math.hypot(b.x - run.car.x, b.y - run.car.y))[1]; run.gpsT = 0; const nome = run.destino.nome;
+  confere(anda(() => !run.destino, 300), 'o robô não chegou ao destino "' + nome + '" em 5 minutos');
+  // o trânsito flui: em um minuto parado, quase todos os carros estão andando e dentro da rua
+  const r2 = A.makeRun(W, 'kestrel', 0, 'bot'), zero = { steer: 0, thr: 0, brk: 0, hb: false }, S = {}; let n = 0, parados = 0, fora = 0;
+  for (let i = 0; i < 120 * 60; i++) { A.stepRun(r2, zero, null); if (i > 1200 && i % 60 === 0) for (const c of r2.transito.carros) if (c.vivo) { n++; if (c.v < 2) parados++; if (!A.surfaceAt(W, c.x, c.y, 0, S).on) fora++; } }
+  confere(n > 800, 'quase não há trânsito perto da largada'); confere(parados < n * 0.25 && fora < n * 0.03, 'o trânsito travou ou saiu da rua: ' + (parados / n * 100).toFixed(0) + '% parados, ' + (fora / n * 100).toFixed(0) + '% fora');
+  // derrubar alguém chama a ronda, e quem para leva só a bronca
+  const g = r2.transito.gente.find(q => q.vivo && q.est === 'anda'), c = r2.car, msgs = [], fx = new Proxy({ msg: (m) => msgs.push(m), quadro: (o) => o.botoes[0][1]() }, { get: (o, k) => o[k] || (() => { }) });
+  c.x = g.x - 10; c.y = g.y; c.a = 0; c.vx = 120; c.vy = 0;
+  for (let i = 0; i < 120 * 90 && !msgs.includes('Levou uma bronca'); i++) A.stepRun(r2, zero, fx);
+  confere(r2.transito.atropelos && msgs.includes('Levou uma bronca'), 'derrubar um pedestre não trouxe a ronda: ' + msgs.join(', '));
+  return M.postos.length + ' postos e ' + M.destinos.length + ' destinos com rota, abasteceu em ' + t.toFixed(0) + ' s, guincho ok, chegou a ' + nome + ', trânsito com ' + (parados / n * 100).toFixed(0) + '% parados, ronda ok';
 }
 // robô do mapa aberto: segue o caminho do GPS com a física do jogador, freia nas esquinas, para no posto
 // e nos círculos das cartas, e dá ré quando encosta em alguma coisa
@@ -90,7 +120,7 @@ function dirigeAberto(run, inp, est) {
       rumo = a; q = r;
     }
     if (Math.abs(err) > 0.7) lim = Math.min(lim, 45);
-    if (run.W.stage.correio) lim = Math.min(lim, Math.sqrt(30 ** 2 + 160 * Math.max(0, run.falta - 25)));
+    if (run.W.stage.correio || run.W.stage.passeio) lim = Math.min(lim, Math.sqrt(30 ** 2 + 160 * Math.max(0, run.falta - 25)));
     if (P && ms.posto === 'pendente' && ms.k === P.antes) { const d = Math.hypot(P.x - c.x, P.y - c.y); lim = Math.min(lim, d < 45 ? 0 : Math.sqrt(20 ** 2 + 160 * Math.max(0, d - 60))); }
   }
   inp.thr = v < lim ? 1 : 0; inp.brk = lim === 0 ? (v >= 4 ? 1 : 0) : v > lim + 6 ? 1 : 0;

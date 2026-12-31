@@ -411,6 +411,7 @@ function placeScenery(W) {
       for (let y = N[1] - 200; y < N[3] + 200; y += lado) for (let x = N[0] - 200; x < N[2] + 200; x += lado) if ((x > L[2] + 200 || x < L[0] - 200 || y > L[3] + 200 || y < L[1] - 200) && rnd() < 0.5) add(pick(th.open.m), x + rnd() * lado, y + rnd() * lado, rnd() * TAU, { space: 5 });
       rnd = velho;
     }
+    if (W.stage.passeio) { montaPostos(W); montaRede(W); }
     montaRuas(W, enfeite);
     return congelaCenario(W, rnd);
   }

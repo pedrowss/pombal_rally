@@ -222,7 +222,7 @@ function drawWeather(ctx, dt, t, car) {
 
 // ----- the frame -----
 const _ord = [], _key = new Float32Array(4096), _dx = new Float32Array(4096), _dy = new Float32Array(4096);
-const _item = [], _trem = [];
+const _item = [], _trem = [], _alt = [];
 function renderFrame(G, dt) {
   const ctx = V.ctx, W = V.W, H = V.H, world = G.W, run = G.run;
   V.frame++;
@@ -252,6 +252,7 @@ function renderFrame(G, dt) {
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if ((V.frame & 127) === 0) trimChunks(world, V.frame, 260);
+  if (!G.attract) desenhaPostos(ctx, run);
   if (run.alvo && !G.attract) { // o destino da missão pulsa no chão
     const M = run.alvo, mx = scrX(M.x, M.y), my = scrY(M.x, M.y), f = (G.time * 0.8) % 1;
     if (mx > -90 && mx < W + 90 && my > -90 && my < H + 90) {
@@ -288,6 +289,8 @@ function renderFrame(G, dt) {
   for (let i = 0; i < debris.length; i++) { const d = debris[i]; _item[n] = -3 - i; _dx[n] = scrX(d.x, d.y); _dy[n] = scrY(d.x, d.y); _key[n] = _dy[n]; _ord[n] = n; n++; }
   _trem.length = 0;
   if (world.trem) vidaTrem(world, (m, x, y, a) => { const sx = scrX(x, y), sy = scrY(x, y); if (sx < -30 || sx > W + 30 || sy < -10 || sy > H + 30) return; _trem.push(m, a); _item[n] = -2000 - _trem.length / 2; _dx[n] = sx; _dy[n] = sy; _key[n] = sy; _ord[n] = n; n++; });
+  const nSem = _trem.length / 2; // daqui em diante, na mesma fila, o que tem sombra e altura
+  desenhaTransito(run, G.time, (m, x, y, a, z) => { if (!m.bake) return; const sx = scrX(x, y), sy = scrY(x, y); if (sx < -45 || sx > W + 45 || sy < -30 || sy > H + 40) return; _trem.push(m, a); _item[n] = -2000 - _trem.length / 2; _dx[n] = sx; _dy[n] = sy; _key[n] = sy + (z ? 0.5 : 0); _alt[_trem.length / 2] = z; _ord[n] = n; n++; });
   _ord.length = n;
   _ord.sort((p, q) => _key[p] - _key[q]);
   // --- shadows ---
@@ -296,6 +299,7 @@ function renderFrame(G, dt) {
     const sx2 = V.shx; sx2.setTransform(1, 0, 0, 1, 0, 0); sx2.clearRect(0, 0, W, H);
     for (let i = 0; i < nObj; i++) { const o = _item[i]; drawBakedShadow(sx2, models[om[o]], _dx[i], _dy[i], world.orot[o] + cam.phi); }
     for (let i = 0; i < debris.length; i++) { const d = debris[i]; drawBakedShadow(sx2, d.m, scrX(d.x, d.y) + d.z * SH_DX, scrY(d.x, d.y) + d.z * SH_DY, d.rot + cam.phi); }
+    for (let i = nObj; i < n; i++) { const k = (-2001 - _item[i]) * 2; if (k >= nSem * 2) drawBakedShadow(sx2, _trem[k], _dx[i], _dy[i], _trem[k + 1] + cam.phi); }
     if (car.sink < 0.2) drawStackShadowLive(sx2, car.model, csx, csy, car.a + cam.phi, car.z);
     if (run.viaturas) for (const v of run.viaturas) if (v.estado !== 'fora') { const c = v.car; drawStackShadowLive(sx2, c.model, scrX(c.x, c.y), scrY(c.x, c.y), c.a + cam.phi, 0); }
     ctx.globalAlpha = dark ? 0.16 : (world.stage.weather === 'fog' || world.stage.weather === 'rain' ? 0.2 : 0.3);
@@ -318,7 +322,7 @@ function renderFrame(G, dt) {
       if (car.sink > 0.2) continue;
       const jig = car.bump > 0.2 && (V.frame & 2) ? 1 : 0;
       drawStackLive(ctx, car.model, csx, csy - car.z - jig, car.a + cam.phi, { roll: car.roll, pitch: car.pitch + (car.air ? clamp(car.vz / 900, -0.12, 0.12) : 0), spread: 1 - car.squash * 0.25 });
-    } else if (o <= -2000) { const k = (-2001 - o) * 2; drawBaked(ctx, _trem[k], _dx[i], _dy[i], _trem[k + 1] + cam.phi);
+    } else if (o <= -2000) { const k = (-2001 - o) * 2; drawBaked(ctx, _trem[k], _dx[i], _dy[i] - (k / 2 >= nSem ? _alt[k / 2 + 1] : 0), _trem[k + 1] + cam.phi);
     } else if (o <= -1000) { // uma viatura
       const c = run.viaturas[-1000 - o].car;
       drawStackLive(ctx, c.model, _dx[i], _dy[i], c.a + cam.phi, { roll: c.roll, pitch: c.pitch });

@@ -3,7 +3,7 @@
 // Uso:  node tools/colisao.js        (sai com erro se algum obstáculo mudar)
 const A = require('./pars.js');
 let ruim = 0;
-for (const id of ['br1', 'br2', 'br3', 'br4']) {
+for (const id of ['br1', 'br2', 'br3', 'br4', 'br6']) {
   const com = A.buildWorld(A.STAGE_BY_ID[id]), cfg = A.RUAS_FASE[id];
   delete A.RUAS_FASE[id]; const sem = A.buildWorld(A.STAGE_BY_ID[id]); A.RUAS_FASE[id] = cfg;
   let dif = 0; const bate = (W, i) => W.ofl[i] & 3;

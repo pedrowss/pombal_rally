@@ -20,7 +20,7 @@ const UI = (() => {
 
   // ----- stage mini maps -----
   const _mini = {};
-  const numFase = (st) => st.aberto ? 'Missão ' + (st.si + 1) : 'SS' + (st.si + 1);
+  const numFase = (st) => st.passeio ? 'Passeio' : st.aberto ? 'Missão ' + (st.si + 1) : 'SS' + (st.si + 1);
   const compFase = (st) => (st.aberto ? GEO[st.id].comprimento / 1000 : kmOf(miniOf(st).len)).toFixed(1) + ' km';
   function miniOf(stage) {
     if (_mini[stage.id]) return _mini[stage.id];
@@ -35,6 +35,7 @@ const UI = (() => {
     const ox = (W - (b.x1 - b.x0) * sc) / 2, oy = (H - (b.y1 - b.y0) * sc) / 2;
     c.clearRect(0, 0, W, H); desenhaPlanta(c, def, b, sc, ox, oy);
     for (const [p, col] of [[def.rota[0], '#46d98a']].concat(def.objetivos.map(o => [o.p, '#ff5a5a']))) { c.fillStyle = col; c.strokeStyle = '#15171c'; c.lineWidth = 2; c.beginPath(); c.arc(ox + (p[0] - b.x0) * sc, oy + (-p[1] - b.y0) * sc, 5.5, 0, TAU); c.fill(); c.stroke(); }
+    if (stage.passeio) for (const l of def.lugares) if (l.tipo === 'posto') { c.fillStyle = '#f2c230'; c.strokeStyle = '#15171c'; c.lineWidth = 1.5; c.beginPath(); c.rect(ox + (l.p[0] - b.x0) * sc - 4, oy + (-l.p[1] - b.y0) * sc - 4, 8, 8); c.fill(); c.stroke(); }
   }
   // minimapa da missão: a planta em volta do carro, com o destino (preso na beira quando está longe)
   const MM = 0.16; // pixels por metro
@@ -49,7 +50,7 @@ const UI = (() => {
     // na fase aberta o mapa é maior, mas nunca toma mais que 44% da largura ou 34% da altura da tela (celular)
     const S = st.aberto ? Math.max(96, Math.min(MAPA_AB[set().mapa] || 164, Math.round(innerWidth * 0.44), Math.round(innerHeight * 0.34))) : MAPA_PX[set().mapa] || 132, cv = $('h-map');
     cv.width = cv.height = S; cv.style.width = cv.style.height = S + 'px';
-    $('hud').classList.toggle('aberto', !!st.aberto); (st.aberto ? $('hud') : $('h-avisos')).appendChild($('h-rota')); $('hud').style.setProperty('--ms', S + 'px');
+    $('hud').classList.toggle('aberto', !!st.aberto); $('hud').classList.toggle('passeio', !!st.passeio); (st.aberto ? $('hud') : $('h-avisos')).appendChild($('h-rota')); $('hud').style.setProperty('--ms', S + 'px');
     if (st.aberto) { if (!mapBase || !mapBase.caixa || mapBase.fase !== st.id) { mapBase = baseMissao(st); mapBase.fase = st.id; } }
     else { mapBase = makeCanvas(S, S); mapBase.info = drawMini(mapBase, st, 8, 2); }
     mapT = 0;
@@ -66,7 +67,8 @@ const UI = (() => {
     // um ponto fora do quadro fica preso na beira, para mostrar o lado
     const ponto = (x, y, cor, raio, quad) => { const dx = sx(x) - h, dy = sy(y) - h, k = Math.min(1, (h - 6) / Math.max(Math.abs(dx), Math.abs(dy), 0.01)), qx = h + dx * k, qy = h + dy * k; c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.fillStyle = cor; c.beginPath(); if (quad) c.rect(qx - raio, qy - raio, raio * 2, raio * 2); else c.arc(qx, qy, raio, 0, TAU); c.fill(); c.stroke(); };
     if (P && ms.k === P.antes && ms.posto === 'pendente') ponto(P.x, P.y, '#f2c230', 3.5, true);
-    ponto(M.x, M.y, '#ff5a5a', 5);
+    if (run.gas && gasLigada()) { const q = postoPerto(run, car.x, car.y); for (const p of run.W.missao.postos) if ((q && p === q.p) || (Math.abs(sx(p.x) - h) < h && Math.abs(sy(p.y) - h) < h)) ponto(p.x, p.y, '#f2c230', 4, true); } // o mais perto fica preso na beira
+    if (M) ponto(M.x, M.y, '#ff5a5a', 5);
     for (const v of run.viaturas) if (v.estado === 'atras') ponto(v.car.x, v.car.y, (G.time * 4 | 0) & 1 ? '#2c6cf0' : '#e0262c', 4.5);
     c.save(); c.translate(h, h); c.rotate(car.a); c.fillStyle = '#46d98a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(8, 0); c.lineTo(-5, -5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.stroke(); c.restore();
   }
@@ -99,13 +101,13 @@ const UI = (() => {
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause' || name === 'quadro');
     if (name === '') { ui.innerHTML = ''; return; }
-    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'missao' && name !== 'quadro' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
+    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'missao' && name !== 'quadro' && name !== 'mapa' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
     if (first && !touchMode) first.focus({ preventScroll: true });
-    Audio2.music(name !== 'pause' && name !== 'quadro');
+    Audio2.music(name !== 'pause' && name !== 'quadro' && name !== 'mapa');
   }
   const bar = (title, back, extra) => '<div class="bar"><button class="back" data-a="' + back + '" aria-label="Voltar">' + ICON_BACK + '</button><h2>' + title + '</h2>' + (extra || '<div class="credits num">' + fmtCr(Save.d.credits) + '<small>CR</small></div>') + '</div>';
   const boardRows = (rows, timeFmt) => '<table class="board"><tbody>' + rows.map(r => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + (r.flag ? '<span class="fl">' + flagBand(r.flag) + '</span>' : '<span class="fl"><i style="background:#15171c"></i></span>') + r.name + '</td>' + timeFmt(r) + '</tr>').join('') + '</tbody></table>';
@@ -173,8 +175,8 @@ const UI = (() => {
       });
       (c.missoes || []).forEach((s) => {
         const r = (Save.d.missoes || {})[s.id];
-        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">' + (s.nova ? 'Fase nova · ' + compFase(s) : 'Fora da corrida · experimento') + '</span><b>' + s.name + '</b><div class="meta">' + s.blurb + '</div>' +
-          '<div class="best num">' + (r ? (s.correio ? medalDot(r.medal) : '') + fmtTime(r.t) : '<span style="color:var(--mute)">Ainda não concluída</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + s.id + '">Jogar</button></div>';
+        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">' + (s.passeio ? 'Novo · passeio' : s.nova ? 'Fase nova · ' + compFase(s) : 'Fora da corrida · experimento') + '</span><b>' + s.name + '</b><div class="meta">' + s.blurb + '</div>' +
+          '<div class="best num">' + (s.passeio ? '<span style="color:var(--mute)">Sem relógio e sem ranking</span>' : r ? (s.correio ? medalDot(r.medal) : '') + fmtTime(r.t) : '<span style="color:var(--mute)">Ainda não concluída</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + s.id + '">Jogar</button></div>';
       });
       h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="chars"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Trocar de piloto</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
         '<div class="panel side"><h3>Classificação' + (rb ? (rb.complete ? '' : ' após ' + rb.done + ' de ' + c.stages.length + ' especiais') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Sete rivais estão esperando. Corra uma especial para entrar na tabela.</p>') +
@@ -208,6 +210,10 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Seta de direção</b><span>Na fase aberta, mostra no alto da tela para que lado virar na próxima esquina</span></div>' + seg('seta', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Tamanho do mapa</b><span>O mapa do canto da tela. Na fase aberta ele mostra as ruas em volta e o caminho sugerido</span></div>' + seg('mapa', [[1, 'Pequeno'], [2, 'Médio'], [3, 'Grande']]) + '</div>' +
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Velocímetro</b><span>Mostra a velocidade e a marcha, em todas as fases</span></div>' + seg('vel', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Gasolina</b><span>Só na Cidade aberta. O tanque esvazia e você abastece nos postos do mapa: entre no círculo amarelo e freie</span></div>' + seg('gas', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Trânsito</b><span>Só na Cidade aberta. Carros e ônibus pelas ruas</span></div>' + seg('transito', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Pedestres</b><span>Só na Cidade aberta. Se você derrubar alguém, a polícia vem</span></div>' + seg('gente', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Velocidade em</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
         '<div class="panel opt"><div><b>Vibração</b><span>Nos celulares que têm</span></div>' + seg('vib', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Sombras</b><span>Desligue se o jogo estiver lento</span></div>' + seg('gfx', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
@@ -226,7 +232,14 @@ const UI = (() => {
     },
     pause() {
       const st = G.W.stage;
-      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + numFase(st) + ' ' + st.name + '</span><h2>Pausa</h2><button class="btn go" data-a="resume">Continuar</button><button class="btn" data-a="restart">Recomeçar ' + (st.aberto ? 'a missão' : 'a especial') + '</button><button class="btn" data-a="settings" data-v="pause">Ajustes</button><button class="btn" data-a="quit">Sair ' + (st.aberto ? 'da missão' : 'da especial') + '</button></div></section>';
+      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + numFase(st) + ' ' + st.name + '</span><h2>Pausa</h2><button class="btn go" data-a="resume">Continuar</button><button class="btn" data-a="restart">Recomeçar ' + (st.passeio ? 'o passeio' : st.aberto ? 'a missão' : 'a especial') + '</button><button class="btn" data-a="settings" data-v="pause">Ajustes</button><button class="btn" data-a="quit">Sair ' + (st.passeio ? 'do passeio' : st.aberto ? 'da missão' : 'da especial') + '</button></div></section>';
+    },
+    // o mapa grande da Cidade aberta: pontos importantes, postos e o caminho até o que foi escolhido
+    mapa() {
+      const run = G.run, m = (d) => { const L = d.L; return L < 995 ? Math.round(L / 10) * 10 + ' m' : (L / 1000).toFixed(1).replace('.', ',') + ' km'; };
+      return '<section class="screen"><div class="bar"><button class="back" data-a="resume" aria-label="Fechar o mapa">' + ICON_BACK + '</button><h2>Para onde?</h2></div><div class="mapao"><canvas id="mapao"></canvas><div class="mlado"><p class="note" id="mdica"></p><div class="mlista">' +
+        mapao.lista.map((d, i) => '<button data-a="mdest" data-v="' + i + '"><i class="' + (d.posto ? 'p' : '') + '">' + (d.posto ? 'P' : i + 1) + '</i><b>' + d.nome + '</b><span>' + m(d) + '</span></button>').join('') +
+        '</div><div class="mbot"><button class="btn go" id="mvai" data-a="mvai">Ir para lá</button><button class="btn" data-a="mlivre">' + (run.destino ? 'Tirar o destino' : 'Passear sem destino') + '</button></div></div></div></section>';
     },
     quadro(o) {
       return '<section class="screen"><div class="panel dlg quadro"><div class="qtop">' + (o.retrato ? '<canvas width="32" height="32" data-port="' + o.retrato + '"></canvas>' : '') + '<div>' + (o.selo ? '<span class="pix" style="color:var(--hot)">' + o.selo + '</span>' : '') + '<h2>' + o.titulo + '</h2></div></div><p>' + o.texto + '</p>' +
@@ -260,6 +273,7 @@ const UI = (() => {
     chars() { const ci = $('ccode'); if (ci) { ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') act('charcode', selChar); }); if (!touchMode) ci.focus({ preventScroll: true }); }
       document.querySelectorAll('[data-port]').forEach(cv => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 32, 32); c.drawImage(charPortrait(cv.dataset.port), 0, 0); }); },
     quadro() { AFTER.chars(); },
+    mapa() { desenhaMapao(); $('mapao').addEventListener('click', tocaMapao); },
     ranking() { Ranking.tela($('rk-tela')); },
     results: rankingDaChegada,
     missao: rankingDaChegada,
@@ -314,6 +328,9 @@ const UI = (() => {
       case 'go': Save.d.seen.help = 1; if (touchMode) Save.d.seen.modo = 1; Save.store(); startStage(v); break;
       case 'resume': resume(); break;
       case 'q': { const o = quadroAtual; quadroAtual = null; if (!o) break; Audio2.click(); show(''); G.state = 'race'; G.last = performance.now(); o.botoes[+v][1](); } break;
+      case 'mdest': Audio2.click(); mapao.sel = mapao.lista[+v]; desenhaMapao(); break;
+      case 'mvai': if (!mapao.sel) { Audio2.deny(); break; } Audio2.click(); G.run.destino = { x: mapao.sel.x, y: mapao.sel.y, nome: mapao.sel.nome }; G.run.gpsT = 0; resume(); break;
+      case 'mlivre': Audio2.click(); G.run.destino = null; G.run.gpsT = 0; resume(); break;
       case 'pause': if (settingsFrom === 'pause') { show('pause'); } break;
       case 'restart': startStage(G.W.stage.id); break;
       case 'quit': show('rally', G.W.stage.ci); break;
@@ -324,6 +341,7 @@ const UI = (() => {
     const s = set();
     Audio2.setVol(s.vol); Audio2.setMusic(s.music); Audio2.setVoice(s.voice);
     cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0; G.pace = clamp(+s.pace || 1, 0.5, 1);
+    $('h-tr').hidden = s.vel === 0;
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
@@ -341,7 +359,7 @@ const UI = (() => {
     lastStage = st; results = null;
     { const pc = CHAR_BY_ID[Save.d.char]; const poder = charOpen(pc) && !st.aberto; G.guia = !!(poder && pc.guia); G.fura = !!(poder && pc.fura); } // na missão, a Bibi e o Puliça dirigem como os outros
     show(''); $('hud').hidden = true;
-    $('l-ss').textContent = st.country.rally + ' · ' + numFase(st) + ' · ' + compFase(st) + ' · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
+    $('l-ss').textContent = st.country.rally + ' · ' + numFase(st) + (st.passeio ? '' : ' · ' + compFase(st)) + ' · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
     Audio2.music(false); Audio2.silence();
     const g = set().ghost && !st.aberto ? Save.ghost(id) : null;
@@ -350,7 +368,8 @@ const UI = (() => {
       $('loading').hidden = true; $('hud').hidden = false;
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
       $('h-notes').innerHTML = ''; $('h-rua').hidden = true; $('h-blitz').hidden = true; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
-      $('h-ss').textContent = numFase(st) + ' ' + st.name + (st.aberto && DEPURA.etapa ? ' · debug: ' + (DEPURA.posto ? 'antes do posto' : 'etapa ' + DEPURA.etapa) : '');
+      $('h-time').hidden = $('h-prog').hidden = !!st.passeio;
+      $('h-ss').textContent = (st.passeio ? '' : numFase(st) + ' ') + st.name + (st.aberto && DEPURA.etapa ? ' · debug: ' + (DEPURA.posto ? 'antes do posto' : 'etapa ' + DEPURA.etapa) : '');
       // split ticks on the progress bar
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
@@ -358,11 +377,45 @@ const UI = (() => {
       applySettings();
       G.W.bakedAll = true;
       if (st.correio) U.quadro(quadroInicio(G.run));
+      if (st.passeio) abreMapa(); // começa perguntando para onde ir
     };
     loadStage(id, Save.d.car, Save.d.paint[Save.d.car] || 0, { ghost: g }).then(done);
   }
   function pause() { if (G.state !== 'race' || G.run.state === 'done') return; G.state = 'paused'; Audio2.silence(); show('pause'); }
   function resume() { if (G.state !== 'paused') return; show(''); G.state = 'race'; G.last = performance.now(); }
+
+  // ----- mapa grande (Cidade aberta): abre tocando no mapa do canto, com o jogo pausado -----
+  let mapao = { lista: [], sel: null };
+  function abreMapa() {
+    const run = G.run; if (G.state !== 'race' || !run.W.stage.passeio || run.state !== 'run') return;
+    const W = run.W, dist = (p) => comprimentoPts(caminhoPts(W.missao.grafo, run.car.x, run.car.y, p.x, p.y)) / W.geo.upm;
+    const l = W.missao.destinos.map(d => Object.assign({}, d, { L: dist(d) })), q = gasLigada() && postoPerto(run, run.car.x, run.car.y);
+    if (q) l.push(Object.assign({}, q.p, { posto: true, L: dist(q.p) }));
+    mapao = { lista: l, sel: run.destino ? l.find(d => d.nome === run.destino.nome) || run.destino : null };
+    G.state = 'paused'; Audio2.silence(); show('mapa');
+  }
+  function desenhaMapao() {
+    const cv = $('mapao'), run = G.run, W = run.W, def = W.geo.def, b = plantaCaixa(def), k = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, sel = mapao.sel;
+    cv.width = Math.round(w * k); cv.height = Math.round(h * k); const c = cv.getContext('2d'); c.scale(k, k);
+    const sc = Math.min((w - 24) / (b.x1 - b.x0), (h - 24) / (b.y1 - b.y0)), ox = (w - (b.x1 - b.x0) * sc) / 2, oy = (h - (b.y1 - b.y0) * sc) / 2, P0 = def.rota[0], u = W.geo.upm;
+    const px = (x) => ox + (x / u + P0[0] - b.x0) * sc, py = (y) => oy + (y / u - P0[1] - b.y0) * sc; mapao.volta = (X, Y) => [((X - ox) / sc + b.x0 - P0[0]) * u, ((Y - oy) / sc + b.y0 + P0[1]) * u]; mapao.px = px; mapao.py = py;
+    desenhaPlanta(c, def, b, sc, ox, oy);
+    if (sel) { const r = caminhoPts(W.missao.grafo, run.car.x, run.car.y, sel.x, sel.y); for (const [cor, lw] of [['rgba(13,15,21,.9)', 8], ['#3fd0ff', 4.5]]) { c.strokeStyle = cor; c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < r.length; i += 2) c.lineTo(px(r[i]), py(r[i + 1])); c.stroke(); } }
+    if (gasLigada()) for (const p of W.missao.postos) { c.fillStyle = '#f2c230'; c.strokeStyle = '#15171c'; c.lineWidth = 1.5; c.beginPath(); c.rect(px(p.x) - 5, py(p.y) - 5, 10, 10); c.fill(); c.stroke(); }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 12px sans-serif';
+    const pino = (d, t, on) => { const x = px(d.x), y = py(d.y); c.fillStyle = on ? '#ff5a1f' : '#f3f0e6'; c.strokeStyle = '#15171c'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, on ? 12 : 9.5, 0, TAU); c.fill(); c.stroke(); c.fillStyle = on ? '#fff' : '#15171c'; c.fillText(t, x, y + 0.5); };
+    mapao.lista.forEach((d, i) => { if (!d.posto && d !== sel) pino(d, i + 1, false); }); if (sel) pino(sel, sel.posto ? 'P' : mapao.lista.includes(sel) ? mapao.lista.indexOf(sel) + 1 : '', true);
+    c.save(); c.translate(px(run.car.x), py(run.car.y)); c.rotate(run.car.a); c.fillStyle = '#46d98a'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(12, 0); c.lineTo(-8, -8); c.lineTo(-8, 8); c.closePath(); c.fill(); c.stroke(); c.restore();
+    document.querySelectorAll('.mlista button').forEach((e, i) => e.classList.toggle('on', mapao.lista[i] === sel));
+    $('mvai').disabled = !sel; $('mdica').textContent = sel ? 'Destino: ' + sel.nome : 'Toque num lugar da lista ou em qualquer rua do mapa.';
+  }
+  function tocaMapao(e) {
+    const r = $('mapao').getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, W = G.run.W; let m = null, md = 20;
+    const postos = gasLigada() ? W.missao.postos.map(p => mapao.lista.find(q => q.posto && q.nome === p.nome && q.x === p.x) || p) : [];
+    for (const d of mapao.lista.filter(q => !q.posto).concat(postos)) { const q = Math.hypot(mapao.px(d.x) - X, mapao.py(d.y) - Y); if (q < md) { md = q; m = d; } }
+    if (!m) { const p = mapao.volta(X, Y), q = naRede(W, p[0], p[1]); m = { x: q.x, y: q.y, nome: geoNomeRua(W.geo, q.x, q.y) || 'Ponto no mapa' }; }
+    Audio2.click(); mapao.sel = m; desenhaMapao(); const on = document.querySelector('.mlista .on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
 
   // ----- HUD -----
   function arrowSVG(n) {
@@ -431,7 +484,7 @@ const UI = (() => {
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
     $('h-wrong').hidden = !wrong;
     // fora do trajeto, no modo livre: uma seta aponta de volta, sem obrigar
-    const ms = run.alvo, fora = run.state === 'run' && (ms ? true : !!run.livre && car.edge > 45), hr = $('h-rota');
+    const ms = run.alvo, fora = run.state === 'run' && (ms ? true : !run.W.aberto && !!run.livre && car.edge > 45), hr = $('h-rota');
     if (fora && ms) { // na missão a seta aponta sempre para o destino
       hr.firstElementChild.style.transform = 'rotate(' + Math.atan2(scrY(ms.x, ms.y) - scrY(car.x, car.y), scrX(ms.x, ms.y) - scrX(car.x, car.y)).toFixed(2) + 'rad)';
       hr.lastElementChild.textContent = ms.nome + ' · ' + Math.round(Math.hypot(ms.x - car.x, ms.y - car.y) / run.W.geo.upm) + ' m';
@@ -440,10 +493,12 @@ const UI = (() => {
       hr.firstElementChild.style.transform = 'rotate(' + Math.atan2(ay, ax).toFixed(2) + 'rad)';
       hr.lastElementChild.textContent = 'Trajeto a ' + Math.round(Math.hypot(tk.x[i] - car.x, tk.y[i] - car.y) / 6) + ' m';
     }
-    hr.hidden = !fora;
+    const dica = !fora && !!run.W.stage.passeio && run.state === 'run'; if (dica) { hr.firstElementChild.style.transform = 'rotate(-90deg)'; hr.lastElementChild.textContent = 'Toque no mapa'; }
+    hr.hidden = !fora && !dica;
     hudSeta(run, dt);
     // o prazo da carta da vez
     { const e = $('h-prazo'), p = run.W.stage.correio && run.state !== 'done' ? run.ms : null; e.hidden = !p; if (p) { e.textContent = p.atrasada ? 'Carta atrasada' : 'Prazo ' + Math.ceil(p.prazo) + ' s'; e.className = p.atrasada || p.prazo < 10 ? 'bad' : 'neu'; } }
+    { const e = $('h-gas'), g = run.gas && gasLigada() ? run.gas : null; e.hidden = !g; if (g) { e.firstElementChild.style.width = (g.v * 100).toFixed(1) + '%'; e.className = g.v < GAS.reserva && !g.enchendo ? 'pouca' : ''; } if (run.gas) { const t = g && g.enchendo ? 'Abastecendo' : run.W.stage.name, s = $('h-ss'); if (s.textContent !== t) s.textContent = t; } }
     // o nome da rua em que o carro está, embaixo
     { const e = $('h-rua'), t = run.state === 'run' && run.rua ? run.rua : ''; if (e.textContent !== t) e.textContent = t; e.hidden = !t; }
     // polícia atrás: quem é, e se a sirene já está ligada
@@ -563,6 +618,7 @@ const UI = (() => {
       const racing = G.state === 'race';
       if (k && (racing || G.state === 'paused')) { keys[k] = true; e.preventDefault(); if (touchMode && racing) { /* keyboard on a touch laptop: keep pads */ } }
       if (e.repeat) return;
+      if (e.code === 'KeyM' && racing) { abreMapa(); return; }
       if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) pause(); else if (G.state === 'paused' && screen === 'pause') resume(); else if (screen && screen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
       else if (e.code === 'KeyR' && racing) { resetCar(G.run, 0); toast('Carro recolocado'); }
       else if (e.code === 'KeyC' && racing) { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Câmera suave', tight: 'Câmera colada', fixed: 'Câmera fixa' })[set().cam]); }
@@ -572,6 +628,7 @@ const UI = (() => {
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in tb) tb[k] = 0; soltaJoy(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race') pause(); Audio2.suspend(true); } else Audio2.suspend(false); });
     $('ui').addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) act(el.dataset.a, el.dataset.v, el); });
+    $('h-map').addEventListener('click', () => { Audio2.init(); abreMapa(); });
     $('h-pause').addEventListener('click', () => { Audio2.init(); pause(); });
     $('h-reset').addEventListener('click', () => { if (G.state === 'race') { resetCar(G.run, 0); toast('Carro recolocado'); } });
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
