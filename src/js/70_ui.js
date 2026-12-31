@@ -4,7 +4,7 @@ const UI = (() => {
   const $ = (id) => document.getElementById(id);
   const U = {};
   let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, selChar = '', garageFrom = 'title', settingsFrom = 'title', ang = 0;
-  let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, setaT = 0, setaK = '', setaV = '', setaN = 0, lastStage = null, confirmReset = false, quadroAtual = null;
+  let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, setaT = 0, setaK = '', setaV = '', setaN = 0, lastStage = null, confirmReset = false, quadroAtual = null, ajudaFase = '';
   const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
   const JOY = { raio: 56, morta: 0.1, borda: 6, minimo: 14 }; // joystick: curso em px até o máximo e zona morta (fração do curso)
   const joy = { id: null, x: 0, esq: 0, v: 0 }; // o dedo que dirige, onde ele encostou, o curso para a esquerda e o valor de -1 a 1
@@ -45,7 +45,7 @@ const UI = (() => {
     // na fase aberta o mapa é maior, mas nunca toma mais que 44% da largura ou 34% da altura da tela (celular)
     const S = st.aberto ? Math.max(96, Math.min(MAPA_AB[set().mapa] || 164, Math.round(innerWidth * 0.44), Math.round(innerHeight * 0.34))) : MAPA_PX[set().mapa] || 132, cv = $('h-map');
     cv.width = cv.height = S; cv.style.width = cv.style.height = S + 'px';
-    $('hud').classList.toggle('aberto', !!st.aberto); $('hud').style.setProperty('--ms', S + 'px');
+    $('hud').classList.toggle('aberto', !!st.aberto); (st.aberto ? $('hud') : $('h-avisos')).appendChild($('h-rota')); $('hud').style.setProperty('--ms', S + 'px');
     if (st.aberto) { if (!mapBase || !mapBase.caixa || mapBase.fase !== st.id) { mapBase = baseMissao(st); mapBase.fase = st.id; } }
     else { mapBase = makeCanvas(S, S); mapBase.info = drawMini(mapBase, st, 8, 2); }
     mapT = 0;
@@ -197,7 +197,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Modo livre</b><span>Ligado, você roda por onde quiser e uma seta mostra o trajeto. Desligado, sair do trajeto recoloca o carro na pista</span></div>' + seg('livre', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Ritmo do jogo</b><span>Deixa a corrida mais devagar, para quem achar rápido demais. O relógio desacelera junto</span></div>' + seg('pace', [[1, 'Normal'], [0.85, 'Calmo'], [0.7, 'Lento']]) + '</div>' +
         '<div class="panel opt"><div><b>Acelerar sozinho</b><span>O carro anda para a frente por conta própria. Você vira e freia</span></div><div class="seg">' + [[1, 'Ligado'], [0, 'Desligado']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
-        '<div class="panel opt"><div><b>Virar no celular</b><span>Joystick: encoste o polegar à esquerda e arraste para o lado. Botões: duas setas fixas</span></div>' + seg('volante', [['joy', 'Joystick'], ['botoes', 'Botões']]) + '</div>' +
+        '<div class="panel opt"><div><b>Modo de controle</b><span>No celular. Normal: duas setas para virar. Leão: joystick, encoste o polegar embaixo à esquerda e arraste para o lado</span></div>' + seg('modo', [['normal', 'Normal'], ['leao', 'Leão']]) + '</div>' +
         '<div class="panel opt"><div><b>Seta de direção</b><span>Na fase aberta, mostra no alto da tela para que lado virar na próxima esquina</span></div>' + seg('seta', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Tamanho do mapa</b><span>O mapa do canto da tela. Na fase aberta ele mostra as ruas em volta e o caminho sugerido</span></div>' + seg('mapa', [[1, 'Pequeno'], [2, 'Médio'], [3, 'Grande']]) + '</div>' +
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
@@ -209,9 +209,11 @@ const UI = (() => {
         '<p class="note" style="padding:6px 14px">O progresso é salvo neste navegador depois de cada especial' + (Save.cloud && Save.cloud.on ? ', e na sua conta do Claude, para continuar em outros aparelhos.' : '.') + '</p></div></div></section>';
     },
     help(stageId) {
+      ajudaFase = stageId;
+      const modo = (v, nome, txt) => { const on = (set().modo === 'leao') === (v === 'leao'); return '<button data-a="modo" data-v="' + v + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '"><b>' + nome + '</b><span>' + txt + '</span></button>'; };
       const auto = set().auto == null ? touchMode : !!set().auto;
       return '<section class="screen"><div class="panel dlg"><h2>Como dirigir</h2>' +
-        (touchMode ? '<div class="keys"><kbd>Lado esquerdo</kbd><span>' + (set().volante === 'joy' ? 'Direção. Encoste o polegar na metade de baixo e arraste para o lado: quanto mais longe, mais vira' : 'Direção. Deslize o polegar entre as duas setas') + '</span><kbd>Freio</kbd><span>Reduz. Parado, segure para dar ré</span><kbd>Freio de mão</kbd><span>Solta a traseira nas curvas fechadas</span>' + (auto ? '<kbd>Acelerador</kbd><span>O carro acelera sozinho. Mude isso em Ajustes</span>' : '<kbd>Acelerador</kbd><span>Acelera</span>') + '</div>'
+        (touchMode ? '<p>Escolha como virar. Dá para trocar depois em Ajustes.</p><div class="modos">' + modo('normal', 'Modo Normal', 'Duas setas na tela') + modo('leao', 'Modo Leão', 'Joystick que segue o polegar') + '</div><div class="keys"><kbd>Lado esquerdo</kbd><span>' + (set().modo === 'leao' ? 'Direção. Encoste o polegar na metade de baixo e arraste para o lado: quanto mais longe, mais vira' : 'Direção. Deslize o polegar entre as duas setas') + '</span><kbd>Freio</kbd><span>Reduz. Parado, segure para dar ré</span><kbd>Freio de mão</kbd><span>Solta a traseira nas curvas fechadas</span>' + (auto ? '<kbd>Acelerador</kbd><span>O carro acelera sozinho. Mude isso em Ajustes</span>' : '<kbd>Acelerador</kbd><span>Acelera</span>') + '</div>'
           : '<div class="keys"><kbd>Setas / WASD</kbd><span>Direção, acelerar, frear e dar ré</span><kbd>Espaço</kbd><span>Freio de mão, para as curvas fechadas</span><kbd>R</kbd><span>Recoloca o carro na pista</span><kbd>C</kbd><span>Troca a câmera</span><kbd>Esc</kbd><span>Pausa</span></div><p>Controle de videogame também funciona.</p>') +
         '<p>Os cartões no alto são as notas do copiloto. O número diz o quanto a curva é fechada: 1 é um grampo, 6 é quase reta.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Vai</button></div></section>';
     },
@@ -220,7 +222,7 @@ const UI = (() => {
       return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + numFase(st) + ' ' + st.name + '</span><h2>Pausa</h2><button class="btn go" data-a="resume">Continuar</button><button class="btn" data-a="restart">Recomeçar ' + (st.aberto ? 'a missão' : 'a especial') + '</button><button class="btn" data-a="settings" data-v="pause">Ajustes</button><button class="btn" data-a="quit">Sair ' + (st.aberto ? 'da missão' : 'da especial') + '</button></div></section>';
     },
     quadro(o) {
-      return '<section class="screen"><div class="panel dlg"><div class="qtop">' + (o.retrato ? '<canvas width="32" height="32" data-port="' + o.retrato + '"></canvas>' : '') + '<div>' + (o.selo ? '<span class="pix" style="color:var(--hot)">' + o.selo + '</span>' : '') + '<h2>' + o.titulo + '</h2></div></div><p>' + o.texto + '</p>' +
+      return '<section class="screen"><div class="panel dlg quadro"><div class="qtop">' + (o.retrato ? '<canvas width="32" height="32" data-port="' + o.retrato + '"></canvas>' : '') + '<div>' + (o.selo ? '<span class="pix" style="color:var(--hot)">' + o.selo + '</span>' : '') + '<h2>' + o.titulo + '</h2></div></div><p>' + o.texto + '</p>' +
         o.botoes.map((b, i) => '<button class="btn' + (i ? '' : ' go') + '" data-a="q" data-v="' + i + '">' + b[0] + '</button>').join('') + '</div></section>';
     },
     missao(o) {
@@ -262,8 +264,7 @@ const UI = (() => {
   }
 
   // ----- actions -----
-  const usaJoy = () => touchMode && set().volante === 'joy';
-  const faltaAjuda = () => !Save.d.seen.help || (usaJoy() && !Save.d.seen.joy); // quem já jogava com os botões vê a ajuda mais uma vez
+  const faltaAjuda = () => !Save.d.seen.help || (touchMode && !Save.d.seen.modo); // no celular, quem já jogava também passa uma vez pela escolha do modo
   function act(a, v, el) {
     Audio2.init();
     switch (a) {
@@ -298,7 +299,8 @@ const UI = (() => {
       case 'erase': Save.reset(); confirmReset = false; applySettings(); show('title'); toast('Progresso apagado'); break;
       case 'full': try { if (document.fullscreenElement) document.exitFullscreen(); else $('stage').requestFullscreen().catch(() => toast('Tela cheia não está disponível aqui')); } catch (e) { toast('Tela cheia não está disponível aqui'); } break;
       case 'drive': Audio2.click(); if (faltaAjuda()) show('help', v); else startStage(v); break;
-      case 'go': Save.d.seen.help = 1; if (usaJoy()) Save.d.seen.joy = 1; Save.store(); startStage(v); break;
+      case 'modo': Audio2.click(); set().modo = v; Save.store(); applySettings(); show('help', ajudaFase); break;
+      case 'go': Save.d.seen.help = 1; if (touchMode) Save.d.seen.modo = 1; Save.store(); startStage(v); break;
       case 'resume': resume(); break;
       case 'q': { const o = quadroAtual; quadroAtual = null; if (!o) break; Audio2.click(); show(''); G.state = 'race'; G.last = performance.now(); o.botoes[+v][1](); } break;
       case 'pause': if (settingsFrom === 'pause') { show('pause'); } break;
@@ -314,7 +316,7 @@ const UI = (() => {
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
-    $('touch').classList.toggle('joy', s.volante === 'joy');
+    $('touch').classList.toggle('joy', s.modo === 'leao');
     $('touch').hidden = !touchMode;
     $('h-reset').hidden = !touchMode;
     if (lastStage && G.W && !G.attract && G.W.stage === lastStage) montaMapa(lastStage);
@@ -434,7 +436,7 @@ const UI = (() => {
     // o nome da rua em que o carro está, embaixo
     { const e = $('h-rua'), t = run.state === 'run' && run.rua ? run.rua : ''; if (e.textContent !== t) e.textContent = t; e.hidden = !t; }
     // polícia atrás: quem é, e se a sirene já está ligada
-    { const e = $('h-blitz'), v = run.viaturas && run.state === 'run' ? perseguido(run) : null; e.hidden = !v; if (v) { e.textContent = v.sirene ? v.nome + ' atrás de você: não deixe encostar' : v.nome + ' vem aí'; e.className = v.sirene && ((G.time * 3 | 0) & 1) ? 'b' : ''; } }
+    { const e = $('h-blitz'), v = run.viaturas && run.state === 'run' ? perseguido(run) : null; e.hidden = !v; $('hud').classList.toggle('blitz', !!v); if (v) { e.textContent = v.sirene ? v.nome + ' atrás de você: não deixe encostar' : v.nome + ' vem aí'; e.className = v.sirene && ((G.time * 3 | 0) & 1) ? 'b' : ''; } }
     // surface call-outs
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
     if (surfT > 0) { surfT -= dt; if (surfT <= 0) $('h-surf').hidden = true; }
