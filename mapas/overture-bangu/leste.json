@@ -1,0 +1,1134 @@
+{
+ "fonte": "Overture Maps Foundation, versão 2026-12-16.0. Lugares: CDLA-Permissive-2.0 (Meta e outros).",
+ "criterio": "Lado leste do Bangu livre. O mesmo critério de bairro.json: confiança de 0,77 para cima, ponto junto da rua do endereço, e só comércios, igrejas, escolas, saúde, praças e serviços abertos ao público. Rua Nice e Rua Bilbao: nenhum lugar passou no critério (na Nice há um só registro, com confiança 0,21; na Bilbao, nenhum). A Igreja Adventista da esquina com a Nice já está em lugares.json ou bairro.json.",
+ "lugares": [
+  {
+   "nome": "C. M. Vila União da Paz",
+   "tipo": "escola",
+   "lat": -22.863439,
+   "lon": -43.457954,
+   "fonte": "overture:75e61510-67e3-45d4-8ef8-406fd9e82576",
+   "confianca": 0.82
+  },
+  {
+   "nome": "Barbearia DVD do Corte",
+   "tipo": "loja3",
+   "lat": -22.863595,
+   "lon": -43.454931,
+   "fonte": "overture:aaed2271-97a7-4960-bf08-2c90444420af",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Bar da Beth",
+   "tipo": "loja1",
+   "lat": -22.867878,
+   "lon": -43.455987,
+   "fonte": "overture:3e5476b4-5b64-46db-88a6-67805329d6c3",
+   "confianca": 0.78
+  },
+  {
+   "nome": "AD Cancela Preta",
+   "tipo": "templo",
+   "lat": -22.859614,
+   "lon": -43.450625,
+   "fonte": "overture:1b75e14b-5430-42c0-bec0-76efc3d9fea1",
+   "confianca": 0.95
+  },
+  {
+   "nome": "GT Pneus",
+   "tipo": "loja3",
+   "lat": -22.861849,
+   "lon": -43.449112,
+   "fonte": "overture:f7da9583-b72c-4106-ba77-e474333d91e5",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Adonai Atacadista",
+   "tipo": "loja0",
+   "lat": -22.860185,
+   "lon": -43.45215,
+   "fonte": "overture:0a385b90-f52f-4fcc-9a16-01fc8f28a0c8",
+   "confianca": 0.87
+  },
+  {
+   "nome": "Ferrotelhas",
+   "tipo": "loja4",
+   "lat": -22.860797,
+   "lon": -43.455902,
+   "fonte": "overture:c07d4081-2b2a-413f-aba7-e807c62757e1",
+   "confianca": 0.87
+  },
+  {
+   "nome": "Splash Piscinas",
+   "tipo": "loja2",
+   "lat": -22.860387,
+   "lon": -43.457008,
+   "fonte": "overture:3f5d342d-a5ea-4c7b-ac15-88736d7664b7",
+   "confianca": 0.9
+  },
+  {
+   "nome": "Alip's",
+   "tipo": "loja5",
+   "lat": -22.85986,
+   "lon": -43.460052,
+   "fonte": "overture:ff26211d-4625-47fe-a3be-7bcce26b9213",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Brasil Cadeiras",
+   "tipo": "loja1",
+   "lat": -22.859955,
+   "lon": -43.460628,
+   "fonte": "overture:f1d6a36e-a9b5-460c-be4c-ac9c2881b5f1",
+   "confianca": 0.87
+  },
+  {
+   "nome": "Barril da Brasil",
+   "tipo": "loja1",
+   "lat": -22.859439,
+   "lon": -43.457046,
+   "fonte": "overture:aceb816d-c3a4-4d08-9ce1-117ba084496c",
+   "confianca": 1.0
+  },
+  {
+   "nome": "Auto Elétrica Mourão",
+   "tipo": "loja3",
+   "lat": -22.872262,
+   "lon": -43.458369,
+   "fonte": "overture:aec7bb9f-d6d4-462d-8f83-7f7dfaa04243",
+   "confianca": 0.86
+  },
+  {
+   "nome": "Centro Espírita Pedro de Alcântara",
+   "tipo": "templo",
+   "lat": -22.873766,
+   "lon": -43.46069,
+   "fonte": "overture:fadf2a54-c73f-4b22-9e12-9290a5760c2d",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Lecimar's Coiffeur",
+   "tipo": "loja5",
+   "lat": -22.874688,
+   "lon": -43.461959,
+   "fonte": "overture:37abba9a-e895-4890-86c6-5ad384191bad",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Armazém Rainho",
+   "tipo": "loja0",
+   "lat": -22.87402,
+   "lon": -43.46166,
+   "fonte": "overture:9b48ca8b-f501-4c04-b478-6639d47edaa7",
+   "confianca": 0.8
+  },
+  {
+   "nome": "Policlínica Guilherme da Silveira",
+   "tipo": "saude",
+   "lat": -22.870542,
+   "lon": -43.456871,
+   "fonte": "overture:d197549c-a5bf-46f6-8651-6b0f0d167ca1",
+   "confianca": 0.94
+  },
+  {
+   "nome": "Império da Brasil",
+   "tipo": "loja0",
+   "lat": -22.860602,
+   "lon": -43.450267,
+   "fonte": "overture:a9c2c96a-68c6-4bb9-a864-eda2d1cca93f",
+   "confianca": 0.89
+  },
+  {
+   "nome": "JB Barbershop",
+   "tipo": "loja3",
+   "lat": -22.859645,
+   "lon": -43.450453,
+   "fonte": "overture:a595c658-769b-4aa5-b24c-b899b3adee3d",
+   "confianca": 0.9
+  },
+  {
+   "nome": "BARzinho",
+   "tipo": "loja1",
+   "lat": -22.859355,
+   "lon": -43.450462,
+   "fonte": "overture:90c7d4b6-37bd-4bf6-b037-f51bc2c0cc80",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Capela Santa Joana de Lestonac",
+   "tipo": "igreja",
+   "lat": -22.860056,
+   "lon": -43.450597,
+   "fonte": "overture:66573b27-ca5f-4d40-82a8-6a97184a30d0",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Autocenter Cancela Preta",
+   "tipo": "loja3",
+   "lat": -22.859403,
+   "lon": -43.453374,
+   "fonte": "overture:4aa6f32c-e6b1-47d8-8063-20b90cf4a74e",
+   "confianca": 0.89
+  },
+  {
+   "nome": "Princesa Auto Peças",
+   "tipo": "loja4",
+   "lat": -22.862174,
+   "lon": -43.451895,
+   "fonte": "overture:8ebd5486-4c98-4085-8256-164d474bc053",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Posto Shell",
+   "tipo": "posto",
+   "lat": -22.861515,
+   "lon": -43.452064,
+   "fonte": "overture:8d3bcafb-265e-46d2-b8ae-5b7a85472fd3",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Comunidade Cristã Apostólica",
+   "tipo": "templo",
+   "lat": -22.862733,
+   "lon": -43.451508,
+   "fonte": "overture:280f13f7-3fbe-4c3f-a3f9-acd8a036f5e2",
+   "confianca": 0.91
+  },
+  {
+   "nome": "Loja da Dindinha",
+   "tipo": "loja5",
+   "lat": -22.862874,
+   "lon": -43.45159,
+   "fonte": "overture:665b3f0b-0fd3-4dc5-a93d-1e6038191917",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Salão de Festas Lumar",
+   "tipo": "loja5",
+   "lat": -22.862782,
+   "lon": -43.451187,
+   "fonte": "overture:5875fb9c-e6e7-469f-a5e1-e0d7e2c5edf5",
+   "confianca": 0.89
+  },
+  {
+   "nome": "Kadosh GNV",
+   "tipo": "loja4",
+   "lat": -22.862396,
+   "lon": -43.451923,
+   "fonte": "overture:104bb437-2882-4c03-a9ea-fd0b2db1c264",
+   "confianca": 0.87
+  },
+  {
+   "nome": "Ellegancy Car's",
+   "tipo": "loja3",
+   "lat": -22.86214,
+   "lon": -43.452682,
+   "fonte": "overture:fb5afcd7-869f-402b-be80-1d716ff28dd4",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Ministério Projeto Plenitude",
+   "tipo": "templo",
+   "lat": -22.862086,
+   "lon": -43.453945,
+   "fonte": "overture:aacb15d1-2d65-491c-a4af-eda38f5e2716",
+   "confianca": 1.0
+  },
+  {
+   "nome": "Assembleia de Deus Vale de Bênção",
+   "tipo": "templo",
+   "lat": -22.862553,
+   "lon": -43.456083,
+   "fonte": "overture:1a98552f-9370-4459-9526-f4ed7d69f114",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Igreja Metodista Ortodoxa",
+   "tipo": "igreja",
+   "lat": -22.862438,
+   "lon": -43.456422,
+   "fonte": "overture:bdb79837-3fef-446b-96a0-3b99905218c5",
+   "confianca": 0.88
+  },
+  {
+   "nome": "Igreja da Restituição em Cristo",
+   "tipo": "templo",
+   "lat": -22.862329,
+   "lon": -43.457835,
+   "fonte": "overture:58680bbc-c333-49ae-93b7-139aaa9d95a8",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Prontocar",
+   "tipo": "loja3",
+   "lat": -22.862189,
+   "lon": -43.459051,
+   "fonte": "overture:3d4433e1-b737-4e37-bab5-82b36f5bb7a1",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Gráfica Impresso Real",
+   "tipo": "loja4",
+   "lat": -22.862133,
+   "lon": -43.45915,
+   "fonte": "overture:0e5a5493-f5d4-4c70-a2a0-de490ac71480",
+   "confianca": 0.82
+  },
+  {
+   "nome": "Ki Sabor Salgaderia",
+   "tipo": "loja1",
+   "lat": -22.860561,
+   "lon": -43.450587,
+   "fonte": "overture:0f2c9c96-d787-4498-981f-47d3add44cee",
+   "confianca": 0.95
+  },
+  {
+   "nome": "E. M. José Piquet Carneiro",
+   "tipo": "escola",
+   "lat": -22.863006,
+   "lon": -43.45533,
+   "fonte": "overture:2c5bf235-403a-4301-8707-89e8dd1f804c",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Oxentchê",
+   "tipo": "loja0",
+   "lat": -22.863015,
+   "lon": -43.455533,
+   "fonte": "overture:0e98a382-1259-489d-823f-b03ef27024ce",
+   "confianca": 0.89
+  },
+  {
+   "nome": "Academia Body Fit",
+   "tipo": "loja3",
+   "lat": -22.866287,
+   "lon": -43.455019,
+   "fonte": "overture:a7f96fe5-2d0c-43ef-8ada-781f7cc70a9f",
+   "confianca": 0.85
+  },
+  {
+   "nome": "1ª Igreja Batista na Cancela Preta",
+   "tipo": "igreja",
+   "lat": -22.862315,
+   "lon": -43.451653,
+   "fonte": "overture:e6cdd677-b3bc-4a5b-9937-dce87fe28fdb",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Forte Bangu Construção",
+   "tipo": "loja1",
+   "lat": -22.859395,
+   "lon": -43.45302,
+   "fonte": "overture:c20e70d1-c346-435a-b8fd-dcebeb5fdbde",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Creche Gente Inocente II",
+   "tipo": "escola",
+   "lat": -22.862207,
+   "lon": -43.454595,
+   "fonte": "overture:2a27298f-2e35-4042-ae3f-f31da133250b",
+   "confianca": 0.89
+  },
+  {
+   "nome": "C. E. Gutemberg",
+   "tipo": "escola",
+   "lat": -22.862317,
+   "lon": -43.456541,
+   "fonte": "overture:92f4681c-3049-4ff0-8460-c91f0ac0934b",
+   "confianca": 0.87
+  },
+  {
+   "nome": "Sabor Sem Limites",
+   "tipo": "loja0",
+   "lat": -22.874553,
+   "lon": -43.456517,
+   "fonte": "overture:062e4648-8c00-436c-acc5-e1e75fc39f83",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Praça Guilherme da Silveira",
+   "tipo": "praca",
+   "lat": -22.874606,
+   "lon": -43.456535,
+   "fonte": "overture:ae211771-d66d-4049-acd2-8397366a9837",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Lanchonete Altas Horas",
+   "tipo": "loja1",
+   "lat": -22.866654,
+   "lon": -43.453976,
+   "fonte": "overture:fb1b0a88-5a5d-499e-a54d-fc7f5c58ecf5",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Universo das Pizzas",
+   "tipo": "loja0",
+   "lat": -22.871029,
+   "lon": -43.461334,
+   "fonte": "overture:aaa8fd05-1e52-47e3-a1ad-b9ca97d184c1",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Tchetchelo's Bar",
+   "tipo": "loja1",
+   "lat": -22.871696,
+   "lon": -43.455183,
+   "fonte": "overture:557e829b-8a21-4775-a59e-2e893d12ef5a",
+   "confianca": 0.9
+  },
+  {
+   "nome": "IEMFAV",
+   "tipo": "templo",
+   "lat": -22.86447,
+   "lon": -43.454947,
+   "fonte": "overture:67029582-4ad5-4d5b-8df2-a8d9745e9a84",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Igreja Batista Vida e Esperança",
+   "tipo": "igreja",
+   "lat": -22.864881,
+   "lon": -43.456598,
+   "fonte": "overture:677fface-6327-40f7-9167-f7a7b2396170",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Pizzaria Bela Flôr",
+   "tipo": "loja0",
+   "lat": -22.870418,
+   "lon": -43.460236,
+   "fonte": "overture:0dd4ec74-006c-4a62-8a91-756999c0d847",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Education Center Salles Freitas",
+   "tipo": "escola",
+   "lat": -22.872455,
+   "lon": -43.4604,
+   "fonte": "overture:6e33cb21-2c02-430e-a7e5-274577b5b77a",
+   "confianca": 0.99
+  },
+  {
+   "nome": "8ª Coordenadoria de Educação",
+   "tipo": "publico",
+   "lat": -22.87186,
+   "lon": -43.459516,
+   "fonte": "overture:cc010f0e-0d79-4ff8-a2c5-bdd293589ee3",
+   "confianca": 0.87
+  },
+  {
+   "nome": "E. M. Anna Amélia",
+   "tipo": "escola",
+   "lat": -22.87206,
+   "lon": -43.459835,
+   "fonte": "overture:08ea319e-346c-4880-af2a-0d304992eec8",
+   "confianca": 0.79
+  },
+  {
+   "nome": "Açaí do Mineiro",
+   "tipo": "loja5",
+   "lat": -22.870073,
+   "lon": -43.461068,
+   "fonte": "overture:5121a90e-b235-4c4e-a77a-d63291c3eb26",
+   "confianca": 0.89
+  },
+  {
+   "nome": "Curto Circuito Moto Grupo",
+   "tipo": "loja3",
+   "lat": -22.868829,
+   "lon": -43.462132,
+   "fonte": "overture:82d915c9-6e98-435a-ae46-c2596ad4af9f",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Creche Tia Elza",
+   "tipo": "escola",
+   "lat": -22.867439,
+   "lon": -43.454386,
+   "fonte": "overture:2dfa0b85-7635-4e0b-9cd7-7e8b3efd53e8",
+   "confianca": 0.87
+  },
+  {
+   "nome": "Instituto Gerando Sonhos",
+   "tipo": "publico",
+   "lat": -22.869095,
+   "lon": -43.456585,
+   "fonte": "overture:e07a6974-1485-4339-ba46-a3e15a3ca600",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Os Impossíveis",
+   "tipo": "loja3",
+   "lat": -22.874983,
+   "lon": -43.457455,
+   "fonte": "overture:10010b71-d485-4e8d-90bd-9cb6f28449b3",
+   "confianca": 0.96
+  },
+  {
+   "nome": "Borracharia Dupê",
+   "tipo": "loja4",
+   "lat": -22.874969,
+   "lon": -43.45757,
+   "fonte": "overture:587a15d2-42cf-4426-94dc-65dacccd3abf",
+   "confianca": 0.96
+  },
+  {
+   "nome": "Centro Cultural Pedro II",
+   "tipo": "escola",
+   "lat": -22.875036,
+   "lon": -43.458229,
+   "fonte": "overture:6e50712d-2e0e-4518-9720-ff0daade5dbb",
+   "confianca": 0.96
+  },
+  {
+   "nome": "Lanches Velloss 24h",
+   "tipo": "loja0",
+   "lat": -22.874901,
+   "lon": -43.455519,
+   "fonte": "overture:bba6f6fe-0bf8-4b6a-9c3a-90d8582f077e",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Templários Bar",
+   "tipo": "loja1",
+   "lat": -22.874911,
+   "lon": -43.455719,
+   "fonte": "overture:f07a8613-3b88-49f5-8f24-5ab82ed83700",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Oficina Land Oeste",
+   "tipo": "loja4",
+   "lat": -22.860342,
+   "lon": -43.459455,
+   "fonte": "overture:4bb5333f-2af9-486a-9bf5-1e6ad167cb2f",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Igreja Quadrangular",
+   "tipo": "igreja",
+   "lat": -22.860829,
+   "lon": -43.459595,
+   "fonte": "overture:e3165940-907b-486f-ac51-c25c5c0be0ce",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Hospital Veterinário Ponto Cão",
+   "tipo": "loja2",
+   "lat": -22.873154,
+   "lon": -43.462466,
+   "fonte": "overture:996a4a26-6f38-49cc-9293-7efa0acb2b6a",
+   "confianca": 1.0
+  },
+  {
+   "nome": "Academia Inglesa",
+   "tipo": "escola",
+   "lat": -22.872935,
+   "lon": -43.462231,
+   "fonte": "overture:742baa07-eafd-4a0e-927f-a15d375f9c07",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Tubarão Malhas",
+   "tipo": "loja4",
+   "lat": -22.87446,
+   "lon": -43.462402,
+   "fonte": "overture:934c0fe2-decc-48ee-ad67-a5bf998a0a01",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Líder Pet",
+   "tipo": "loja2",
+   "lat": -22.874431,
+   "lon": -43.462286,
+   "fonte": "overture:e8e54f10-bfa8-4013-8def-4d72400d06e0",
+   "confianca": 0.96
+  },
+  {
+   "nome": "DK Mobilidade",
+   "tipo": "loja2",
+   "lat": -22.871283,
+   "lon": -43.461106,
+   "fonte": "overture:70f4f0e9-ea8f-4f50-9bee-ed2f7fb57f3d",
+   "confianca": 0.89
+  },
+  {
+   "nome": "Autoescola Salgadinho",
+   "tipo": "loja4",
+   "lat": -22.871283,
+   "lon": -43.461434,
+   "fonte": "overture:95735eb8-dde8-43c4-a347-7df776edf835",
+   "confianca": 0.87
+  },
+  {
+   "nome": "Bravu's Barbearia",
+   "tipo": "loja3",
+   "lat": -22.871171,
+   "lon": -43.460682,
+   "fonte": "overture:a0ad008e-6135-4338-b734-e18443c275ee",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Drogarias Super Mais",
+   "tipo": "loja0",
+   "lat": -22.871123,
+   "lon": -43.461415,
+   "fonte": "overture:b6875156-6e48-4741-83cf-473e6f663106",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Barbearia Alpha 21",
+   "tipo": "loja3",
+   "lat": -22.871333,
+   "lon": -43.454903,
+   "fonte": "overture:592624b2-4a52-4b93-845b-cd90110e3e22",
+   "confianca": 0.93
+  },
+  {
+   "nome": "Frango Chic",
+   "tipo": "loja0",
+   "lat": -22.87156,
+   "lon": -43.455019,
+   "fonte": "overture:1f1eb882-9434-45ff-bb18-371f5b964eef",
+   "confianca": 1.0
+  },
+  {
+   "nome": "Pão Chic",
+   "tipo": "loja1",
+   "lat": -22.87161,
+   "lon": -43.455366,
+   "fonte": "overture:d81cddb9-25fa-4afb-aebb-29ebd4a838fe",
+   "confianca": 1.0
+  },
+  {
+   "nome": "UPA Bangu",
+   "tipo": "upa",
+   "lat": -22.871407,
+   "lon": -43.45977,
+   "fonte": "overture:1c34f4c6-2059-455b-9728-0a644d733088",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Gato Preto Beer Gourmet",
+   "tipo": "loja3",
+   "lat": -22.866594,
+   "lon": -43.455758,
+   "fonte": "overture:2928b249-a33e-4841-bb36-56e449327ad7",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Igreja Missionária Ministério Fé",
+   "tipo": "templo",
+   "lat": -22.866389,
+   "lon": -43.455783,
+   "fonte": "overture:a7e8411e-e170-4975-920e-65431846265b",
+   "confianca": 0.97
+  },
+  {
+   "nome": "EDI Vanuzia Bastos",
+   "tipo": "escola",
+   "lat": -22.860506,
+   "lon": -43.446555,
+   "fonte": "overture:a9470a28-6f4f-4521-8b0d-3c4801747fb4",
+   "confianca": 0.9
+  },
+  {
+   "nome": "Academia i9Fit",
+   "tipo": "loja3",
+   "lat": -22.874019,
+   "lon": -43.457415,
+   "fonte": "overture:7520f13b-bc56-41c5-ba4c-80c01e7b112e",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Os Intocáveis",
+   "tipo": "loja0",
+   "lat": -22.873777,
+   "lon": -43.457418,
+   "fonte": "overture:0795974c-ef4a-4281-bf2a-103b4f011111",
+   "confianca": 0.93
+  },
+  {
+   "nome": "Casa de Festas Mesopotâmia",
+   "tipo": "loja5",
+   "lat": -22.874683,
+   "lon": -43.457406,
+   "fonte": "overture:ae5878e0-e089-4abb-b607-0b92a4ed358d",
+   "confianca": 1.0
+  },
+  {
+   "nome": "Peixe Frito da Praça",
+   "tipo": "loja2",
+   "lat": -22.874437,
+   "lon": -43.457468,
+   "fonte": "overture:d8a4b081-f8b8-4916-929b-d25f5f080461",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Ilê Asé Thaueji Omi",
+   "tipo": "templo",
+   "lat": -22.865762,
+   "lon": -43.45933,
+   "fonte": "overture:7368f141-716e-4799-a30a-0a4a99493e27",
+   "confianca": 0.95
+  },
+  {
+   "nome": "Point Gourmet",
+   "tipo": "loja0",
+   "lat": -22.869247,
+   "lon": -43.454267,
+   "fonte": "overture:48330889-cc6d-492e-adf0-1792b137153e",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Suburbanos Fast Food",
+   "tipo": "loja0",
+   "lat": -22.867485,
+   "lon": -43.460557,
+   "fonte": "overture:b0625651-552c-4fa2-8222-e31fcfcebb19",
+   "confianca": 0.94
+  },
+  {
+   "nome": "AD Padre Miguel",
+   "tipo": "templo",
+   "lat": -22.867537,
+   "lon": -43.459314,
+   "fonte": "overture:de4801af-3a5a-4ec6-9a85-82964295537c",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Ministério Vida Plena",
+   "tipo": "templo",
+   "lat": -22.865396,
+   "lon": -43.455236,
+   "fonte": "overture:15a3f5bb-859d-4b33-9f2e-13c1eac9ae67",
+   "confianca": 0.96
+  },
+  {
+   "nome": "Igreja do Nazareno",
+   "tipo": "templo",
+   "lat": -22.868165,
+   "lon": -43.459124,
+   "fonte": "overture:56b2bdab-6a5b-4c85-a74d-87a341a19111",
+   "confianca": 0.96
+  },
+  {
+   "nome": "ADCEPAM",
+   "tipo": "templo",
+   "lat": -22.864325,
+   "lon": -43.455567,
+   "fonte": "overture:eeea4a1a-3e15-464f-96ca-ffb42a529e03",
+   "confianca": 0.95
+  },
+  {
+   "nome": "C. E. Monsenhor Miguel Mochon",
+   "tipo": "escola",
+   "lat": -22.867185,
+   "lon": -43.456412,
+   "fonte": "overture:be37d607-bfac-4bee-819a-8243065c5512",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Paróquia Cristo Ressuscitado",
+   "tipo": "igreja",
+   "lat": -22.868129,
+   "lon": -43.458989,
+   "fonte": "overture:90f94a94-d950-4a3a-8e18-d10a43524669",
+   "confianca": 1.0
+  },
+  {
+   "nome": "GBraotech",
+   "tipo": "loja4",
+   "lat": -22.869231,
+   "lon": -43.454499,
+   "fonte": "overture:b4ddfeb0-cda0-45e0-8040-5b87ba7313f4",
+   "confianca": 0.88
+  },
+  {
+   "nome": "Splinter Tattoo",
+   "tipo": "loja3",
+   "lat": -22.867223,
+   "lon": -43.455906,
+   "fonte": "overture:ea9184f2-9342-4a30-8c7f-77b175e1c6a9",
+   "confianca": 0.97
+  },
+  {
+   "nome": "O Boca Burger",
+   "tipo": "loja0",
+   "lat": -22.867523,
+   "lon": -43.45559,
+   "fonte": "overture:a718f17f-7f9d-42c2-980b-47bd0c1a4baa",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Ministério Renovo em Cristo",
+   "tipo": "templo",
+   "lat": -22.861285,
+   "lon": -43.45554,
+   "fonte": "overture:eca1beec-ead7-4f8b-8174-d271a0b71a1c",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Tintas Neca",
+   "tipo": "loja0",
+   "lat": -22.861168,
+   "lon": -43.455572,
+   "fonte": "overture:314d7755-7390-49cc-b9e2-318299202b9a",
+   "confianca": 1.0
+  },
+  {
+   "nome": "Fortes Centro Automotivo",
+   "tipo": "loja3",
+   "lat": -22.861429,
+   "lon": -43.455673,
+   "fonte": "overture:ccd82729-a0c4-41eb-a0ec-5a41fe6f2ad3",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Mercearia da Cris",
+   "tipo": "loja1",
+   "lat": -22.867844,
+   "lon": -43.455959,
+   "fonte": "overture:db7651c6-5e49-4ca0-9dd8-2cdb1ef03fee",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Quadrangular do Renovo",
+   "tipo": "templo",
+   "lat": -22.874054,
+   "lon": -43.455705,
+   "fonte": "overture:e7ef3c42-f257-45eb-8686-3b21c053e593",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Posto de Saúde Animal Ponto Chic",
+   "tipo": "loja2",
+   "lat": -22.872986,
+   "lon": -43.455751,
+   "fonte": "overture:91324f6c-4629-471d-80e7-8f4386a3a9fe",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Bar do Deda",
+   "tipo": "loja1",
+   "lat": -22.874502,
+   "lon": -43.455768,
+   "fonte": "overture:6fdd9a3e-e084-48e8-bc52-f10df1c4da17",
+   "confianca": 0.94
+  },
+  {
+   "nome": "278 Lubrificantes",
+   "tipo": "loja4",
+   "lat": -22.873518,
+   "lon": -43.461112,
+   "fonte": "overture:36bf8edd-af70-402a-9d4d-83404d90604a",
+   "confianca": 0.93
+  },
+  {
+   "nome": "Estádio Moça Bonita",
+   "tipo": "estadio",
+   "lat": -22.873209,
+   "lon": -43.456603,
+   "fonte": "overture:efb5d070-d01c-4bc2-aec9-804a3e6dfad4",
+   "confianca": 0.96,
+   "nota": "ponto movido para o portão da R. Sul América, 950"
+  },
+  {
+   "nome": "Mocidade Independente",
+   "tipo": "samba",
+   "lat": -22.860729,
+   "lon": -43.448128,
+   "fonte": "overture:984903dd-81ef-4eec-ae75-35e7234a00d4",
+   "confianca": 0.99
+  },
+  {
+   "nome": "E. M. Euzébio de Queiroz",
+   "tipo": "escola",
+   "lat": -22.862229,
+   "lon": -43.449304,
+   "fonte": "overture:b82f926b-59bb-4882-af4a-64d1089552f4",
+   "confianca": 1.0
+  },
+  {
+   "nome": "E. M. Firmo Costa",
+   "tipo": "escola",
+   "lat": -22.866089,
+   "lon": -43.456612,
+   "fonte": "overture:b78a2003-f961-4cdf-915d-ef2da949dc04",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Jardim Escola Belo Jasmim",
+   "tipo": "escola",
+   "lat": -22.86685,
+   "lon": -43.457247,
+   "fonte": "overture:d60ce11e-a153-491b-a041-630979d6694c",
+   "confianca": 0.93
+  },
+  {
+   "nome": "AD Vila União da Paz",
+   "tipo": "templo",
+   "lat": -22.863018,
+   "lon": -43.458103,
+   "fonte": "overture:06ffe6ee-eb1b-4217-ad9f-6be5378df673",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Ministério Amar",
+   "tipo": "templo",
+   "lat": -22.871238,
+   "lon": -43.461581,
+   "fonte": "overture:ba60019d-8993-4535-8c73-cdcc73424e96",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Bartista",
+   "tipo": "loja1",
+   "lat": -22.872454,
+   "lon": -43.461503,
+   "fonte": "overture:4e35156f-e81b-46c2-bd33-30e507a96bdd",
+   "confianca": 0.94
+  },
+  {
+   "nome": "CCF",
+   "tipo": "templo",
+   "lat": -22.87302,
+   "lon": -43.461431,
+   "fonte": "overture:35164ffa-ce9d-4eca-928e-a0aca9781762",
+   "confianca": 0.95
+  },
+  {
+   "nome": "A Era do Gelo",
+   "tipo": "loja4",
+   "lat": -22.87108,
+   "lon": -43.461505,
+   "fonte": "overture:e994c3e4-99be-4514-8297-680a0e8bcbb4",
+   "confianca": 0.8
+  },
+  {
+   "nome": "Churrasco Chique",
+   "tipo": "loja0",
+   "lat": -22.86826,
+   "lon": -43.456321,
+   "fonte": "overture:f65706e9-ecf7-4b0c-a3dc-3e9e63d2697f",
+   "confianca": 0.93
+  },
+  {
+   "nome": "EDI Edith Marques de Souza",
+   "tipo": "escola",
+   "lat": -22.868113,
+   "lon": -43.456501,
+   "fonte": "overture:ad45147c-fc2c-475c-ba62-cb5192db70d2",
+   "confianca": 0.96
+  },
+  {
+   "nome": "Clínica da Família Fiorello Raymundo",
+   "tipo": "saude",
+   "lat": -22.868136,
+   "lon": -43.456357,
+   "fonte": "overture:f3a1fee7-b238-4a83-afe3-829a665c2b63",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Bar do Geisão",
+   "tipo": "loja1",
+   "lat": -22.863946,
+   "lon": -43.454684,
+   "fonte": "overture:31b64007-572c-4ec7-a626-8a1c94c54529",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Bud Bar",
+   "tipo": "loja3",
+   "lat": -22.866539,
+   "lon": -43.454486,
+   "fonte": "overture:ecf59027-2934-48c5-b28c-2047821fba51",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Briquinho Burger",
+   "tipo": "loja0",
+   "lat": -22.869696,
+   "lon": -43.461336,
+   "fonte": "overture:31509b46-04a0-475b-943b-32d949c7b06e",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Mercadinho Taliba",
+   "tipo": "loja1",
+   "lat": -22.86979,
+   "lon": -43.461126,
+   "fonte": "overture:5d994fe3-a7ef-422c-9bad-fb7ba367a8c7",
+   "confianca": 0.86
+  },
+  {
+   "nome": "Império do Frango",
+   "tipo": "loja0",
+   "lat": -22.874261,
+   "lon": -43.462479,
+   "fonte": "overture:daa3fa72-6fb7-49fc-a7bc-d847c685e668",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Loterias Pinho",
+   "tipo": "loja2",
+   "lat": -22.874262,
+   "lon": -43.462478,
+   "fonte": "overture:5a0b135d-1516-44be-8ce4-0b41ed80b63a",
+   "confianca": 0.91
+  },
+  {
+   "nome": "Clínica Real Ortofisio",
+   "tipo": "saude",
+   "lat": -22.871691,
+   "lon": -43.462286,
+   "fonte": "overture:7730cc50-cfe6-4de4-81d1-a354fc5b4010",
+   "confianca": 1.0
+  },
+  {
+   "nome": "Frutta Bom",
+   "tipo": "loja5",
+   "lat": -22.87131,
+   "lon": -43.46137,
+   "fonte": "overture:f0e9b082-b4ff-4469-8f16-825db0756cdb",
+   "confianca": 0.79
+  },
+  {
+   "nome": "Padaria Mocidade",
+   "tipo": "loja1",
+   "lat": -22.87135,
+   "lon": -43.462535,
+   "fonte": "overture:bd5440bf-cc29-403f-93a9-7f078f472720",
+   "confianca": 0.97
+  },
+  {
+   "nome": "Faetec Bangu",
+   "tipo": "escola",
+   "lat": -22.871272,
+   "lon": -43.456472,
+   "fonte": "overture:ba7715c1-6a8a-4fb3-b022-e7b1c131cb0e",
+   "confianca": 0.96
+  },
+  {
+   "nome": "Padaria Pão Vivo",
+   "tipo": "loja1",
+   "lat": -22.87145,
+   "lon": -43.458392,
+   "fonte": "overture:aa755953-9329-4f55-8073-2c36ed9fd543",
+   "confianca": 0.85
+  },
+  {
+   "nome": "Doceria 4 Amores",
+   "tipo": "loja5",
+   "lat": -22.860937,
+   "lon": -43.458396,
+   "fonte": "overture:7b02c083-5716-4ebb-8e28-846bac2dedef",
+   "confianca": 0.81
+  },
+  {
+   "nome": "Shopping do Açaí",
+   "tipo": "loja5",
+   "lat": -22.87482,
+   "lon": -43.45741,
+   "fonte": "overture:ea753a94-9ac4-4d60-bd75-db64b51c5650",
+   "confianca": 0.94
+  },
+  {
+   "nome": "Spomassas",
+   "tipo": "loja0",
+   "lat": -22.874011,
+   "lon": -43.4575,
+   "fonte": "overture:c000eac8-2e41-4bf8-830a-f0946bbbf06f",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Havenna's Pizzaria",
+   "tipo": "loja0",
+   "lat": -22.871642,
+   "lon": -43.454821,
+   "fonte": "overture:ec7029fa-9ffb-4660-b01f-921b47196976",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Salão de Festas Opção",
+   "tipo": "loja5",
+   "lat": -22.864321,
+   "lon": -43.457336,
+   "fonte": "overture:fde3b2e2-a050-4c91-839f-67ea1873bd45",
+   "confianca": 0.93
+  },
+  {
+   "nome": "Frangú de Bangu",
+   "tipo": "loja0",
+   "lat": -22.87353,
+   "lon": -43.45825,
+   "fonte": "overture:8cadfe9b-bea0-4ff6-9c3b-b15e812007f5",
+   "confianca": 0.77
+  },
+  {
+   "nome": "Sul América Kids",
+   "tipo": "loja5",
+   "lat": -22.8735,
+   "lon": -43.45507,
+   "fonte": "overture:03f8d882-689e-4334-9ca4-d239b70a03e4",
+   "confianca": 0.91
+  },
+  {
+   "nome": "AD Efraim",
+   "tipo": "templo",
+   "lat": -22.865744,
+   "lon": -43.456567,
+   "fonte": "overture:edd78baa-6783-4aa6-8a87-c01bfe9e0771",
+   "confianca": 0.93
+  },
+  {
+   "nome": "Capela N. S. Aparecida e S. João Batista",
+   "tipo": "igreja",
+   "lat": -22.861149,
+   "lon": -43.457873,
+   "fonte": "overture:98ff1f12-ac1c-4d8d-bb09-a5d39f8c9090",
+   "confianca": 0.84
+  },
+  {
+   "nome": "Estação Guilherme da Silveira",
+   "tipo": "estacao",
+   "lat": -22.8752,
+   "lon": -43.456,
+   "fonte": "overture:95a3f3e4-d5c6-48fe-8beb-b2da5e860597",
+   "confianca": 0.96
+  },
+  {
+   "nome": "Praça Santa Joana d'Arc",
+   "tipo": "praca",
+   "lat": -22.860814,
+   "lon": -43.459889,
+   "fonte": "overture:cb95a1a3-9d20-43c2-a902-b9cfd6f64a93",
+   "confianca": 0.81
+  },
+  {
+   "nome": "Praça Jardimirim",
+   "tipo": "praca",
+   "lat": -22.8619,
+   "lon": -43.453717,
+   "fonte": "overture:316903b1-6c9b-4475-9af7-2676d5d71ba3",
+   "confianca": 0.83
+  },
+  {
+   "nome": "Praça dos Salmos",
+   "tipo": "praca",
+   "lat": -22.86685,
+   "lon": -43.453811,
+   "fonte": "overture:5acc27b0-ef06-49af-bc22-0d844a59b6a2",
+   "confianca": 0.84
+  },
+  {
+   "nome": "Nave do Conhecimento",
+   "tipo": "predio",
+   "lat": -22.86883,
+   "lon": -43.45686,
+   "fonte": "osm: planta em leste-mapa.json"
+  }
+ ]
+}

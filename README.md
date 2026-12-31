@@ -27,7 +27,7 @@ src/
   js/12_stack.js     "sprite stacking": fatia o voxel em camadas e pré-renderiza as rotações
   js/13_models.js    cenário em voxel: árvores, pedras, casas, pessoas, animais, bandeiras, por país
   js/20_tracks.js    superfícies (asfalto, cascalho, neve...), linha central da pista, notas do navegador
-  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3); a br4 usa o mapa da br3
+  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3); a br4 usa o mapa da br3; br3_leste é a ampliação da br3
   js/24_missao.js    fase aberta: o mapa inteiro sem trajeto, com um destino (missão)
   js/27_vida.js      lugares com placa, árvores em flor, pombos, pipas, bandeirinhas e trem (usado pela br5)
   js/28_ruas.js      o mesmo enfeite do 27 nas fases br1 a br4, sem mudar nenhum obstáculo
@@ -84,6 +84,8 @@ Corrida comum, a primeira da lista `stages` do Brasil: por isso é a SS1, a do b
 - `aberto: true` liga as regras de `24_missao.js`: superfície pelas ruas do mapa, recolocação na rua mais próxima, chegada por distância ao destino, seta e minimapa com as ruas.
 - O melhor tempo fica em `missoes` dentro do save, separado de `best`. Não há fantasma.
 - Os dados saem de `python3 -I tools/osm2fase.py br3` (a entrada `"tudo": True` leva o recorte inteiro). A largada, os `objetivos` (nome, latitude, longitude) e o `posto` ficam nessa entrada; `posto_antes` diz antes de qual objetivo o posto é obrigatório.
+- O lado leste (Estádio Moça Bonita, UPA Bangu, quadra da Mocidade e 43 km de ruas) fica em `21_geo_br3_leste.js`, gerado por `python3 -I tools/overture2leste.py`, e só a `br3` usa: `geoAmplia` acrescenta e `geoCresce` povoa depois do mapa antigo, com sorteio próprio. Assim as ruas e os obstáculos de antes não mudam, menos o que estava onde agora passa uma rua nova. A `br4` continua com o mapa antigo.
+- Os lugares do leste ficam em `mapas/overture-bangu/leste.json`; ruas, áreas e plantas, em `leste-mapa.json` (`--baixa` refaz esse arquivo). `ZONA`, no script, diz até onde o mapa cresce. Na R. Nice e na R. Bilbao nenhum comércio ou igreja passou no critério, por isso não há placa nova ali.
 - A cada objetivo cumprido abre um quadro com a próxima missão. O minimapa (três tamanhos, em Ajustes) mostra o caminho sugerido, calculado no grafo das ruas (`fazGrafo`, `caminhoPts`).
 - A seta de direção (`25_seta.js`, desenhada por `hudSeta` em `70_ui.js`) fica fixa no alto da tela e diz o que fazer na próxima esquina, do ponto de vista de quem dirige. Vem ligada e pode ser desligada em Ajustes (`set.seta`). As distâncias de aviso estão em `SETA`.
 - O posto (`stepPosto`): parar na zona por 5 s libera e tira as barreiras. Quem rompe a barreira é seguido pela viatura (`stepViatura`), que chega perto e pergunta se a pessoa vai parar. Sim: bronca de 10 s. Não: sirene e perseguição; um toque prende e o objetivo recomeça; ficar a mais de 80 m por 4 s despista. Os números estão em `BLITZ`.

@@ -12,7 +12,7 @@ const RUAS_VIDA = {
 };
 const RUAS_FASE = { br1: { passo: 21, pombos: 130 }, br2: { passo: 21, pombos: 190 }, br3: { passo: 30, pombos: 260 }, br4: { passo: 30, pombos: 260 } };
 // lugares grandes ou só com placa (o prédio ou a praça já está no mapa)
-const SO_PLACA = { predio: 1, praca: 1, estacao: 1 }, PLACA_ORDEM = ['estacao', 'saude', 'publico', 'praca', 'predio', 'igreja', 'escola', 'mercado', 'arena', 'posto', 'portaria', 'templo'];
+const SO_PLACA = { predio: 1, praca: 1, estacao: 1, estadio: 1, samba: 1, upa: 1 }, PLACA_ORDEM = ['estadio', 'samba', 'upa', 'estacao', 'saude', 'publico', 'praca', 'predio', 'igreja', 'escola', 'mercado', 'arena', 'posto', 'portaria', 'templo'];
 
 function montaRuas(W, h) {
   const cfg = RUAS_FASE[W.stage.id]; if (!cfg) return;
@@ -85,7 +85,7 @@ function montaRuas(W, h) {
       const ax = r.pts[i][0], ay = r.pts[i][1], dx = r.pts[i + 1][0] - ax, dy = r.pts[i + 1][1] - ay, L = Math.hypot(dx, dy), ca = dx / L, sa = dy / L;
       let t = resta; for (; t < L; t += passo * (0.7 + rnd() * 0.6) * g.upm) {
         const o = sd * (r.hw + GEO_CALC + 1.4 + 24 * Math.max(0, sd * ca)), x = ax + ca * t - sa * o, y = ay + sa * t + ca * o, e = borda(x, y);
-        if (!e || e.e < GEO_CALC + 0.6 || e.ew < 5 || e.er < 9 || noPredio(x, y, 4) || g.areas.some(a => geoInArea(a, x, y))) continue;
+        if (!e || e.e < GEO_CALC + 0.6 || e.ew < 5 || e.er < 9 || noPredio(x, y, 4) || geoVizinhos(g, x, y).areas.some(a => geoInArea(a, x, y))) continue;
         if (W.track.index.nearest(x, y) >= 0) { trackQuery(W.track, x, y, Q2); if (Q2.i >= 0 && Q2.ad < W.track.w[Q2.i] + GEO_CALC) continue; }
         let livre = true; perto(x, y, 16, i => { if (!casa.has(nomes[W.om[i]]) && !usada.has(i) && Math.hypot(W.ox[i] - x, W.oy[i] - y) < 9) livre = false; });
         if (!livre || ocupado(x, y)) continue;
@@ -143,9 +143,12 @@ function montaRuas(W, h) {
 
 // a rua mais perto e de que lado dela o ponto está (vale também a de pedestres)
 function geoRuaLado(g, x, y) {
+  if (!g.larga || g.largaN !== g.segs.length) { // ruas por célula de 480, com 480 de folga
+    g.larga = new Map(); g.largaN = g.segs.length;
+    for (const s of g.segs) if ((s.kind === 0 || s.kind === 3) && !s.ponte) for (let v = Math.floor((Math.min(s.ay, s.by) - 480) / 480); v <= Math.floor((Math.max(s.ay, s.by) + 480) / 480); v++) for (let u = Math.floor((Math.min(s.ax, s.bx) - 480) / 480); u <= Math.floor((Math.max(s.ax, s.bx) + 480) / 480); u++) { const k = u * 100003 + v, l = g.larga.get(k); if (l) l.push(s); else g.larga.set(k, [s]); }
+  }
   let m = null;
-  for (const s of g.segs) {
-    if ((s.kind !== 0 && s.kind !== 3) || s.ponte) continue;
+  for (const s of g.larga.get(Math.floor(x / 480) * 100003 + Math.floor(y / 480)) || []) {
     if (Math.min(s.ax, s.bx) - 480 > x || Math.max(s.ax, s.bx) + 480 < x || Math.min(s.ay, s.by) - 480 > y || Math.max(s.ay, s.by) + 480 < y) continue;
     let t = ((x - s.ax) * s.dx + (y - s.ay) * s.dy) / s.l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
     const px = s.ax + s.dx * t, py = s.ay + s.dy * t, d = Math.hypot(x - px, y - py) - s.hw;

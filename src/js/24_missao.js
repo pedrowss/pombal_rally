@@ -22,14 +22,18 @@ function preparaMissao(W) {
   const alvos = def.objetivos.map(o => { const r = naRua(o.p); return { x: r.x, y: r.y, nome: o.nome, rua: r.nome }; });
   const pr = def.posto && naRua(def.posto), posto = pr && { x: pr.x, y: pr.y, a: pr.a, ca: Math.cos(pr.a), sa: Math.sin(pr.a), hw: pr.hw, rua: pr.nome, antes: def.postoAntes };
   if (posto) g.lombadas.push({ x: posto.x, y: posto.y, ca: posto.ca, sa: posto.sa, hw: posto.hw }); // faixa amarela e preta no chão, na linha da cancela
-  W.missao = { alvos, posto, grafo: fazGrafo(g), desafios: marcaDesafios(W) };
+  W.missao = { alvos, posto, grafo: null, desafios: marcaDesafios(W) };
   // a largada olha para o lado do caminho; se houver uma esquina a menos de 40 m, olha para o lado com mais rua
   const tr = W.track, r0 = geoRuaPerto(g, 0, 0), livre = (a) => { let d = 0; while (d < 900 && geoOnStreet(g, Math.cos(a) * (d + 6), Math.sin(a) * (d + 6))) d += 6; return d; };
   const p1 = g.xf(R[1]), ida = Math.abs(angDiff(r0.a, Math.atan2(p1[1], p1[0]))) < Math.PI / 2 ? r0.a : r0.a + Math.PI;
   const a0 = livre(ida) >= 40 * g.upm || livre(ida) >= livre(ida + Math.PI) ? ida : ida + Math.PI;
   for (let i = 0; i < tr.n; i++) { const d = (i - tr.startI) * STEP; tr.x[i] = Math.cos(a0) * d; tr.y[i] = Math.sin(a0) * d; tr.a[i] = a0; }
+  limitaMapa(W);
+  if (!def.antes) W.missao.grafo = fazGrafo(g); // o mapa que ainda vai crescer faz o grafo no fim (placeScenery)
+}
+function limitaMapa(W) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const s of g.segs) if (s.kind === 0) { x0 = Math.min(x0, s.ax, s.bx); x1 = Math.max(x1, s.ax, s.bx); y0 = Math.min(y0, s.ay, s.by); y1 = Math.max(y1, s.ay, s.by); }
+  for (const s of W.geo.segs) if (s.kind === 0) { x0 = Math.min(x0, s.ax, s.bx); x1 = Math.max(x1, s.ax, s.bx); y0 = Math.min(y0, s.ay, s.by); y1 = Math.max(y1, s.ay, s.by); }
   W.limite = [x0, y0, x1, y1];
 }
 
@@ -114,7 +118,7 @@ function caminhoPts(G, x0, y0, x1, y1) {
 // superfície sob o carro quando não há pista: asfalto, calçada, estacionamento ou terreno
 function surfaceAberta(W, x, y, fi, out) {
   const g = W.geo, l = geoCell(g, x, y), e = l ? geoEdge(l, x, y).e : 1e9;
-  const patio = e > 0 && g.areas.some(a => a.t === 'estac' && geoInArea(a, x, y));
+  const patio = e > 0 && geoVizinhos(g, x, y).areas.some(a => a.t === 'estac' && geoInArea(a, x, y));
   out.fi = fi || 0; out.i = 0; out.d = 0; out.ad = Math.max(0, e); out.half = 0; out.water = 0;
   out.on = e <= 0 || patio; out.edge = patio ? 0 : e;
   out.shoulder = !out.on && e < GEO_CALC;

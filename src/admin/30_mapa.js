@@ -96,7 +96,7 @@
       const linha = (o, cor, larg) => { ctx.strokeStyle = cor; ctx.lineWidth = larg; poli(o.pts); ctx.stroke(); };
       // áreas: praça, estacionamento, campo e quadra
       for (const a of def.areas) {
-        ctx.fillStyle = a.tipo === 'praca' ? '#6fa856' : a.tipo === 'estac' ? '#5a5c64' : a.tipo === 'campo' ? '#c2a878' : '#b65a48';
+        ctx.fillStyle = a.tipo === 'praca' || a.tipo === 'gramado' ? '#6fa856' : a.tipo === 'estac' ? '#5a5c64' : a.tipo === 'campo' ? '#c2a878' : '#b65a48';
         if (a.pts) { poli(a.pts); ctx.closePath(); ctx.fill(); }
         else { ctx.save(); ctx.translate(tx(a.c[0]), ty(a.c[1])); ctx.rotate(-a.ang * Math.PI / 180); ctx.fillRect(-a.m[0] * s, -a.m[1] * s, a.m[0] * 2 * s, a.m[1] * 2 * s); ctx.restore(); }
       }
@@ -121,7 +121,7 @@
       // prédios do mapa, com o nome
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (const b of def.predios || []) {
-        ctx.fillStyle = b.tipo === 'mall' ? '#cfd3d6' : b.tipo === 'mercado' ? '#d9a03a' : b.tipo === 'escola' ? '#c8642e' : b.tipo === 'hospital' ? '#cfd8dc' : '#9c9a94'; ctx.strokeStyle = '#3a3d46'; ctx.lineWidth = 1;
+        ctx.fillStyle = b.tipo === 'upa' ? '#2f6fb8' : b.tipo === 'samba' ? '#2f8a4c' : b.tipo === 'arquibancada' ? '#c22a2a' : b.tipo === 'mall' ? '#cfd3d6' : b.tipo === 'mercado' ? '#d9a03a' : b.tipo === 'escola' ? '#c8642e' : b.tipo === 'hospital' ? '#cfd8dc' : '#9c9a94'; ctx.strokeStyle = '#3a3d46'; ctx.lineWidth = 1;
         poli(b.pts); ctx.closePath(); ctx.fill(); ctx.stroke();
         if (b.nome && s > 0.35) { let cx = 0, cy = 0; for (const p of b.pts) { cx += p[0]; cy += p[1]; } ctx.font = '600 11px system-ui,sans-serif'; ctx.fillStyle = '#14161a'; ctx.fillText(b.nome, tx(cx / b.pts.length), ty(cy / b.pts.length)); }
       }

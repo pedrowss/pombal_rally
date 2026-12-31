@@ -27,7 +27,7 @@ function letrasDe(txt) { // -> [largura, [[letra, x, acento]]]
   for (const c of txt.toUpperCase()) { const d = c === 'ª' || c === 'º' ? [c] : [...c.normalize('NFD')], g = LETRAS[d[0]] || LETRAS[' ']; out.push([g, x, ACENTO[d[1]]]); x += g[0] + 1; }
   return [x - 1, out];
 }
-const PLACA_COR = { igreja: ['#fffaf0', '#23406a'], saude: ['#ffffff', '#1f6f8a'], praca: ['#3f7a3f', '#ffffff'], estacao: ['#23406a', '#f2c230'], templo: ['#fffaf0', '#35557f'], escola: ['#2f5f9a', '#ffffff'], predio: ['#2f5f9a', '#ffffff'], publico: ['#e8e6de', '#23303f'], arena: ['#f2c230', '#23262e'], mercado: ['#c7352e', '#ffffff'], posto: ['#f2c230', '#8a1f18'], portaria: ['#3f6a4a', '#ffffff'], loja0: ['#c7352e', '#ffffff'], loja1: ['#e8902c', '#2a1a10'], loja2: ['#2f7a3f', '#ffffff'], loja3: ['#23262e', '#f2c230'], loja4: ['#2f5fa8', '#ffffff'], loja5: ['#8a3f8a', '#ffffff'] };
+const PLACA_COR = { estadio: ['#c22a2a', '#ffffff'], samba: ['#2f8a4c', '#ffffff'], upa: ['#2f6fb8', '#ffffff'], igreja: ['#fffaf0', '#23406a'], saude: ['#ffffff', '#1f6f8a'], praca: ['#3f7a3f', '#ffffff'], estacao: ['#23406a', '#f2c230'], templo: ['#fffaf0', '#35557f'], escola: ['#2f5f9a', '#ffffff'], predio: ['#2f5f9a', '#ffffff'], publico: ['#e8e6de', '#23303f'], arena: ['#f2c230', '#23262e'], mercado: ['#c7352e', '#ffffff'], posto: ['#f2c230', '#8a1f18'], portaria: ['#3f6a4a', '#ffffff'], loja0: ['#c7352e', '#ffffff'], loja1: ['#e8902c', '#2a1a10'], loja2: ['#2f7a3f', '#ffffff'], loja3: ['#23262e', '#f2c230'], loja4: ['#2f5fa8', '#ffffff'], loja5: ['#8a3f8a', '#ffffff'] };
 function medePlaca(nome) {
   const linhas = []; let l = '';
   for (const p of nome.split(' ')) { if (l && (l + ' ' + p).length > 13) { linhas.push(l); l = p; } else l = l ? l + ' ' + p : p; }
