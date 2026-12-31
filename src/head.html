@@ -149,7 +149,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}.acts .btn{flex:1 1 140px}
 
 /* pause / dialogs */
-.dlg{margin:auto;width:min(92vw,420px);padding:18px;display:flex;flex-direction:column;gap:10px;max-height:90%;overflow-y:auto;touch-action:pan-y}
+.dlg{box-sizing:border-box;margin:auto;width:min(92vw,420px);padding:18px;display:flex;flex-direction:column;gap:10px;max-height:90%;overflow-y:auto;touch-action:pan-y}
 .dlg h2{font-family:var(--disp);font-weight:900;font-size:46px;line-height:.9;margin:0 0 4px;text-transform:uppercase}
 .dlg p{margin:0;color:var(--mute);font-weight:500}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-weight:600;font-size:15px;margin:4px 0 8px}
@@ -187,19 +187,25 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .pn svg{width:44px;height:44px;flex:none}
 .pn small{font-family:var(--pix);font-size:9px;font-weight:400;display:block;color:var(--paper);letter-spacing:.04em}
 .pn.nx{transform:scale(.72);transform-origin:left top;opacity:.75}
-#h-count{position:absolute;left:0;right:0;top:26%;text-align:center;font-family:var(--disp);font-weight:900;font-size:clamp(120px,40vw,240px);line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.35)}
-#h-count.go{color:var(--good)}
+/* mensagens com o carro andando: nunca no meio da tela. As rápidas (#toast e a contagem) cobrem o relógio por um instante;
+   as que ficam (#h-avisos: contramão, trajeto, polícia) vão para a coluna da esquerda ou, no celular em pé, para o lugar da legenda do mapa */
+#h-count,#toast{position:absolute;left:var(--gl);top:calc(var(--st) + 14px);width:max-content;min-width:120px;max-width:min(320px,28%);min-height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:4px;font-family:var(--disp);font-weight:900;text-transform:uppercase;pointer-events:none}
+#h-count{background:rgba(13,15,21,.92);font-size:52px;line-height:1;padding:0 18px}
+#h-count.go{background:var(--good);color:#06240f}
 #h-count.pop{animation:pop .5s ease-out}
-@keyframes pop{0%{transform:scale(1.5);opacity:.2}40%{opacity:1}100%{transform:scale(1)}}
-#h-wrong{position:absolute;left:50%;top:34%;transform:translateX(-50%);background:var(--bad);color:#2a0606;font-family:var(--disp);font-weight:900;font-size:34px;padding:4px 16px;border-radius:3px;text-transform:uppercase;white-space:nowrap}
+@keyframes pop{0%{transform:scale(1.2);opacity:.4}40%{opacity:1}100%{transform:scale(1)}}
+#h-avisos{position:absolute;left:var(--gl);top:calc(var(--st) + 112px);max-width:min(300px,30%);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#h-avisos>*{box-sizing:border-box;max-width:100%;border-radius:4px;padding:4px 10px;font-family:var(--disp);font-weight:800;font-size:20px;line-height:1.1;text-transform:uppercase}
+#h-wrong{background:var(--bad);color:#2a0606}
 #h-rua{position:absolute;left:50%;bottom:calc(var(--sb) + 14px);transform:translateX(-50%);max-width:56%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(13,15,21,.78);color:var(--paper);border-left:4px solid var(--hot);border-radius:3px;padding:4px 14px 5px 10px;font-family:var(--disp);font-weight:800;font-size:22px;text-transform:uppercase}
-#h-blitz{position:absolute;left:50%;top:calc(22% + 50px);transform:translateX(-50%);background:#2c6cf0;color:#fff;border-radius:4px;padding:4px 12px;font-family:var(--disp);font-weight:800;font-size:20px;text-transform:uppercase;white-space:nowrap}
+#h-blitz{background:#2c6cf0;color:#fff}
 #h-blitz.b{background:#d0362e}
 .dlg .qtop{display:flex;gap:12px;align-items:center;text-align:left}
 .dlg .qtop canvas{width:72px;height:72px;image-rendering:pixelated;border-radius:4px;flex:none}
 .dlg .qtop h2{margin:2px 0 0}
 #h-surf{position:absolute;left:var(--gl);bottom:calc(var(--sb) + 14px);color:var(--paper);background:rgba(13,15,21,.6);padding:4px 7px;border-radius:3px}
-#toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--paper);color:#15171c;font-family:var(--disp);font-weight:900;font-size:30px;padding:5px 16px 6px;border-radius:3px;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast{background:var(--paper);color:#15171c;font-size:21px;line-height:1;padding:5px 12px 6px;opacity:0;transition:opacity .25s}
+#ui:not(:empty)~#toast{left:50%;top:auto;bottom:calc(var(--sb) + 18px);transform:translateX(-50%);max-width:88%;min-height:0;font-size:26px}
 #toast.on{opacity:1}
 /* touch pads */
 #touch{position:absolute;inset:0;pointer-events:none}
@@ -210,6 +216,11 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #t-left{left:calc(var(--gl) + 2px);bottom:calc(var(--sb) + 30px)}
 #t-right{left:calc(var(--gl) + 100px);bottom:calc(var(--sb) + 30px)}
 #t-gas{right:calc(var(--gr) + 2px);bottom:calc(var(--sb) + 30px)}
+/* joystick flutuante: a zona é invisível e ocupa o quarto de baixo à esquerda, com um recorte onde aparece o nome da rua (#h-rua) */
+#t-joy{position:absolute;left:0;top:50%;width:50%;bottom:var(--sb);pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 64px),calc(44% - 18px) calc(100% - 64px),calc(44% - 18px) 100%,0 100%)}
+#joy{position:absolute;height:52px;margin-top:-26px;box-sizing:border-box;border-radius:26px;background:rgba(13,15,21,.34);border:2px solid rgba(255,255,255,.34);pointer-events:none}
+#joy i{position:absolute;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.5)}
+#touch.joy #t-left,#touch.joy #t-right,#touch:not(.joy) #t-joy{display:none}
 #t-brake{right:calc(var(--gr) + 100px);bottom:calc(var(--sb) + 30px)}
 #t-hb{right:calc(var(--gr) + 108px);bottom:calc(var(--sb) + 128px);width:70px;height:70px}
 #touch.auto #t-gas{display:none}
@@ -239,16 +250,16 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .ccar canvas{width:168px;height:126px;image-rendering:pixelated;flex:none}.ccar b{display:block;font-family:var(--disp);font-weight:800;font-size:24px;text-transform:uppercase}.ccar p{margin:2px 0 0;font-size:13px}.ccar .pix{color:var(--mute)}
 .cvazio{padding:18px 0}
 @media (prefers-reduced-motion:reduce){.ccard{transition:none}}
-#h-rota{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(13,15,21,.82);color:var(--paper);border:2px solid var(--hot);border-radius:4px;padding:5px 12px 5px 8px;font-family:var(--disp);font-weight:800;font-size:20px;text-transform:uppercase}
+#h-avisos #h-rota{display:flex;align-items:center;gap:8px;background:rgba(13,15,21,.82);color:var(--paper);border:2px solid var(--hot)}
 #h-rota svg{width:30px;height:30px;color:var(--hot);flex:none}
 /* fase aberta: o mapa sobe para logo abaixo do velocímetro, os botões vão para a esquerda dele e o objetivo vira uma legenda discreta embaixo do mapa */
 #hud.aberto #h-map{top:calc(var(--st) + 70px);box-shadow:0 0 0 2px rgba(243,240,230,.35)}
 #hud.aberto #h-pause{right:calc(var(--gr) + var(--ms,132px) + 8px)}
 #hud.aberto #h-reset{right:calc(var(--gr) + var(--ms,132px) + 62px)}
-#hud.aberto #h-rota{left:auto;right:var(--gr);top:calc(var(--st) + var(--ms,132px) + 76px);transform:none;width:var(--ms,132px);box-sizing:border-box;gap:5px;background:rgba(13,15,21,.6);border:0;border-right:3px solid var(--hot);border-radius:3px;padding:3px 7px 3px 5px;font-weight:700;font-size:13px;line-height:1.15;opacity:.9}
+#hud.aberto #h-rota{position:absolute;display:flex;align-items:center;font-family:var(--disp);text-transform:uppercase;color:var(--paper);right:var(--gr);top:calc(var(--st) + var(--ms,132px) + 76px);width:var(--ms,132px);box-sizing:border-box;gap:5px;background:rgba(13,15,21,.6);border:0;border-right:3px solid var(--hot);border-radius:3px;padding:3px 7px 3px 5px;font-weight:700;font-size:13px;line-height:1.15;opacity:.9}
 #hud.aberto #h-rota svg{width:16px;height:16px}
 #hud.aberto #h-rota span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#hud.aberto #h-blitz{top:22%}
+
 /* celular deitado: fora da fase aberta o mapa some; nela ele aparece no alto, e a legenda vai para a esquerda dele */
 @media (max-height:480px){#hud.aberto #h-map{display:block;top:calc(var(--st) + 66px)}#hud.aberto #h-rota{right:calc(var(--gr) + var(--ms,132px) + 8px);top:calc(var(--st) + 122px);width:auto;max-width:200px}}
 /* seta de direção da fase aberta: lugar fixo no alto, no meio; no celular em pé, à esquerda do mapa */
@@ -262,9 +273,20 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-seta.vira{color:var(--sun);border-color:var(--sun)}
 #h-seta.ja{background:var(--sun);border-color:var(--sun);color:#15171c}
 #hud.comseta #h-rota svg{display:none}
-@media (max-width:640px) and (orientation:portrait){#h-seta{left:var(--gl);top:calc(var(--st) + 126px);transform:none;width:calc(100% - var(--gl) - var(--gr) - var(--ms,132px) - 8px);max-width:220px;gap:5px;padding:5px 6px 5px 3px}#h-seta svg{width:58px;height:58px}#h-seta b{font-size:25px}#h-seta i{font-size:19px}#h-seta small{font-size:13px}#hud.comseta #h-blitz{top:calc(var(--st) + var(--ms,132px) + 108px)}}
+@media (max-width:640px) and (orientation:portrait){#h-seta{left:var(--gl);top:calc(var(--st) + 126px);transform:none;width:calc(100% - var(--gl) - var(--gr) - var(--ms,132px) - 8px);max-width:220px;gap:5px;padding:5px 6px 5px 3px}#h-seta svg{width:58px;height:58px}#h-seta b{font-size:25px}#h-seta i{font-size:19px}#h-seta small{font-size:13px}}
 @media (max-width:420px) and (orientation:portrait){#h-seta{top:calc(var(--st) + 160px)}}
-@media (max-height:480px){#h-seta{left:calc(50% - 10px);width:190px;padding:3px 8px 3px 3px}#h-seta svg{width:54px;height:54px}#h-seta b{font-size:24px}#h-seta i{font-size:18px}#h-seta small{font-size:12px}#hud.comseta #h-blitz{top:calc(var(--st) + 122px)}}
+@media (max-height:480px){#h-seta{left:calc(50% - 10px);width:190px;padding:3px 8px 3px 3px}#h-seta svg{width:54px;height:54px}#h-seta b{font-size:24px}#h-seta i{font-size:18px}#h-seta small{font-size:12px}}
+@media (max-width:640px) and (orientation:portrait){#h-count,#toast{max-width:min(320px,calc(100% - var(--gl) - var(--gr) - 104px))}#h-avisos{top:calc(var(--st) + 158px);max-width:calc(100% - var(--gl) - var(--gr) - var(--ms,132px) - 8px)}
+  #hud.aberto #h-avisos{left:auto;right:var(--gr);top:calc(var(--st) + var(--ms,132px) + 100px);transform:translateY(-100%);width:var(--ms,132px);max-width:none}#h-avisos>*{font-size:17px}#h-avisos svg{width:20px;height:20px}#hud.aberto #h-avisos>*{font-size:15px;padding:4px 7px}#hud.aberto.blitz #h-rota{display:none}}
+@media (max-height:480px){#toast{font-size:19px}.dlg{padding:12px 18px;gap:8px;max-height:96%}.dlg h2{font-size:36px}.dlg>.btn.go{position:sticky;bottom:0;flex:none}}
+/* o quadro com pergunta para o jogo: em pé fica no alto, longe dos polegares, para ninguém responder sem querer */
+@media (orientation:portrait){.dlg.quadro{margin-top:calc(var(--st) + 14px)}}
+/* escolha do modo de controle na ajuda */
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modos button{padding:9px 10px 10px;border:2px solid var(--line);border-radius:4px;background:rgba(0,0,0,.25);text-align:left}
+.modos b{display:block;font-family:var(--disp);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase}
+.modos span{display:block;font-size:13px;line-height:1.25;font-weight:500;margin-top:3px;color:var(--mute)}
+.modos .on{border-color:var(--hot);background:var(--paper);color:#15171c}.modos .on span{color:#4a4d55}
 .ccard.secreto span{color:var(--mute)}.ccard.secreto canvas{opacity:.9}
 .ccod{display:flex;gap:10px;align-items:stretch;margin-top:8px}.ccod input{flex:1;min-width:0;font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:4px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:var(--paper)}.ccod input:focus{outline:none;border-color:var(--hot)}.ccod .btn{flex:none}
 </style>
@@ -279,13 +301,13 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
     <canvas id="h-map" width="84" height="84"></canvas>
     <div id="h-notes"></div>
     <div id="h-count" hidden></div>
-    <div id="h-wrong" hidden>Contramão</div>
+    <div id="h-avisos"><div id="h-wrong" hidden>Contramão</div><div id="h-blitz" hidden></div></div>
     <div id="h-rota" hidden><svg viewBox="0 0 24 24"><path d="M3 10h11V5l8 7-8 7v-5H3z" fill="currentColor"/></svg><span></span></div>
     <div id="h-seta" hidden><span></span><div><b></b><i></i><small></small></div></div>
     <div id="h-surf" class="pix" hidden></div>
     <div id="h-rua" hidden></div>
-    <div id="h-blitz" hidden></div>
     <div id="touch" hidden>
+      <div id="t-joy"></div><div id="joy" hidden><i></i></div>
       <button class="tb" id="t-left" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>
       <button class="tb" id="t-right" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></button>
       <button class="tb" id="t-brake" aria-label="Freio"><span>Freio</span></button>
