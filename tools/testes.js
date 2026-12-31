@@ -88,12 +88,27 @@ function passeio(A, W, ligado) {
   const r2 = A.makeRun(W, 'kestrel', 0, 'bot'), zero = { steer: 0, thr: 0, brk: 0, hb: false }, S = {}; let n = 0, parados = 0, fora = 0;
   for (let i = 0; i < 120 * 60; i++) { A.stepRun(r2, zero, null); if (i > 1200 && i % 60 === 0) for (const c of r2.transito.carros) if (c.vivo) { n++; if (c.v < 2) parados++; if (!A.surfaceAt(W, c.x, c.y, 0, S).on) fora++; } }
   confere(n > 800, 'quase não há trânsito perto da largada'); confere(parados < n * 0.25 && fora < n * 0.03, 'o trânsito travou ou saiu da rua: ' + (parados / n * 100).toFixed(0) + '% parados, ' + (fora / n * 100).toFixed(0) + '% fora');
+  // semáforos: o trânsito para no vermelho, o socorro passa pelo jogador, e furar três sinais traz a ronda
+  const r3 = A.makeRun(W, 'kestrel', 0, 'bot'), e = W.sinais.filter(q => q.fase === 0).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0], T3 = r3.transito, lado = new Map(); let furou = 0, passou = 0, socorro = false;
+  confere(W.sinais.length > 40, 'só ' + W.sinais.length + ' paradas de semáforo: as ruas mudaram?');
+  r3.car.x = e.x - e.ca * 60 - e.sa * (e.hw + 30); r3.car.y = e.y - e.sa * 60 + e.ca * (e.hw + 30); // na calçada, ao lado
+  for (let i = 0; i < 120 * 150; i++) {
+    A.stepRun(r3, zero, null); if (T3.socorro && T3.socorro.passou) socorro = true;
+    if (i % 12 === 0) for (const c of T3.carros) if (c.vivo && c.t.para) { const q = c.t.para, u = c.s + c.hl - q.s + 13, k = lado.get(c); if (k && k.q === q && k.u < 0 && u >= 0) { passou++; const l = A.luzDe(q, T3.tempo); if (l.cor === 2 && l.desde > 0.8) furou++; } lado.set(c, { q, u }); }
+  }
+  confere(passou > 5 && furou <= passou * 0.1, 'o trânsito não respeita o semáforo: ' + furou + ' de ' + passou + ' passaram no vermelho');
+  confere(socorro, 'em 150 s nenhum bombeiro ou polícia passou pelo jogador');
+  const m3 = [], f3 = new Proxy({ msg: (m) => m3.push(m), quadro: (o) => { m3.push(o.titulo); o.botoes[0][1](); } }, { get: (o, k) => o[k] || (() => { }) });
+  for (let k = 0; k < 3; k++) { for (let i = 0; i < 120 * 40; i++) { const l = A.luzDe(e, T3.tempo); if (l.cor === 2 && l.desde > 2 && l.desde < 3) break; A.stepRun(r3, zero, f3); }
+    const c3 = r3.car; c3.x = e.x - e.ca * 40 - e.sa * 8; c3.y = e.y - e.sa * 40 + e.ca * 8; c3.a = Math.atan2(e.sa, e.ca); c3.vx = e.ca * 130; c3.vy = e.sa * 130; T3.carros.forEach(c => { c.vivo = false; }); for (let i = 0; i < 60; i++) A.stepRun(r3, zero, f3); }
+  for (let i = 0; i < 120 * 90 && !m3.includes('Levou uma bronca'); i++) A.stepRun(r3, zero, f3);
+  confere(m3.includes('Sinal vermelho: 2 de 3') && m3.includes('Você furou o sinal'), 'furar três sinais não trouxe a ronda: ' + m3.join(', '));
   // derrubar alguém chama a ronda, e quem para leva só a bronca
   const g = r2.transito.gente.find(q => q.vivo && q.est === 'anda'), c = r2.car, msgs = [], fx = new Proxy({ msg: (m) => msgs.push(m), quadro: (o) => o.botoes[0][1]() }, { get: (o, k) => o[k] || (() => { }) });
   c.x = g.x - 10; c.y = g.y; c.a = 0; c.vx = 120; c.vy = 0;
   for (let i = 0; i < 120 * 90 && !msgs.includes('Levou uma bronca'); i++) A.stepRun(r2, zero, fx);
   confere(r2.transito.atropelos && msgs.includes('Levou uma bronca'), 'derrubar um pedestre não trouxe a ronda: ' + msgs.join(', '));
-  return M.postos.length + ' postos e ' + M.destinos.length + ' destinos com rota, abasteceu em ' + t.toFixed(0) + ' s, guincho ok, chegou a ' + nome + ', trânsito com ' + (parados / n * 100).toFixed(0) + '% parados, ronda ok';
+  return M.postos.length + ' postos e ' + M.destinos.length + ' destinos com rota, abasteceu em ' + t.toFixed(0) + ' s, guincho ok, chegou a ' + nome + ', trânsito com ' + (parados / n * 100).toFixed(0) + '% parados, ' + furou + ' de ' + passou + ' carros furaram o sinal, socorro e ronda ok';
 }
 // robô do mapa aberto: segue o caminho do GPS com a física do jogador, freia nas esquinas, para no posto
 // e nos círculos das cartas, e dá ré quando encosta em alguma coisa

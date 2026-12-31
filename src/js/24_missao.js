@@ -316,9 +316,9 @@ function stepViatura(run, n, fx) {
     if (d < 110) n.pertoT += dt;
     if (n.pertoT > 0.7 || d < 17) {
       n.perguntou = true;
-      const posto = n.motivo === 'posto', passeio = n.motivo === 'atropelo', multa = () => { car.vx = car.vy = car.w = 0; run.penalty += BLITZ.multa; fimDaFuga(run, n); if (fx) fx.msg(passeio ? 'Levou uma bronca' : 'Bronca: +' + BLITZ.multa + ' s'); };
-      abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: passeio ? 'Você derrubou uma pessoa' : posto ? 'Você passou da barreira' : 'Você está batendo em tudo',
-        texto: (passeio ? 'Foi só um susto, ela já levantou. Mas pedestre tem a preferência.' : posto ? 'Era para parar no posto e esperar a liberação.' : 'Já foram mais de ' + (run.ms.rondas > 1 ? BLITZ.batidasDepois : BLITZ.batidas) + ' batidas.') + ' Vai parar? Se não parar, eu ligo a sirene e vou atrás. Se eu encostar, acabou.',
+      const posto = n.motivo === 'posto', passeio = !!run.W.stage.passeio, sinal = n.motivo === 'sinal', multa = () => { car.vx = car.vy = car.w = 0; run.penalty += BLITZ.multa; fimDaFuga(run, n); if (fx) fx.msg(passeio ? 'Levou uma bronca' : 'Bronca: +' + BLITZ.multa + ' s'); };
+      abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: sinal ? 'Você furou o sinal' : passeio ? 'Você derrubou uma pessoa' : posto ? 'Você passou da barreira' : 'Você está batendo em tudo',
+        texto: (sinal ? 'Foram ' + TRANS.furos + ' sinais vermelhos.' : passeio ? 'Foi só um susto, ela já levantou. Mas pedestre tem a preferência.' : posto ? 'Era para parar no posto e esperar a liberação.' : 'Já foram mais de ' + (run.ms.rondas > 1 ? BLITZ.batidasDepois : BLITZ.batidas) + ' batidas.') + ' Vai parar? Se não parar, eu ligo a sirene e vou atrás. Se eu encostar, acabou.',
         botoes: [['Sim, vou parar', multa], ['Não', () => { n.sirene = true; n.espera = 2; }]] });
     }
     return;

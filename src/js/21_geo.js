@@ -207,6 +207,7 @@ function geoChunk(g, x0, y0, S) {
   for (const s of g.setas) if (!(s.x + 22 < x0 || s.x - 22 > x0 + S || s.y + 22 < y0 || s.y - 22 > y0 + S)) setas.push(s);
   const sobre = [];
   for (const b of g.buracos) if (!(b.x + b.r + 2 < x0 || b.x - b.r - 2 > x0 + S || b.y + b.r + 2 < y0 || b.y - b.r - 2 > y0 + S)) sobre.push(b);
+  for (const l of g.faixas || []) if (!(l.x + l.hw + 16 < x0 || l.x - l.hw - 16 > x0 + S || l.y + l.hw + 16 < y0 || l.y - l.hw - 16 > y0 + S)) sobre.push(l);
   for (const l of g.lombadas) if (!(l.x + l.hw + 6 < x0 || l.x - l.hw - 6 > x0 + S || l.y + l.hw + 6 < y0 || l.y - l.hw - 6 > y0 + S)) sobre.push(l);
   return segs.length || areas.length || predios.length || sobre.length ? { segs, areas, predios, setas, sobre } : null;
 }
@@ -342,6 +343,9 @@ function geoSobre(gc, wx, wy, col, hp) {
     if (o.r) { // buraco: borda irregular, fundo escuro
       const d = Math.hypot(dx, dy) + ((hp & 7) - 3.5) * 0.5;
       if (d < o.r - 2) col = (hp & 3) ? 0x23201c : 0x39332c; else if (d < o.r) col = (hp & 1) ? 0x1a1816 : 0x6a655c;
+    } else if (o.faixa) { // faixa de pedestre e, antes dela, a linha de parar
+      const u = dx * o.ca + dy * o.sa, v = -dx * o.sa + dy * o.ca;
+      if (Math.abs(v) < o.hw - 2) { if (u > -8 && u < 8 ? (Math.floor((v + 400) / 4) & 1) === 0 : u > -15 && u < -12 && v > (o.mao ? -o.hw : 0)) col = (hp & 15) ? 0xe6e2d6 : 0xc4c0b4; }
     } else { // quebra-mola: faixa amarela e preta de um lado ao outro
       const u = dx * o.ca + dy * o.sa, v = -dx * o.sa + dy * o.ca;
       if (u > -3.2 && u < 3.2 && v > -o.hw + 1 && v < o.hw - 1) col = ((Math.floor((v + 400) / 6) & 1) ? 0xf2c230 : 0x1d1d24);
