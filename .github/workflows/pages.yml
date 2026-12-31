@@ -1,10 +1,11 @@
-# Monta o jogo e publica no GitHub Pages a cada push na main.
-# O site recebe só o jogo (dist/index.html); a página de admin fica de fora.
-name: Publicar no GitHub Pages
+# O jogo é publicado pelo Cloudflare Pages, em https://pombal.pages.dev (ver "Publicação" no README).
+# Aqui fica só o endereço antigo, no GitHub Pages, com uma página que leva ao novo.
+name: Endereço antigo no GitHub Pages
 
 on:
   push:
     branches: [main]
+    paths: ['endereco-antigo/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,14 +25,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Montar o jogo
-        run: |
-          python3 build.py
-          rm -f dist/admin.html
-          ls -la dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: endereco-antigo
       - id: deploy
         uses: actions/deploy-pages@v4
