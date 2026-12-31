@@ -3,7 +3,7 @@
 
 Gera também dist/admin.html: o catálogo de componentes, com os mesmos módulos do jogo.
 """
-import os
+import os, shutil
 here=os.path.dirname(os.path.abspath(__file__))
 s=lambda p: open(os.path.join(here,'src',p),encoding='utf-8').read()
 order=[l.strip() for l in s('js/ORDER.txt').splitlines() if l.strip()]
@@ -11,6 +11,8 @@ html=s('head.html')+''.join(s('js/'+f) for f in order)+s('tail.html')
 os.makedirs(os.path.join(here,'dist'),exist_ok=True)
 open(os.path.join(here,'dist','index.html'),'w',encoding='utf-8').write(html)
 print('dist/index.html', len(html.encode()), 'bytes')
+# ícones e imagem de prévia: precisam ser arquivos, porque os aplicativos de mensagem não leem imagem embutida
+for f in sorted(os.listdir(os.path.join(here,'site'))): shutil.copyfile(os.path.join(here,'site',f),os.path.join(here,'dist',f))
 
 # ---- admin.html ----
 # Módulos do jogo que o admin não carrega: os dois blobs em base64 e o que liga o jogo
