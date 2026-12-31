@@ -1,18 +1,41 @@
-# Dustline Rally: código-fonte
+# Pombal Rally
 
-Cópia do artifact "Dustline Rally (Copy)", separada em módulos para estudo e edição.
+Jogo de corrida no navegador, nas ruas de Bangu, no Rio de Janeiro. Funciona no computador (teclado ou controle) e no celular.
+
+**Jogar:** https://pombal.pages.dev
+
+O código nasceu de uma cópia do "Dustline Rally", separada em módulos. Alguns nomes internos ainda vêm de lá, como as chaves do progresso salvo (`dustline.*`): trocá-las apagaria o progresso de quem já joga.
+
+## Fases
+
+| Fase | `id` | Tipo |
+| --- | --- | --- |
+| Volta de Bangu | `br5` | corrida, a principal |
+| Bangu | `br1` | corrida |
+| Passeio no Shopping | `br2` | corrida |
+| Bangu livre | `br3` | mapa aberto, com três objetivos; vai até o Estádio Moça Bonita, a UPA e a quadra da Mocidade |
+| Correio do Pombal | `br4` | mapa aberto, com seis cartas para entregar |
+
+Os outros países do jogo original continuam no código com `hidden: true`, mas não aparecem em nenhuma tela.
 
 ## Como rodar
 
-- **Mais simples:** abra `dist/index.html` (ou `dustline-rally.html`) no navegador.
-- **Recomendado:** sirva a pasta por HTTP, porque alguns navegadores restringem `file://`:
-  ```
-  python3 -m http.server 8000 --directory dist
-  ```
-  Depois abra http://localhost:8000
+1. Monte o jogo. A pasta `dist/` não vem no repositório:
+   ```
+   python3 build.py
+   ```
+2. Sirva a pasta por HTTP, porque alguns navegadores restringem `file://`:
+   ```
+   python3 -m http.server 8000 --directory dist
+   ```
+3. Abra http://localhost:8000
 
-Não precisa de npm nem de build tools. O jogo é HTML + CSS + JavaScript puro, desenhado num `<canvas>` 2D.
-A única dependência externa são as fontes do Google Fonts. Sem internet, o navegador usa as fontes de reserva.
+Também dá para abrir `dist/index.html` direto no navegador.
+
+O arquivo `dustline-rally.html` é o jogo original, guardado só como referência. Ele não tem nenhuma das fases de Bangu e o `build.py` não o atualiza.
+
+Só precisa de Python 3, sem npm. O jogo é HTML + CSS + JavaScript puro, desenhado num `<canvas>` 2D.
+De fora, ele só usa as fontes do Google Fonts e a API do [ranking online](#ranking-online). Sem internet, o navegador usa as fontes de reserva e o jogo segue sem o ranking.
 
 ## Estrutura
 
@@ -26,8 +49,9 @@ src/
   js/11_cars.js      CARS: lista de carros (dimensões, pinturas) e montagem do voxel de cada um
   js/12_stack.js     "sprite stacking": fatia o voxel em camadas e pré-renderiza as rotações
   js/13_models.js    cenário em voxel: árvores, pedras, casas, pessoas, animais, bandeiras, por país
+  js/14_models_br.js cenário de Bangu em voxel: casas, comércios, postes, árvores (prefixo br_)
   js/20_tracks.js    superfícies (asfalto, cascalho, neve...), linha central da pista, notas do navegador
-  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3); a br4 usa o mapa da br3; br3_leste é a ampliação da br3
+  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3, br5); a br4 usa o mapa da br3; br3_leste é a ampliação da br3
   js/24_missao.js    fase aberta: o mapa inteiro sem trajeto, com um destino (missão)
   js/27_vida.js      lugares com placa, árvores em flor, pombos, pipas, bandeirinhas e trem (usado pela br5)
   js/28_ruas.js      o mesmo enfeite do 27 nas fases br1 a br4, sem mudar nenhum obstáculo
@@ -42,15 +66,28 @@ src/
   js/60_audio.js     som 100% sintetizado com Web Audio (motor, pedras, etc.)
   js/61_voice.js     voz do navegador: um MP3 em base64 (~330 KB) + mapa de trechos
   js/65_career.js    progresso salvo, medalhas, prêmios, desbloqueio, campeonato
+  js/66_chars.js     CHARS: pilotos, com retrato e carro próprio
   js/67_ranking.js   ranking online: o top 10 de cada fase e o apelido de quem entrou
   js/70_ui.js        telas e menus (título, lista de ralis, garagem, resultados)
   js/90_main.js      inicialização, laço principal (requestAnimationFrame), controles
   js/95_cover.js     imagem de capa (JPEG em base64, ~270 KB) para a prévia do link
   js/99_gallery.js   ferramenta de depuração: abra com #gallery na URL para ver todos os modelos
-build.py             junta src/ de volta em dist/index.html
+  admin/             página de catálogo dos componentes (ver "Admin")
+mapas/               dados de mapa baixados, de onde saem as fases (ver "Dados de mapa e licenças")
+tools/osm2fase.py    transforma os dados de mapas/ em src/js/21_geo_br*.js
+tools/pars.js        roda o piloto robô para medir o tempo de cada especial
+tools/colisao.js     confere que os enfeites não mudaram nenhum obstáculo
+build.py             junta src/ em dist/index.html e dist/admin.html
+tools/testes.js      roda todos os testes (ver "Testes")
+tools/overture2leste.py  gera a ampliação da br3 para o leste
+tools/logo.py        desenha o logo e os ícones de site/; tools/previa.js faz a imagem de prévia do link
+site/                ícones e imagem de prévia, copiados para dist/
+ranking/             API do ranking online, no Cloudflare
+endereco-antigo/     página que leva do GitHub Pages ao endereço novo
+.github/workflows/   testes em cada PR e o endereço antigo no GitHub Pages
 ```
 
-Cerca de 70% do tamanho do arquivo são os dois blobs em base64 (voz e capa). O código em si tem uns 290 KB.
+Cerca de metade do tamanho do arquivo são os dois blobs em base64 (voz e capa). O resto é código e dados de mapa.
 
 ## Dados do jogo (onde mexer)
 
@@ -80,7 +117,7 @@ Corrida comum, a primeira da lista `stages` do Brasil: por isso é a SS1, a do b
 
 ## Fase aberta (missão)
 
-`Bangu livre` (`br3`) é um experimento fora da corrida: o recorte inteiro do mapa (cerca de 3,8 x 3,8 km), sem trajeto, com três objetivos em sequência e o posto da Federal no caminho.
+`Bangu livre` (`br3`) é um experimento fora da corrida: o recorte inteiro do mapa (cerca de 3,8 x 3,8 km, mais a ampliação para o leste), sem trajeto, com três objetivos em sequência e o posto da Federal no caminho.
 
 - Fica em `missoes` do país, em `22_countries.js`, e não em `stages`: por isso não entra no campeonato, nas medalhas, nos prêmios nem em `tools/pars.js`.
 - `aberto: true` liga as regras de `24_missao.js`: superfície pelas ruas do mapa, recolocação na rua mais próxima, chegada por distância ao destino, seta e minimapa com as ruas.
@@ -145,6 +182,16 @@ O pombo no carro é desenhado pixel a pixel em `tools/logo.py`, que grava os íc
 
 Nenhuma mensagem aparece no meio da tela com o carro andando. As rápidas (`UI.toast` e a contagem da largada) cobrem o relógio por um instante. As que ficam (contramão, seta do trajeto, polícia) vão em `#h-avisos`: coluna da esquerda e, na fase aberta com o celular em pé, no lugar da legenda do mapa. Mensagem nova deve usar um desses dois lugares.
 
+## Dados de mapa e licenças
+
+O crédito aparece no fim da tela Ajustes (`CREDITO_MAPAS`, em `70_ui.js`). As licenças pedem esse crédito: não tire a linha, e acrescente nela qualquer fonte nova.
+
+| Fonte | O que vem dela | Licença |
+| --- | --- | --- |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores do OpenStreetMap) | ruas, áreas, rio e trilhos: `mapas/osm-*`, `mapas/overture-bangu/leste-mapa.json` (via Overture) e `src/js/21_geo_br*.js` | [ODbL](https://opendatacommons.org/licenses/odbl/) |
+| [Overture Maps Foundation](https://docs.overturemaps.org/attribution), overturemaps.org | lugares com nome: `lugares.json`, `bairro.json` e `leste.json`, em `mapas/overture-bangu/` | CDLA-Permissive-2.0 |
+| [Google Open Buildings](https://sites.research.google/open-buildings/) | contorno de alguns prédios (`planta`, em `lugares.json`, e a UPA, em `leste-mapa.json`), afastado da rua quando preciso | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
 ## Salvamento
 
 O progresso fica no `localStorage` do navegador (`dustline.save.v1` e `dustline.ghost.<especial>`).
@@ -166,7 +213,16 @@ O top 10 de cada fase, como nos fliperamas: quem entra escreve um apelido, sem l
 1. Edite os arquivos em `src/`
 2. `python3 build.py`
 3. Abra `dist/index.html` para testar
-4. Publique `dist/index.html` onde quiser (GitHub Pages, Netlify, Cloudflare Pages...): é um único arquivo estático.
+4. Abra um PR. O merge na `main` publica o jogo.
+
+## Publicação
+
+O jogo fica em https://pombal.pages.dev, no Cloudflare Pages (projeto `pombal`), ligado a este repositório.
+
+- O merge na `main` publica. Cada PR ganha um link de teste, em um comentário do Cloudflare. O link de teste mostra o ranking, mas não grava recorde.
+- O build é `python3 build.py && rm -f dist/admin.html`, com saída em `dist`. Essa configuração fica no painel do Cloudflare, não aqui.
+- O endereço antigo, https://pedrowss.github.io/pombal_rally/, só leva ao novo (`endereco-antigo/`, publicado por `.github/workflows/pages.yml`).
+- A API do ranking é publicada à parte: veja [`ranking/`](ranking/README.md).
 
 ## Admin (catálogo de componentes)
 

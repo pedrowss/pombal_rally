@@ -15,8 +15,8 @@ const SQL_TOP = 'SELECT apelido, tempo, piloto, quando FROM recordes WHERE fase 
 export default {
   async fetch(req, env) {
     const origem = req.headers.get('Origin') || '', liberada = (env.ORIGENS || '').split(',').map((s) => s.trim()).includes(origem);
-    const cab = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' };
-    if (liberada) cab['Access-Control-Allow-Origin'] = origem;
+    const cab = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+    cab['Access-Control-Allow-Origin'] = '*'; // ler é livre, para os links de teste dos PRs; gravar, só de ORIGENS
     const resp = (status, corpo) => new Response(corpo === null ? null : JSON.stringify(corpo), { status, headers: cab });
     try {
       if (new URL(req.url).pathname !== '/ranking') return resp(404, { erro: 'nao_existe' });

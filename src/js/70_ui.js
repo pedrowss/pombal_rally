@@ -39,6 +39,10 @@ const UI = (() => {
   }
   // minimapa da missão: a planta em volta do carro, com o destino (preso na beira quando está longe)
   const MM = 0.16; // pixels por metro
+  // crédito que as licenças dos mapas pedem (ver "Dados de mapa e licenças" no README)
+  const elo = (url, txt) => '<a href="' + url + '" target="_blank" rel="noopener">' + txt + '</a>';
+  const CREDITO_MAPAS = '<p class="note" style="margin:0;padding:0 14px 6px">Mapas: © colaboradores do ' + elo('https://www.openstreetmap.org/copyright', 'OpenStreetMap') + ' (ODbL). Lugares: ' + elo('https://docs.overturemaps.org/attribution', 'Overture Maps Foundation') +
+    '. Prédios: ' + elo('https://sites.research.google/open-buildings/', 'Google Open Buildings') + ' (' + elo('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0') + '), adaptados.</p>';
   const MAPA_PX = [0, 84, 132, 200]; // tamanhos do minimapa (Ajustes)
   const MAPA_AB = [0, 112, 164, 236]; // os mesmos três tamanhos na fase aberta, onde o mapa é o guia
   // prepara o minimapa da fase no tamanho escolhido
@@ -213,7 +217,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Sombras</b><span>Desligue se o jogo estiver lento</span></div>' + seg('gfx', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Tela cheia</b></div><button class="btn sm" data-a="full">Alternar</button></div>' +
         (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Apagar progresso</b><span>' + (confirmReset ? 'Isto apaga todos os tempos, medalhas, carros e créditos.' : 'Recomeça o campeonato do zero') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Manter</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Apagar</button>' : '<button class="btn sm" data-a="askerase">Apagar</button>') + '</div>') +
-        '<p class="note" style="padding:6px 14px">O progresso é salvo neste navegador depois de cada especial' + (Save.cloud && Save.cloud.on ? ', e na sua conta do Claude, para continuar em outros aparelhos.' : '.') + '</p></div></div></section>';
+        '<p class="note" style="padding:6px 14px">O progresso é salvo neste navegador depois de cada especial' + (Save.cloud && Save.cloud.on ? ', e na sua conta do Claude, para continuar em outros aparelhos.' : '.') + '</p>' + CREDITO_MAPAS + '</div></div></section>';
     },
     help(stageId) {
       ajudaFase = stageId;
@@ -530,7 +534,7 @@ const UI = (() => {
     pad.steer = dz(gp.axes[0] || 0) + (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0);
     pad.thr = Math.max(b(7), pr(0) ? 1 : 0); pad.brk = Math.max(b(6), pr(2) ? 1 : 0); pad.hb = pr(1) || pr(5);
     const edge = (i) => { const now = pr(i), was = padPrev[i]; padPrev[i] = now; return now && !was; };
-    if (edge(9)) { if (G.state === 'race') pause(); else if (G.state === 'paused') resume(); }
+    if (edge(9)) { if (G.state === 'race') pause(); else if (G.state === 'paused' && screen !== 'quadro') resume(); } // um aviso só fecha com uma resposta
     if (edge(3) && G.state === 'race') resetCar(G.run, 0);
     if (edge(0) && screen && screen !== 'pause') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
   }
