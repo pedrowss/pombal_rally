@@ -312,7 +312,8 @@ function trimChunks(W, frame, max) {
 
 // ----- scenery placement -----
 function placeScenery(W) {
-  const tr = W.track, th = W.theme, rnd = mulberry32(W.seed * 7 + 13), P = { x: 0, y: 0, a: 0 }, Q = { i: -1, fi: 0, d: 0, ad: 1e9 };
+  let rnd = mulberry32(W.seed * 7 + 13);
+  const tr = W.track, th = W.theme, P = { x: 0, y: 0, a: 0 }, Q = { i: -1, fi: 0, d: 0, ad: 1e9 };
   const occ = new Map();
   const mIdx = (name) => {
     let i = W.modelIdx[name];
@@ -321,8 +322,8 @@ function placeScenery(W) {
   };
   const free = (x, y, r) => {
     const gx = Math.floor(x / 32), gy = Math.floor(y / 32);
-    for (let yy = gy - 1; yy <= gy + 1; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) {
-      const l = occ.get(xx * 100003 + yy); if (!l) continue;
+    for (let c = 4, n = 0; n < 9; n++, c = n <= 4 ? n - 1 : n) { // a própria célula primeiro: é onde quase sempre está quem ocupa o lugar
+      const l = occ.get((gx - 1 + c % 3) * 100003 + gy - 1 + ((c / 3) | 0)); if (!l) continue;
       for (let j = 0; j < l.length; j += 3) { const dx = l[j] - x, dy = l[j + 1] - y, rr = l[j + 2] + r; if (dx * dx + dy * dy < rr * rr) return false; }
     }
     return true;
@@ -403,6 +404,13 @@ function placeScenery(W) {
     }
     const L = W.limite, lado = 130;
     for (let y = L[1] - 200; y < L[3] + 200; y += lado) for (let x = L[0] - 200; x < L[2] + 200; x += lado) if (rnd() < 0.5) add(pick(th.open.m), x + rnd() * lado, y + rnd() * lado, rnd() * TAU, { space: 5 });
+    if (W.geo.def.antes) { // o pedaço acrescentado ao mapa (geoAmplia): sorteio próprio, para o resto não mudar
+      const velho = rnd; rnd = mulberry32(W.seed + 911);
+      geoCresce(W, { add, pick, rnd, person, free }); limitaMapa(W); M.grafo = fazGrafo(W.geo);
+      const N = W.limite;
+      for (let y = N[1] - 200; y < N[3] + 200; y += lado) for (let x = N[0] - 200; x < N[2] + 200; x += lado) if ((x > L[2] + 200 || x < L[0] - 200 || y > L[3] + 200 || y < L[1] - 200) && rnd() < 0.5) add(pick(th.open.m), x + rnd() * lado, y + rnd() * lado, rnd() * TAU, { space: 5 });
+      rnd = velho;
+    }
     montaRuas(W, enfeite);
     return congelaCenario(W, rnd);
   }
