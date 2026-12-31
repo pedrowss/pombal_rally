@@ -109,6 +109,14 @@ Segunda fase no mapa aberto: seis cartas para entregar aos pilotos do jogo, no p
 - O curso (px) e a zona morta estão em `JOY`, em `70_ui.js`. Perto da borda esquerda o curso encolhe, para ainda caber a curva toda.
 - `inp.steer` é contínuo de -1 a 1. `softenSteer` (`40_sim.js`) suaviza a direção em velocidade: no teclado e nas setas, só o toque cheio; no joystick (`inp.joy`), o curso inteiro.
 
+## Logo e prévia do link
+
+O pombo no carro é desenhado pixel a pixel em `tools/logo.py`, que grava os ícones em `site/`. O `build.py` copia essa pasta para `dist/`.
+
+- Para mudar o desenho: `python3 tools/logo.py`, `python3 build.py`, `node tools/previa.js` (precisa do Playwright) e `python3 build.py` de novo.
+- O título, a descrição e o endereço da imagem estão no começo de `src/head.html`. O endereço precisa ser completo, e a imagem, menor que 600 KB (limite do WhatsApp).
+- Os aplicativos guardam a prévia por um tempo. Para forçar a troca, mude o nome de `previa.jpg` (em `head.html` e `previa.js`).
+
 ## Mensagens durante a corrida
 
 Nenhuma mensagem aparece no meio da tela com o carro andando. As rápidas (`UI.toast` e a contagem da largada) cobrem o relógio por um instante. As que ficam (contramão, seta do trajeto, polícia) vão em `#h-avisos`: coluna da esquerda e, na fase aberta com o celular em pé, no lugar da legenda do mapa. Mensagem nova deve usar um desses dois lugares.
