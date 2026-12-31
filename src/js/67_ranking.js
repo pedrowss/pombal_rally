@@ -77,7 +77,7 @@ const Ranking = (() => {
         if (!cx.isConnected) return;
         if (r.erro) {
           b.disabled = false; Audio2.deny();
-          aviso.textContent = ({ apelido_proibido: 'Esse apelido não pode. Escolha outro.', apelido_invalido: 'Use só letras, números e espaço, com 2 a ' + RANK.letras + ' letras.', muitas: 'Muitos envios seguidos. Espere um minuto e tente de novo.', tempo: 'O ranking não aceitou esse tempo.', rede: 'Sem resposta. Confira a internet e toque em Gravar de novo.' })[r.erro] || 'Não deu para gravar agora. Tente de novo.';
+          aviso.textContent = ({ apelido_proibido: 'Esse apelido não pode. Escolha outro.', apelido_invalido: 'Use só letras, números e espaço, com 2 a ' + RANK.letras + ' letras.', muitas: 'Muitos envios seguidos. Espere um minuto e tente de novo.', tempo: 'O ranking não aceitou esse tempo.', origem: 'Este é um link de teste: aqui o recorde não é gravado.', rede: 'Sem resposta. Confira a internet e toque em Gravar de novo.' })[r.erro] || 'Não deu para gravar agora. Tente de novo.';
           return;
         }
         Save.d.apelido = r.apelido; Save.store();

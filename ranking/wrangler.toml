@@ -6,8 +6,8 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-# de onde o jogo pode chamar a API, separados por vírgula
-ORIGENS = "https://pedrowss.github.io"
+# de onde o jogo pode gravar recorde, separados por vírgula
+ORIGENS = "https://pombal.pages.dev,https://pedrowss.github.io"
 
 [[d1_databases]]
 binding = "DB"

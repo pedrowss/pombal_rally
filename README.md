@@ -134,7 +134,16 @@ O top 10 de cada fase, como nos fliperamas: quem entra escreve um apelido, sem l
 1. Edite os arquivos em `src/`
 2. `python3 build.py`
 3. Abra `dist/index.html` para testar
-4. Publique `dist/index.html` onde quiser (GitHub Pages, Netlify, Cloudflare Pages...): é um único arquivo estático.
+4. Abra um PR. O merge na `main` publica o jogo.
+
+## Publicação
+
+O jogo fica em https://pombal.pages.dev, no Cloudflare Pages (projeto `pombal`), ligado a este repositório.
+
+- O merge na `main` publica. Cada PR ganha um link de teste, em um comentário do Cloudflare. O link de teste mostra o ranking, mas não grava recorde.
+- O build é `python3 build.py && rm -f dist/admin.html`, com saída em `dist`. Essa configuração fica no painel do Cloudflare, não aqui.
+- O endereço antigo, https://pedrowss.github.io/pombal_rally/, só leva ao novo (`endereco-antigo/`, publicado por `.github/workflows/pages.yml`).
+- A API do ranking é publicada à parte: veja [`ranking/`](ranking/README.md).
 
 ## Admin (catálogo de componentes)
 

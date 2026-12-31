@@ -21,7 +21,7 @@ const t = (apelido, tempo, mais) => ({ fase: 'br5', apelido, tempo, piloto: 'bib
 { // banco zerado, primeiro recorde, melhora e piora
   const env = ambiente();
   assert.deepEqual((await chama(env)).fases, Object.fromEntries(Object.keys(FASES).map((f) => [f, []])));
-  let r = await chama(env, t('  joão ', 150000)); assert.equal(r.situacao, 'entrou'); assert.equal(r.pos, 1); assert.equal(r.linhas[0].apelido, 'JOÃO'); assert.equal(r.cors, ORIGEM);
+  let r = await chama(env, t('  joão ', 150000)); assert.equal(r.situacao, 'entrou'); assert.equal(r.pos, 1); assert.equal(r.linhas[0].apelido, 'JOÃO'); assert.equal(r.cors, '*');
   r = await chama(env, t('JOAO', 155000)); assert.equal(r.situacao, 'melhor'); assert.equal(r.linhas[0].tempo, 150000);
   r = await chama(env, t('Joao', 145000)); assert.equal(r.situacao, 'entrou'); assert.equal(r.linhas.length, 1); assert.equal(r.linhas[0].tempo, 145000);
   r = await chama(env, t('Ana', 145000)); assert.equal(r.pos, 2, 'no empate, quem fez primeiro fica na frente');

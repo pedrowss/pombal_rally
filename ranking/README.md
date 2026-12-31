@@ -6,7 +6,7 @@ Um Worker do Cloudflare com um banco D1 (SQLite). Cabe no plano grátis e não t
 - `src/apelido.js`: o que vale como apelido e a lista de palavras proibidas.
 - `migrations/`: a tabela `recordes`, uma linha por apelido em cada fase, com o melhor tempo dele.
 
-O tempo é medido no navegador, então dá para recusar o impossível, mas não toda trapaça. Há limite de envios por minuto, e só o site do jogo (`ORIGENS`) é aceito como origem. O endereço de internet de quem joga não é guardado.
+O tempo é medido no navegador, então dá para recusar o impossível, mas não toda trapaça. Há limite de envios por minuto, e só o site do jogo (`ORIGENS`) pode gravar. Ler é livre: os links de teste dos PRs mostram o ranking, mas não gravam. O endereço de internet de quem joga não é guardado.
 
 ## Testar
 
