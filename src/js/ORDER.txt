@@ -11,10 +11,12 @@
 21_geo_br2.js
 21_geo_br3.js
 21_geo_br4.js
+21_geo_br5.js
 22_countries.js
 23_pars.js
 24_missao.js
 25_seta.js
+27_vida.js
 30_world.js
 40_sim.js
 50_render.js

@@ -403,6 +403,7 @@ function placeScenery(W) {
     for (let y = L[1] - 200; y < L[3] + 200; y += lado) for (let x = L[0] - 200; x < L[2] + 200; x += lado) if (rnd() < 0.5) add(pick(th.open.m), x + rnd() * lado, y + rnd() * lado, rnd() * TAU, { space: 5 });
     return congelaCenario(W, rnd);
   }
+  if (W.geo) montaLugares(W, { add, free }); // antes do público e das casas, para os lugares com nome ficarem onde são
   // start and finish
   arch('arch_start', tr.startI); arch('arch_finish', tr.finishI);
   crowd(tr.startI - 34, tr.startI + 22, -1, 3); crowd(tr.startI - 34, tr.startI + 22, 1, 3);
@@ -447,7 +448,7 @@ function placeScenery(W) {
     }
     if (n.sev <= 4 && tarmac && rnd() < 0.5) { at(n.i - 6, out * (hw(n.i) + 3)); add('cone', P.x, P.y, 0, {}); at(n.i - 3, out * (hw(n.i) + 3)); add('cone', P.x, P.y, 0, {}); }
   }
-  if (W.geo) geoScenery(W, { add, pick, rnd, person, free });
+  if (W.geo) { const h = { add, pick, rnd, person, free }; geoScenery(W, h); montaVida(W, h); }
   // villages
   for (const z of tr.zones) if (z.t === 'village') {
     for (const side of [-1, 1]) {

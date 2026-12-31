@@ -30,6 +30,8 @@ const COUNTRIES = [
       rail: 'rail',
     },
     stages: [
+      // a fase principal. O sorteio dos rivais usa "no", que é fixo: pôr esta na frente não muda os tempos deles nas outras
+      { id: 'br5', no: 100, nova: true, name: 'Volta de Bangu', tod: 'manha', weather: 'petalas', blurb: 'Do Bangu Shopping ao Calçadão: o viaduto por cima do trem, a Estrada do Engenho, Nice, Bilbao e a Ministro inteira, com os ipês em flor.' },
       { id: 'br1', name: 'Bangu', tod: 'day', weather: 'clear', blurb: 'Da Av. Maria Estrela à R. Ávila, por oito ruas do bairro.' },
       { id: 'br2', name: 'Passeio no Shopping', tod: 'day', weather: 'clear', blurb: 'Da R. Bilbao ao Bangu Shopping, pelo viaduto, por cima do rio e da linha do trem.' },
     ],
@@ -179,8 +181,8 @@ const COUNTRIES = [
 ];
 // países com hidden: true continuam no código, mas não aparecem em nenhuma tela nem são sugeridos
 const SHOWN = COUNTRIES.filter(c => !c.hidden);
-const STAGES = [], STAGE_BY_ID = {};
-COUNTRIES.forEach((c, ci) => c.stages.forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; s.no = STAGES.length; s.script = STAGE_SCRIPTS[s.id]; STAGES.push(s); STAGE_BY_ID[s.id] = s; }));
+const STAGES = [], STAGE_BY_ID = {}; let _no = 0;
+COUNTRIES.forEach((c, ci) => c.stages.forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; if (s.no == null) s.no = _no++; s.script = STAGE_SCRIPTS[s.id]; STAGES.push(s); STAGE_BY_ID[s.id] = s; }));
 COUNTRIES.forEach((c, ci) => (c.missoes || []).forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; s.no = 900 + si; s.script = 's8'; STAGE_BY_ID[s.id] = s; }));
 // rivals: pace factor against par, lower is quicker
 const RIVALS = [
@@ -190,6 +192,7 @@ const RIVALS = [
 const POINTS = [25, 18, 15, 12, 10, 8, 6, 4];
 const TOD = {
   day: { amb: null },
+  manha: { amb: [255, 243, 220], glow: [255, 206, 120, 0.13] },
   sunset: { amb: [255, 196, 150], glow: [255, 140, 60, 0.16] },
   dusk: { amb: [150, 150, 200], lights: true, dark: 0.45 },
   night: { amb: [84, 92, 150], lights: true, dark: 1 },

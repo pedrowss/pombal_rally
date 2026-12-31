@@ -56,6 +56,23 @@ FASES = [{
     # o posto da Federal: na Av. de Santa Cruz, num trecho de 110 m sem esquina, no caminho do
     # hospital para o shopping. É passagem obrigatória antes do objetivo de índice "posto_antes".
     "posto": (-22.875617, -43.467950), "posto_antes": 1,
+}, {
+    "id": "br5",
+    "osm": "mapas/osm-shopping/bangu.json",
+    "saida": "src/js/21_geo_br5.js",
+    "mao_unica": False,      # corrida: a rota foi escolhida pela paisagem, sem seguir as mãos das ruas
+    "norte": True,           # o norte do mapa fica para cima: as duas retas longas correm na vertical, boa no celular em pé
+    "calcadao": True,        # a chegada é dentro do calçadão, no fim da Ministro
+    "lugares": "mapas/overture-bangu/lugares.json",   # comércios, igrejas e escolas reais ao longo da rota
+    "paradas": [(-22.877780, -43.467652),                                    # largada: R. da Fábrica, ao lado do Bangu Shopping
+                (-22.877367, -43.469894), (-22.876990, -43.470772), (-22.877412, -43.471659),   # volta pela R. Tietê
+                (-22.877820, -43.473209), (-22.873909, -43.468627),          # viaduto, por cima da linha do trem
+                (-22.868339, -43.470041), (-22.863758, -43.472624),          # Estr. do Engenho inteira
+                (-22.861692, -43.471649), (-22.861647, -43.470869),          # R. Imeneari e Estr. da Água Branca
+                (-22.861700, -43.470200), (-22.861960, -43.469600),          # R. Nice e R. Bilbao
+                (-22.861960, -43.468630), (-22.862190, -43.466870),          # R. Cannes e Av. Min. Ary Franco
+                (-22.867800, -43.465000), (-22.873998, -43.464900)],         # a Ministro inteira, até o calçadão
+    "margem": 150,
 }]
 for _F in FASES:  # a rota de referência do mapa aberto: largada, objetivos em ordem, com o posto no meio
     if _F.get("tudo"):
@@ -76,7 +93,7 @@ def gera(F, d):
     P = {n: ((lo - lon0) * kx, (la - lat0) * ky) for n, (la, lo) in nos.items()}
     todas = [w for w in d["elements"] if w["type"] == "way"]
     vias = [w for w in todas if w.get("tags", {}).get("highway") in LARGURA]
-    carro = [w for w in vias if w["tags"]["highway"] != "pedestrian"]
+    carro = [w for w in vias if F.get("calcadao") or w["tags"]["highway"] != "pedestrian"]
 
     # ---- grafo das ruas (com ou sem mão única) e caminho mais curto entre as paradas
     def grafo(mao):
@@ -170,8 +187,10 @@ def gera(F, d):
         (ax, ay), (bx, by) = pts[i], pts[i + 1]
         wid = via_perto((ax + bx) / 2, (ay + by) / 2, math.atan2(by - ay, bx - ax))
         t = via[wid]["tags"]; nm = nome_curto(t.get("name", "")) or (trechos[-1]["nome"] if trechos else "")
-        if trechos and trechos[-1]["nome"] == nm: continue
-        trechos.append({"i": i, "nome": nm, "larg": LARGURA[t["highway"]]})
+        calcadao = F.get("calcadao") and t["highway"] == "pedestrian"
+        if calcadao: nm = "Calçadão de Bangu"
+        if trechos and trechos[-1]["nome"] == nm and not (F.get("calcadao") and trechos[-1]["larg"] != LARGURA[t["highway"]]): continue
+        trechos.append({"i": i, "nome": nm, "larg": 10 if calcadao else LARGURA[t["highway"]], **({"piso": "cobble"} if calcadao else {})})
 
     # ---- recorte do entorno: só o que fica a menos de M da rota
     amostra = []
@@ -268,20 +287,46 @@ def gera(F, d):
     areas.sort(key=lambda a: 0 if a["tipo"] == "praca" else 1)
     areas += campos
 
+    # ---- comércios, igrejas e escolas com nome (ver mapas/overture-bangu/lugares.json)
+    lugares = []
+    for l in (json.load(open(os.path.join(RAIZ, F["lugares"]), encoding="utf-8"))["lugares"] if F.get("lugares") else []):
+        xy = lambda la, lo: ((lo - lon0) * kx, (la - lat0) * ky)
+        x, y = xy(l["lat"], l["lon"])
+        m = None
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy)
+            t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / L / L)); px, py = ax + dx * t, ay + dy * t
+            dd = math.hypot(x - px, y - py)
+            if m is None or dd < m[0]: m = (dd, px, py, -dy / L, dx / L)
+        dd, px, py, nx, ny = m      # (nx, ny): normal da rua
+        if l.get("lado"):           # o ponto do dado cai quase no meio da rua: o lado certo vem da numeração
+            ex, ey = {"L": (1, 0), "O": (-1, 0), "N": (0, 1), "S": (0, -1)}[l["lado"]]
+            s = 1 if nx * ex + ny * ey > 0 else -1; k = max(dd, 9); x, y = px + nx * s * k, py + ny * s * k
+        o = {"nome": l["nome"], "tipo": l["tipo"], "p": [round(x, 1), round(y, 1)]}
+        if l.get("planta"):         # planta real do prédio, afastada o bastante para não entrar na rua
+            q = [xy(*c) for c in l["planta"]]; cx = sum(a for a, b in q) / len(q); cy = sum(b for a, b in q) / len(q)
+            s = 1 if (cx - px) * nx + (cy - py) * ny > 0 else -1
+            falta = 9.5 - min(((a - px) * nx + (b - py) * ny) * s for a, b in q)
+            if falta > 0: q = [(a + nx * s * falta, b + ny * s * falta) for a, b in q]
+            predios.append({"tipo": {"escola": "escola", "mercado": "mercado"}.get(l["tipo"], "predio"), "pts": arr(q)})
+            o["planta"] = 1
+            print("  planta de %s: afastada %.1f m" % (l["nome"], max(0, falta)))
+        lugares.append(o)
+
     # ---- a rota passa perto de si mesma?
     acc = [0]
     for i in range(1, len(amostra)): acc.append(acc[-1] + math.dist(amostra[i], amostra[i - 1]))
     toca = sum(1 for i in range(0, len(amostra), 2) for j in range(i + 2, len(amostra), 2) if acc[j] - acc[i] > 150 and math.dist(amostra[i], amostra[j]) < 25)
 
-    fase = {"id": F["id"], **({"comprimento": round(total)} if F.get("tudo") else {}), "origem": [lat0, lon0], "fonte": "© colaboradores do OpenStreetMap (ODbL)", "rota": arr(pts), "trechos": trechos,
-            "ruas": ruas_out, "agua": agua, "trilhos": trilhos, "areas": areas, "predios": predios}
+    fase = {"id": F["id"], **({"norte": 1} if F.get("norte") else {}), **({"comprimento": round(total)} if F.get("tudo") else {}), "origem": [lat0, lon0], "fonte": "© colaboradores do OpenStreetMap (ODbL)", "rota": arr(pts), "trechos": trechos,
+            "ruas": ruas_out, "agua": agua, "trilhos": trilhos, "areas": areas, "predios": predios, **({"lugares": lugares} if lugares else {})}
     if F.get("tudo"):
         m = lambda la, lo: [round((lo - lon0) * kx, 1), round((la - lat0) * ky, 1)]
         fase["objetivos"] = [{"nome": n, "p": m(la, lo)} for n, la, lo in F["objetivos"]]
         fase["posto"] = m(*F["posto"]); fase["postoAntes"] = F["posto_antes"]
     js = ("// ==== %s ====\n// gerado por tools/osm2fase.py. Metros; x leste, y norte; origem na largada.\n"
-          "// Dados de ruas e áreas: © colaboradores do OpenStreetMap (ODbL).\n"
-          "GEO.%s = %s;\n") % (os.path.basename(F["saida"]), F["id"], json.dumps(fase, ensure_ascii=False, separators=(",", ":")))
+          "// Dados de ruas e áreas: © colaboradores do OpenStreetMap (ODbL).%s\n"
+          "GEO.%s = %s;\n") % (os.path.basename(F["saida"]), " Lugares com nome: Overture Maps Foundation." if lugares else "", F["id"], json.dumps(fase, ensure_ascii=False, separators=(",", ":")))
     # o mapa aberto não tem roteiro de pista
     if not F.get("tudo"): js += "STAGE_SCRIPTS.%s = geoScript(GEO.%s);\n" % (F["id"], F["id"])
     open(os.path.join(RAIZ, F["saida"]), "w", encoding="utf-8").write(js)

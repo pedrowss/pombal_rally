@@ -173,7 +173,7 @@ function modelGlow(m) {
 // ----- weather -----
 const wx = { n: 0, x: new Float32Array(160), y: new Float32Array(160), s: new Float32Array(160) };
 function initWeather(kind) {
-  wx.kind = kind; wx.n = kind === 'rain' ? 110 : kind === 'snow' ? 120 : kind === 'sand' ? 70 : 0;
+  wx.kind = kind; wx.n = kind === 'rain' ? 110 : kind === 'snow' ? 120 : kind === 'sand' ? 70 : kind === 'petalas' ? 34 : 0;
   for (let i = 0; i < wx.n; i++) { wx.x[i] = Math.random() * 1000; wx.y[i] = Math.random() * 1000; wx.s[i] = 0.5 + Math.random(); }
 }
 function drawWeather(ctx, dt, t, car) {
@@ -203,6 +203,12 @@ function drawWeather(ctx, dt, t, car) {
       ctx.fillStyle = wx.s[i] > 1.1 ? 'rgba(255,255,255,0.95)' : 'rgba(235,242,250,0.7)';
       const s = wx.s[i] > 1.2 ? 2 : 1; ctx.fillRect(x | 0, y | 0, s, s);
     }
+  } else if (kind === 'petalas') { // pétalas de ipê levadas pelo vento
+    for (let i = 0; i < wx.n; i++) {
+      wx.x[i] += (26 + Math.sin(t * 1.7 + i) * 22) * dt + rx; wx.y[i] += 24 * wx.s[i] * dt + ry;
+      const x = ((wx.x[i] % W) + W) % W, y = ((wx.y[i] % H) + H) % H;
+      ctx.fillStyle = i % 3 === 0 ? '#ffd84a' : i % 3 === 1 ? '#f7b4d2' : '#ffe98a'; ctx.fillRect(x | 0, y | 0, Math.sin(t * 5 + i) > 0 ? 2 : 1, 2);
+    }
   } else if (kind === 'sand') {
     ctx.fillStyle = 'rgba(226,170,96,0.2)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(250,214,150,0.5)';
@@ -216,7 +222,7 @@ function drawWeather(ctx, dt, t, car) {
 
 // ----- the frame -----
 const _ord = [], _key = new Float32Array(4096), _dx = new Float32Array(4096), _dy = new Float32Array(4096);
-const _item = [];
+const _item = [], _trem = [];
 function renderFrame(G, dt) {
   const ctx = V.ctx, W = V.W, H = V.H, world = G.W, run = G.run;
   V.frame++;
@@ -253,6 +259,7 @@ function renderFrame(G, dt) {
       ctx.globalAlpha = 1 - f; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(mx, my, MISSAO_RAIO * f, MISSAO_RAIO * f * SQ, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
     }
   }
+  if (world.bandos) { vidaAnda(world, run, G.state === 'paused' ? 0 : dt || 0); vidaChao(ctx, world, G.time); }
   // --- gather sprites ---
   const GC = world.GC;
   const gx0 = Math.max(0, Math.floor((wcx - vr - 40 - world.gx0) / GC)), gx1 = Math.min(world.ggw - 1, Math.floor((wcx + vr + 40 - world.gx0) / GC));
@@ -279,6 +286,8 @@ function renderFrame(G, dt) {
   if (run.viaturas) run.viaturas.forEach((v, k) => { if (v.estado === 'fora') return; const c = v.car; _item[n] = -1000 - k; _dx[n] = scrX(c.x, c.y); _dy[n] = scrY(c.x, c.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; });
   if (G.ghost) { const g = G.ghost; _item[n] = -2; _dx[n] = scrX(g.x, g.y); _dy[n] = scrY(g.x, g.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; }
   for (let i = 0; i < debris.length; i++) { const d = debris[i]; _item[n] = -3 - i; _dx[n] = scrX(d.x, d.y); _dy[n] = scrY(d.x, d.y); _key[n] = _dy[n]; _ord[n] = n; n++; }
+  _trem.length = 0;
+  if (world.trem) vidaTrem(world, (m, x, y, a) => { const sx = scrX(x, y), sy = scrY(x, y); if (sx < -30 || sx > W + 30 || sy < -10 || sy > H + 30) return; _trem.push(m, a); _item[n] = -2000 - _trem.length / 2; _dx[n] = sx; _dy[n] = sy; _key[n] = sy; _ord[n] = n; n++; });
   _ord.length = n;
   _ord.sort((p, q) => _key[p] - _key[q]);
   // --- shadows ---
@@ -309,6 +318,7 @@ function renderFrame(G, dt) {
       if (car.sink > 0.2) continue;
       const jig = car.bump > 0.2 && (V.frame & 2) ? 1 : 0;
       drawStackLive(ctx, car.model, csx, csy - car.z - jig, car.a + cam.phi, { roll: car.roll, pitch: car.pitch + (car.air ? clamp(car.vz / 900, -0.12, 0.12) : 0), spread: 1 - car.squash * 0.25 });
+    } else if (o <= -2000) { const k = (-2001 - o) * 2; drawBaked(ctx, _trem[k], _dx[i], _dy[i], _trem[k + 1] + cam.phi);
     } else if (o <= -1000) { // uma viatura
       const c = run.viaturas[-1000 - o].car;
       drawStackLive(ctx, c.model, _dx[i], _dy[i], c.a + cam.phi, { roll: c.roll, pitch: c.pitch });
@@ -324,6 +334,7 @@ function renderFrame(G, dt) {
     }
   }
   drawParticles(ctx);
+  if (world.bandos) vidaAlto(ctx, world, G.time);
   // the car shows faintly through whatever stands in front of it
   if (car.sink < 0.2) { ctx.globalAlpha = 0.3; drawStackLive(ctx, car.model, csx, csy - car.z, car.a + cam.phi, { roll: car.roll, pitch: car.pitch, outline: false }); ctx.globalAlpha = 1; }
   // --- light ---

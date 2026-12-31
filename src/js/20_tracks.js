@@ -61,7 +61,7 @@ class PolyIndex {
 
 // ---------- stage script -> centre line ----------
 // s<len> straight · l<deg>,<radius> / r<deg>,<radius> bends · w<width> · t<surface>
-// j jump · c split · b bridge · g bridge over a ravine · f ford · v<len> village · x<len> crowd · m<model>,<side>,<offset> landmark
+// h<deg> heading at the start (first token only) · j jump · c split · b bridge · g bridge over a ravine · f ford · v<len> village · x<len> crowd · m<model>,<side>,<offset> landmark
 function buildTrack(script, baseSurf, baseW) {
   const X = [], Y = [], A = [], K = [], W = [], S = [];
   let x = 0, y = 0, a = -Math.PI / 2, wT = baseW || 50, w = wT, surf = SURF[baseSurf || 'gravel'];
@@ -74,6 +74,7 @@ function buildTrack(script, baseSurf, baseW) {
     for (let i = 0; i < n; i++) { a += da / 2; x += Math.cos(a) * ch; y += Math.sin(a) * ch; a += da / 2; push(dir / r); }
     arcs.push({ i0, i1: X.length - 1, dir, deg, r });
   };
+  { const h = /^h(-?[\d.]+)/.exec(script); if (h) a = +h[1] * Math.PI / 180; } // rumo da largada; sem isto, para cima
   push(0);
   straight(200);
   const startI = X.length - 1;

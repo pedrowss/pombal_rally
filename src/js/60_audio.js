@@ -63,6 +63,8 @@ const Audio2 = (() => {
   A.crash = (v) => { if (ready) { burst(ac.currentTime, 0.3, 0.35 * v + 0.1, 'lowpass', 2400, 1, 300); tone(80, ac.currentTime, 0.22, 'sine', 0.4 * v + 0.1, 36); tone(310, ac.currentTime, 0.07, 'square', 0.07, 120); } };
   A.knock = () => { if (ready) { burst(ac.currentTime, 0.09, 0.2, 'bandpass', 1500, 2, 600); tone(240, ac.currentTime, 0.06, 'square', 0.06, 110); } };
   A.splash = () => { if (ready) burst(ac.currentTime, 0.5, 0.3, 'bandpass', 2600, 0.7, 700); };
+  A.revoada = () => { if (ready) for (let k = 0; k < 7; k++) burst(ac.currentTime + k * 0.055 + Math.random() * 0.02, 0.05, 0.07 * (1 - k * 0.1), 'bandpass', 900 + Math.random() * 500, 1.2, 500); }; // pombos levantando voo
+  A.apito = () => { if (ready) for (const f of [311, 370]) { tone(f, ac.currentTime, 0.45, 'triangle', 0.06); tone(f, ac.currentTime + 0.6, 0.8, 'triangle', 0.06); } }; // apito do trem
   A.whoosh = () => { if (ready) burst(ac.currentTime, 0.35, 0.1, 'bandpass', 500, 1.5, 1600); };
   let crowdNear = 0;
   // sirene de viatura: dois tons alternados, ligada enquanto houver perseguição com a sirene acesa

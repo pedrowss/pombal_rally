@@ -15,7 +15,7 @@ const UI = (() => {
   const flagBand = (id) => { const f = FLAGS[id]; let cols = f[0].slice(); if (f[2] != null && cols.length < 3) cols = cols.length === 1 ? [cols[0], f[2], cols[0]] : [cols[0], f[2], cols[1]]; return cols.map(c => '<i style="background:' + cssCol(c) + '"></i>').join(''); };
   const medalDot = (m) => '<span class="medal m' + (m || 0) + '"></span>';
   const SEV_COL = ['', '#ff5a5a', '#ff8a3c', '#ffd23f', '#b7e04a', '#5fd98a', '#8fe0e0'];
-  const TOD_NAME = { day: 'Dia', sunset: 'Pôr do sol', dusk: 'Crepúsculo', night: 'Noite' }, WX_NAME = { clear: 'Tempo limpo', rain: 'Chuva', snow: 'Neve', fog: 'Neblina', sand: 'Tempestade de areia' };
+  const TOD_NAME = { day: 'Dia', manha: 'Manhã', sunset: 'Pôr do sol', dusk: 'Crepúsculo', night: 'Noite' }, WX_NAME = { clear: 'Tempo limpo', petalas: 'Ipês em flor', rain: 'Chuva', snow: 'Neve', fog: 'Neblina', sand: 'Tempestade de areia' };
   const kmOf = (len) => (len / 7.5 / 1000);
 
   // ----- stage mini maps -----
@@ -603,7 +603,7 @@ const UI = (() => {
       Save.d.seen.help = 1; startStage(mi.id); return;
     }
     const ns = firstStage(); // o fundo do título é sempre a primeira fase
-    loadStage(ns.id, 'kestrel', 0, { attract: true, quiet: true }).then(() => { G.W.bakedAll = true; });
+    loadStage(ns.id, 'kestrel', 0, { attract: true, quiet: true }).then(() => { G.W.bakedAll = true; if (VIDA[ns.id]) { placeCar(G.W, G.run.car, fiDe(G.W.track, VIDA[ns.id].titulo)); updateCam(G.run, 0.016, true); } }); // o fundo começa no trecho mais florido
   };
   U.show = show; U.startStage = startStage; U.isTouch = () => touchMode; U.setTouch = (v) => { touchMode = v; applySettings(); };
   return U;
