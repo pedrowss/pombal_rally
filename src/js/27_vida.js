@@ -18,21 +18,25 @@ const VIDA = {
 const LETRAS = (() => {
   const L = {}, h = (t) => t.split(' ').forEach(p => { L[p[0]] = [4, ...[...p.slice(1)].map(c => parseInt(c, 16))]; });
   h('A69F99 BE9E9E C78887 DE999E EF8E8F FF8E88 G78B97 H99F99 J11196 K9ACA9 L8888F O69996 PE9E88 Q699A5 RE9EA9 S7861E U99996 ZF124F 069996 2E168F 3E161E 499F11 5F8E1E 668E96 7F1244 869696 969716 &4A4A5');
-  Object.assign(L, { I: [1, 1, 1, 1, 1, 1], T: [3, 7, 2, 2, 2, 2], Y: [3, 5, 5, 2, 2, 2], V: [5, 17, 17, 10, 10, 4], X: [5, 17, 10, 4, 10, 17], M: [5, 17, 27, 21, 17, 17], N: [5, 17, 25, 21, 19, 17], W: [5, 17, 17, 21, 27, 17], 1: [3, 2, 6, 2, 2, 7], '.': [1, 0, 0, 0, 0, 1], '-': [3, 0, 0, 7, 0, 0], 'ª': [2, 3, 3, 0, 3, 0], ' ': [2, 0, 0, 0, 0, 0] });
+  Object.assign(L, { I: [1, 1, 1, 1, 1, 1], T: [3, 7, 2, 2, 2, 2], Y: [3, 5, 5, 2, 2, 2], V: [5, 17, 17, 10, 10, 4], X: [5, 17, 10, 4, 10, 17], M: [5, 17, 27, 21, 17, 17], N: [5, 17, 25, 21, 19, 17], W: [5, 17, 17, 21, 27, 17], 1: [3, 2, 6, 2, 2, 7], '.': [1, 0, 0, 0, 0, 1], '-': [3, 0, 0, 7, 0, 0], 'ª': [2, 3, 3, 0, 3, 0], 'º': [2, 3, 3, 0, 3, 0], "'": [1, 1, 1, 0, 0, 0], '!': [1, 1, 1, 1, 0, 1], ' ': [2, 0, 0, 0, 0, 0] });
   return L;
 })();
 const ACENTO = { '\u0301': [[2, 0], [1, 1]], '\u0302': [[1, 0], [2, 0], [0, 1], [3, 1]], '\u0303': [[1, 0], [3, 0], [0, 1], [2, 1]], '\u0300': [[1, 0], [2, 1]], '\u0327': [[2, 7]] };
 function letrasDe(txt) { // -> [largura, [[letra, x, acento]]]
   const out = []; let x = 0;
-  for (const c of txt.toUpperCase()) { const d = c === 'ª' ? [c] : [...c.normalize('NFD')], g = LETRAS[d[0]] || LETRAS[' ']; out.push([g, x, ACENTO[d[1]]]); x += g[0] + 1; }
+  for (const c of txt.toUpperCase()) { const d = c === 'ª' || c === 'º' ? [c] : [...c.normalize('NFD')], g = LETRAS[d[0]] || LETRAS[' ']; out.push([g, x, ACENTO[d[1]]]); x += g[0] + 1; }
   return [x - 1, out];
 }
-const PLACA_COR = { igreja: ['#fffaf0', '#23406a'], templo: ['#fffaf0', '#35557f'], escola: ['#2f5f9a', '#ffffff'], predio: ['#2f5f9a', '#ffffff'], publico: ['#e8e6de', '#23303f'], arena: ['#f2c230', '#23262e'], mercado: ['#c7352e', '#ffffff'], posto: ['#f2c230', '#8a1f18'], portaria: ['#3f6a4a', '#ffffff'], loja0: ['#c7352e', '#ffffff'], loja1: ['#e8902c', '#2a1a10'], loja2: ['#2f7a3f', '#ffffff'], loja3: ['#23262e', '#f2c230'], loja4: ['#2f5fa8', '#ffffff'], loja5: ['#8a3f8a', '#ffffff'] };
-function fazPlaca(nome, tipo) {
-  const linhas = [], [fundo, tinta] = PLACA_COR[tipo] || PLACA_COR.predio; let l = '';
+const PLACA_COR = { igreja: ['#fffaf0', '#23406a'], saude: ['#ffffff', '#1f6f8a'], praca: ['#3f7a3f', '#ffffff'], estacao: ['#23406a', '#f2c230'], templo: ['#fffaf0', '#35557f'], escola: ['#2f5f9a', '#ffffff'], predio: ['#2f5f9a', '#ffffff'], publico: ['#e8e6de', '#23303f'], arena: ['#f2c230', '#23262e'], mercado: ['#c7352e', '#ffffff'], posto: ['#f2c230', '#8a1f18'], portaria: ['#3f6a4a', '#ffffff'], loja0: ['#c7352e', '#ffffff'], loja1: ['#e8902c', '#2a1a10'], loja2: ['#2f7a3f', '#ffffff'], loja3: ['#23262e', '#f2c230'], loja4: ['#2f5fa8', '#ffffff'], loja5: ['#8a3f8a', '#ffffff'] };
+function medePlaca(nome) {
+  const linhas = []; let l = '';
   for (const p of nome.split(' ')) { if (l && (l + ' ' + p).length > 13) { linhas.push(l); l = p; } else l = l ? l + ' ' + p : p; }
   linhas.push(l);
-  const L = linhas.map(letrasDe), e = 1, w = Math.max(...L.map(a => a[0])) + 6, h = L.length * 9 + 4, cv = makeCanvas(w * e, h * e), c = cv.getContext('2d');
+  const L = linhas.map(letrasDe);
+  return { L, w: Math.max(...L.map(a => a[0])) + 6, h: L.length * 9 + 4 };
+}
+function fazPlaca(nome, tipo) {
+  const { L, w, h } = medePlaca(nome), [fundo, tinta] = PLACA_COR[tipo] || PLACA_COR.predio, cv = makeCanvas(w, h), c = cv.getContext('2d');
   c.fillStyle = '#16141f'; c.fillRect(0, 0, w, h); c.fillStyle = fundo; c.fillRect(1, 1, w - 2, h - 2); c.fillStyle = tinta;
   L.forEach(([lw, gs], i) => { const x0 = (w - lw) >> 1, y0 = 2 + i * 9; for (const [g, x, ac] of gs) {
     for (let r = 0; r < 5; r++) for (let b = 0; b < g[0]; b++) if (g[r + 1] >> (g[0] - 1 - b) & 1) c.fillRect(x0 + x + b, y0 + 2 + r, 1, 1);
@@ -124,14 +128,16 @@ const TREM = { fatias: 27, passo: 15, vel: 170 };
 function pontoLinha(pts, s) { for (let i = 1; i < pts.length; i++) { const dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1], L = Math.hypot(dx, dy); if (s <= L || i === pts.length - 1) return s > L ? null : [pts[i - 1][0] + dx * s / L, pts[i - 1][1] + dy * s / L, Math.atan2(dy, dx)]; s -= L; } }
 function vidaAnda(W, run, dt) {
   const car = run.car;
-  if (W.vidaRun !== run) { W.vidaRun = run; for (const b of W.bandos) b.t = -1; if (W.trem) W.trem.s = -1; }
+  if (W.vidaRun !== run) { W.vidaRun = run; for (const b of W.bandos) b.t = -1; if (W.trem) { W.trem.s = -1; W.trem.espera = 0; } }
   for (const b of W.bandos) {
-    if (b.t >= 0) { b.t += dt; continue; }
-    const dx = b.x - car.x, dy = b.y - car.y, r = 62 + car.speed * 0.32;
+    const dx = b.x - car.x, dy = b.y - car.y;
+    if (b.t >= 0) { b.t += dt; if (W.aberto && b.t > 20 && dx * dx + dy * dy > 1e6) b.t = -1; continue; } // no mapa aberto eles voltam
+    const r = 62 + car.speed * 0.32;
     if (car.speed > 12 && dx * dx + dy * dy < r * r) { b.t = 0; b.dir = Math.atan2(car.vy, car.vx); if (!run.W.semSom && typeof G !== 'undefined' && !G.attract && typeof Audio2 !== 'undefined') Audio2.revoada(); }
   }
   const T = W.trem;
-  if (T) { // sai quando o carro vem chegando, para os dois se cruzarem no viaduto
+  if (T && T.solto) trensDaLinha(W, car, dt);
+  else if (T) { // sai quando o carro vem chegando, para os dois se cruzarem no viaduto
     if (T.s < 0 && car.fi > T.fi - 250 && car.fi < T.fi + 40) { T.s = T.s0; if (typeof G !== 'undefined' && !G.attract && typeof Audio2 !== 'undefined') Audio2.apito(); }
     if (T.s >= 0 && T.s < T.L + 600) T.s += TREM.vel * dt;
   }
@@ -162,7 +168,7 @@ function vidaAlto(ctx, W, t) {
     if (!p.im) p.im = fazPlaca(p.nome, p.tipo);
     // a placa sai da beira da rua para dentro do lote, e nunca cobre a pista
     const vx = scrX(p.x + p.ux * 20, p.y + p.uy * 20) - sx, vy = scrY(p.x + p.ux * 20, p.y + p.uy * 20) - sy, L = Math.hypot(vx, vy) || 1, ux = vx / L, uy = vy / L;
-    const cx = sx + ux * (p.im.w / 2 + 2), cy = uy > 0.5 ? sy + p.im.h / 2 : sy - p.alt - p.im.h / 2 + 2;
+    const cx = sx + ux * (p.im.w / 2 + 2), cy = (p.baixo === undefined ? uy > 0.5 : p.baixo) ? sy + p.im.h / 2 : sy - p.alt - p.im.h / 2 + 2;
     ctx.drawImage(p.im.cv, Math.round(cx - p.im.w / 2), Math.round(cy - p.im.h / 2));
   }
   for (const v of W.varais) {

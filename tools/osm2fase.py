@@ -23,6 +23,7 @@ FASES = [{
     "paradas": [(-22.8643963, -43.4666738), (-22.8627185, -43.4659276), (-22.8614686, -43.4678689),
                 (-22.8618499, -43.4684131), (-22.8611922, -43.4692551), (-22.8617905, -43.4706204),
                 (-22.8633991, -43.4690678), (-22.8628018, -43.468434), (-22.8635768, -43.4671122)],
+    "bairro": True,          # lugares com nome perto da rota (ver lugares_do_bairro)
     "margem": 150,           # até que distância da rota (m) entram ruas, áreas e prédios
 }, {
     "id": "br2",
@@ -40,12 +41,14 @@ FASES = [{
                 (-22.8772618, -43.4730881),
                 (-22.8769959, -43.4709833), (-22.8769754, -43.4700732),      # desvio na R. da Fábrica
                 (-22.8767428, -43.4664901)],
+    "bairro": True,
     "margem": 150,
 }, {
     "id": "br3",
     "osm": "mapas/osm-shopping/bangu.json",
     "saida": "src/js/21_geo_br3.js",
     "mao_unica": False,
+    "bairro": True,
     "tudo": True,            # mapa aberto: entra o recorte inteiro, sem margem em volta da rota
     # A largada fica na Av. Dra. Maria Estrela, 60 m antes da esquina com a Estr. da Água Branca,
     # para o carro sair com rua pela frente. Os objetivos são cumpridos em ordem.
@@ -83,6 +86,38 @@ for _F in FASES:  # a rota de referência do mapa aberto: largada, objetivos em 
 def nome_curto(n):
     n = NOMES.get(n, n)
     return n.replace("Rua ", "R. ").replace("Avenida ", "Av. ").replace("Estrada ", "Estr. ").replace("Travessa ", "Tv. ").replace("Viaduto ", "Viad. ")
+
+
+def lugares_do_bairro(ruas, rota, kx, ky, lat0, lon0):
+    """Os lugares com nome de br1, br2 e br3 (a br4 usa os da br3), presos à rua em que ficam.
+
+    Junta os dois arquivos de mapas/overture-bangu. Aqui a planta não entra: nessas fases nada novo
+    pode bater no carro, e quem escolhe a casa que vira loja é o jogo (28_ruas.js).
+    """
+    todos = [l for f in ("lugares", "bairro") for l in json.load(open(os.path.join(RAIZ, "mapas/overture-bangu/%s.json" % f), encoding="utf-8"))["lugares"]]
+    perto = lambda x, y, ax, ay, bx, by: (lambda t: (ax + (bx - ax) * t, ay + (by - ay) * t))(max(0, min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (((bx - ax) ** 2 + (by - ay) ** 2) or 1))))
+    out = []
+    for l in todos:
+        x, y = (l["lon"] - lon0) * kx, (l["lat"] - lat0) * ky
+        if rota and min(math.dist((x, y), perto(x, y, *a, *b)) for a, b in zip(rota, rota[1:])) > 70: continue
+        e = {"L": (1, 0), "O": (-1, 0), "N": (0, 1), "S": (0, -1)}.get(l.get("lado"))
+        m = None
+        for r in ruas:
+            if l.get("rua") and r["nome"] != l["rua"]: continue
+            for (ax, ay), (bx, by) in zip(r["pts"], r["pts"][1:]):
+                L = math.dist((ax, ay), (bx, by))
+                if not L: continue
+                nx, ny = -(by - ay) / L, (bx - ax) / L
+                if e and abs(nx * e[0] + ny * e[1]) < 0.6: continue     # rua que não tem esse lado
+                px, py = perto(x, y, ax, ay, bx, by); dd = math.dist((x, y), (px, py))
+                if m is None or dd < m[0]: m = (dd, px, py, nx, ny, r["larg"])
+        if m is None or m[0] > 75: continue
+        dd, px, py, nx, ny, larg = m
+        if e and l["tipo"] not in ("predio", "praca", "estacao"):
+            s = 1 if nx * e[0] + ny * e[1] > 0 else -1; k = larg / 2 + 5; x, y = px + nx * s * k, py + ny * s * k
+        out.append({"nome": l["nome"], "tipo": l["tipo"], "p": [round(x, 1), round(y, 1)]})
+    print("  lugares do bairro: %d" % len(out))
+    return out
 
 
 def gera(F, d):
@@ -312,6 +347,7 @@ def gera(F, d):
             o["planta"] = 1
             print("  planta de %s: afastada %.1f m" % (l["nome"], max(0, falta)))
         lugares.append(o)
+    if F.get("bairro"): lugares = lugares_do_bairro(ruas_out, None if F.get("tudo") else pts, kx, ky, lat0, lon0)
 
     # ---- a rota passa perto de si mesma?
     acc = [0]

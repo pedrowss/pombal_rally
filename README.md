@@ -30,6 +30,7 @@ src/
   js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3); a br4 usa o mapa da br3
   js/24_missao.js    fase aberta: o mapa inteiro sem trajeto, com um destino (missão)
   js/27_vida.js      lugares com placa, árvores em flor, pombos, pipas, bandeirinhas e trem (usado pela br5)
+  js/28_ruas.js      o mesmo enfeite do 27 nas fases br1 a br4, sem mudar nenhum obstáculo
   js/25_seta.js      seta de direção da fase aberta: lê o caminho do GPS e diz para que lado virar
   js/21_scripts.js   STAGE_SCRIPTS: o "roteiro" de cada especial (retas, curvas, larguras)
   js/22_countries.js COUNTRIES, STAGES, RIVALS, pontuação, horário do dia/clima
@@ -65,6 +66,15 @@ Corrida comum, a primeira da lista `stages` do Brasil: por isso é a SS1, a do b
 - `python3 -I tools/osm2fase.py br5` gera a pista. `"norte": True` deixa o norte para cima, e `"calcadao": True` permite terminar numa rua de pedestres.
 - Os lugares com nome ficam em `mapas/overture-bangu/lugares.json`, tirados do Overture Maps (2026-12-16.0), com o id e a confiança de cada um. `lado` corrige o lado da rua pela numeração, porque o ponto do dado costuma cair no meio dela. `tipo` escolhe o modelo `br_<tipo>` e a cor da placa.
 - Os enfeites por trecho (metros desde a largada) estão em `VIDA.br5`, em `27_vida.js`. Só prédios, árvores e mastros têm colisão.
+
+## Enfeites nas outras fases (`br1` a `br4`)
+
+`montaRuas` (`28_ruas.js`) roda depois do cenário pronto e não mexe em colisão: os lugares com nome trocam só o desenho das casas que já estavam ali, e árvores, mastros e trem entram sem batida. É o que mantém justos os tempos salvos e a contagem de batidas.
+
+- Depois de mexer nela ou nos lugares, rode `node tools/colisao.js`: compara os obstáculos com e sem os enfeites e falha se algum mudar.
+- Os lugares vêm de `mapas/overture-bangu/lugares.json` (os da br5) mais `bairro.json`. `osm2fase.py` prende cada um à rua; a `br4` usa os da `br3`. O critério de escolha está no próprio `bairro.json`.
+- Cores das flores por rua e bandeirinhas ficam em `RUAS_VIDA`; a quantidade por fase, em `RUAS_FASE`.
+- Uma placa que cobriria o asfalto ou outra placa não aparece (`cabePlaca`).
 
 ## Fase aberta (missão)
 

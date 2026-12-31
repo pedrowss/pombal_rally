@@ -17,6 +17,7 @@
 24_missao.js
 25_seta.js
 27_vida.js
+28_ruas.js
 30_world.js
 40_sim.js
 50_render.js
