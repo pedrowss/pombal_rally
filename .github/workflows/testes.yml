@@ -1,0 +1,33 @@
+# Confere o jogo em cada PR, antes do merge: o merge na main já publica no ar.
+# Os testes ficam em tools/testes.js e rodam igual no computador: node tools/testes.js
+name: Testes
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jogo:
+    name: Testar o jogo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar o navegador # só o Playwright, fora do repositório; o Chrome já vem na máquina
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright-core@1.63.0
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Testar
+        env:
+          CHROME_CANAL: chrome
+        run: node tools/testes.js
