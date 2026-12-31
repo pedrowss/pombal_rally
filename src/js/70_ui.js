@@ -4,7 +4,7 @@ const UI = (() => {
   const $ = (id) => document.getElementById(id);
   const U = {};
   let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, selChar = '', garageFrom = 'title', settingsFrom = 'title', ang = 0;
-  let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false, quadroAtual = null;
+  let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, setaT = 0, setaK = '', setaV = '', setaN = 0, lastStage = null, confirmReset = false, quadroAtual = null;
   const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
   const set = () => Save.d.set;
   const fmtCr = (n) => Math.round(n).toLocaleString('pt-BR');
@@ -195,6 +195,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Modo livre</b><span>Ligado, você roda por onde quiser e uma seta mostra o trajeto. Desligado, sair do trajeto recoloca o carro na pista</span></div>' + seg('livre', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Ritmo do jogo</b><span>Deixa a corrida mais devagar, para quem achar rápido demais. O relógio desacelera junto</span></div>' + seg('pace', [[1, 'Normal'], [0.85, 'Calmo'], [0.7, 'Lento']]) + '</div>' +
         '<div class="panel opt"><div><b>Acelerar sozinho</b><span>O carro anda para a frente por conta própria. Você vira e freia</span></div><div class="seg">' + [[1, 'Ligado'], [0, 'Desligado']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
+        '<div class="panel opt"><div><b>Seta de direção</b><span>Na fase aberta, mostra no alto da tela para que lado virar na próxima esquina</span></div>' + seg('seta', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Tamanho do mapa</b><span>O mapa do canto da tela. Na fase aberta ele mostra as ruas em volta e o caminho sugerido</span></div>' + seg('mapa', [[1, 'Pequeno'], [2, 'Médio'], [3, 'Grande']]) + '</div>' +
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Velocidade em</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
@@ -367,6 +368,31 @@ const UI = (() => {
     else { big = ({ jump: 'Lombada', water: 'Água', bridge: 'Ponte', finish: 'Chegada' })[n.kind]; }
     return '<div class="pn ' + (cls || '') + '" style="--c:' + col + '">' + (n.kind === 'finish' ? '' : arrowSVG(n)) + '<div>' + big + (small ? '<small>' + small + '</small>' : '') + '</div></div>';
   }
+  // seta de direção: sempre no mesmo lugar, no alto. Só troca depois de duas leituras iguais, para não piscar numa derrapada
+  const SETA_TXT = { reto: () => 'Em frente', leve: (d) => d < 0 ? 'Leve à esquerda' : 'Leve à direita', curva: (d) => d < 0 ? 'Esquerda' : 'Direita', volta: () => 'Retorne', chegada: () => 'Destino' };
+  function setaSVG(o) {
+    if (o.tipo === 'reto') return '<svg viewBox="0 0 44 44"><path d="M22 40V16" fill="none" stroke="currentColor" stroke-width="6"/><path d="M22 3 34 19H10z" fill="currentColor"/></svg>';
+    if (o.tipo === 'chegada') return '<svg viewBox="0 0 44 44"><path d="M12 41V5" stroke="currentColor" stroke-width="5"/><path d="M14 5h23l-7 8 7 8H14z" fill="currentColor"/></svg>';
+    const svg = arrowSVG({ kind: 'turn', dir: o.dir, hp: o.tipo === 'volta', sq: o.tipo === 'curva', sev: 5 });
+    return o.tipo === 'curva' ? svg.replace('0 0 44 44', o.dir * 13 + ' 0 44 44') : svg; // a ponta da seta de 90 graus passa da borda do desenho: centraliza
+  }
+  function hudSeta(run, dt) {
+    const e = $('h-seta'), liga = !!(run.W.aberto && set().seta);
+    $('hud').classList.toggle('comseta', liga);
+    if (!liga || run.state !== 'run') { e.hidden = true; setaK = setaV = ''; setaT = 0; return; }
+    setaT -= dt; if (setaT > 0) return;
+    setaT = 0.1;
+    const o = setaDirecao(run); if (!o) { e.hidden = true; return; }
+    const k = o.tipo + o.dir;
+    setaN = k === setaV ? setaN + 1 : 1; setaV = k;
+    if (k !== setaK && setaK && setaN < 2) return;
+    if (k !== setaK) { setaK = k; e.children[0].innerHTML = setaSVG(o); e.querySelector('b').textContent = SETA_TXT[o.tipo](o.dir); }
+    const vira = o.tipo === 'leve' || o.tipo === 'curva' || o.tipo === 'volta', ja = vira && o.m < SETA.agora;
+    e.className = ja ? 'ja' : vira ? 'vira' : '';
+    e.querySelector('i').textContent = ja ? 'Agora' : (o.tipo === 'reto' ? 'por ' : 'em ') + (o.m < 10 ? Math.round(o.m) : Math.round(o.m / 10) * 10) + ' m';
+    const r = e.querySelector('small'); r.textContent = o.rua; r.hidden = !o.rua;
+    e.hidden = false;
+  }
   U.hud = (G, dt) => {
     ang += dt * 0.9;
     const tc = $('turn'), cc = $('ccar');
@@ -396,6 +422,7 @@ const UI = (() => {
       hr.lastElementChild.textContent = 'Trajeto a ' + Math.round(Math.hypot(tk.x[i] - car.x, tk.y[i] - car.y) / 6) + ' m';
     }
     hr.hidden = !fora;
+    hudSeta(run, dt);
     // o prazo da carta da vez
     { const e = $('h-prazo'), p = run.W.stage.correio && run.state !== 'done' ? run.ms : null; e.hidden = !p; if (p) { e.textContent = p.atrasada ? 'Carta atrasada' : 'Prazo ' + Math.ceil(p.prazo) + ' s'; e.className = p.atrasada || p.prazo < 10 ? 'bad' : 'neu'; } }
     // o nome da rua em que o carro está, embaixo

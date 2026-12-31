@@ -251,6 +251,20 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #hud.aberto #h-blitz{top:22%}
 /* celular deitado: fora da fase aberta o mapa some; nela ele aparece no alto, e a legenda vai para a esquerda dele */
 @media (max-height:480px){#hud.aberto #h-map{display:block;top:calc(var(--st) + 66px)}#hud.aberto #h-rota{right:calc(var(--gr) + var(--ms,132px) + 8px);top:calc(var(--st) + 122px);width:auto;max-width:200px}}
+/* seta de direção da fase aberta: lugar fixo no alto, no meio; no celular em pé, à esquerda do mapa */
+#h-seta{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:236px;box-sizing:border-box;padding:6px 10px 6px 6px;background:rgba(13,15,21,.82);color:var(--paper);border:3px solid var(--paper);border-radius:6px;font-family:var(--disp);text-transform:uppercase}
+#h-seta[hidden]{display:none}
+#h-seta svg{display:block;width:68px;height:68px}
+#h-seta div{min-width:0;flex:1}
+#h-seta b{display:block;font-weight:900;font-size:29px;line-height:.95}
+#h-seta i{display:block;font-style:normal;font-weight:800;font-size:21px;line-height:1.1;font-variant-numeric:tabular-nums}
+#h-seta small{display:block;font-weight:700;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#h-seta small[hidden]{display:none}
+#h-seta.vira{color:var(--sun);border-color:var(--sun)}
+#h-seta.ja{background:var(--sun);border-color:var(--sun);color:#15171c}
+#hud.comseta #h-rota svg{display:none}
+@media (max-width:640px) and (orientation:portrait){#h-seta{left:var(--gl);top:calc(var(--st) + 126px);transform:none;width:calc(100% - var(--gl) - var(--gr) - var(--ms,132px) - 8px);max-width:220px;gap:5px;padding:5px 6px 5px 3px}#h-seta svg{width:58px;height:58px}#h-seta b{font-size:25px}#h-seta i{font-size:19px}#h-seta small{font-size:13px}#hud.comseta #h-blitz{top:calc(var(--st) + var(--ms,132px) + 108px)}}
+@media (max-width:420px) and (orientation:portrait){#h-seta{top:calc(var(--st) + 160px)}}
+@media (max-height:480px){#h-seta{left:calc(50% - 10px);width:190px;padding:3px 8px 3px 3px}#h-seta svg{width:54px;height:54px}#h-seta b{font-size:24px}#h-seta i{font-size:18px}#h-seta small{font-size:12px}#hud.comseta #h-blitz{top:calc(var(--st) + 122px)}}
 .ccard.secreto span{color:var(--mute)}.ccard.secreto canvas{opacity:.9}
 .ccod{display:flex;gap:10px;align-items:stretch;margin-top:8px}.ccod input{flex:1;min-width:0;font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:4px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:var(--paper)}.ccod input:focus{outline:none;border-color:var(--hot)}.ccod .btn{flex:none}
 </style>
@@ -267,6 +281,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
     <div id="h-count" hidden></div>
     <div id="h-wrong" hidden>Contramão</div>
     <div id="h-rota" hidden><svg viewBox="0 0 24 24"><path d="M3 10h11V5l8 7-8 7v-5H3z" fill="currentColor"/></svg><span></span></div>
+    <div id="h-seta" hidden><span></span><div><b></b><i></i><small></small></div></div>
     <div id="h-surf" class="pix" hidden></div>
     <div id="h-rua" hidden></div>
     <div id="h-blitz" hidden></div>

@@ -29,6 +29,7 @@ src/
   js/20_tracks.js    superfícies (asfalto, cascalho, neve...), linha central da pista, notas do navegador
   js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3); a br4 usa o mapa da br3
   js/24_missao.js    fase aberta: o mapa inteiro sem trajeto, com um destino (missão)
+  js/25_seta.js      seta de direção da fase aberta: lê o caminho do GPS e diz para que lado virar
   js/21_scripts.js   STAGE_SCRIPTS: o "roteiro" de cada especial (retas, curvas, larguras)
   js/22_countries.js COUNTRIES, STAGES, RIVALS, pontuação, horário do dia/clima
   js/23_pars.js      PARS: tempo de referência de cada especial (base das medalhas)
@@ -63,6 +64,7 @@ Cerca de 70% do tamanho do arquivo são os dois blobs em base64 (voz e capa). O 
 - O melhor tempo fica em `missoes` dentro do save, separado de `best`. Não há fantasma.
 - Os dados saem de `python3 -I tools/osm2fase.py br3` (a entrada `"tudo": True` leva o recorte inteiro). A largada, os `objetivos` (nome, latitude, longitude) e o `posto` ficam nessa entrada; `posto_antes` diz antes de qual objetivo o posto é obrigatório.
 - A cada objetivo cumprido abre um quadro com a próxima missão. O minimapa (três tamanhos, em Ajustes) mostra o caminho sugerido, calculado no grafo das ruas (`fazGrafo`, `caminhoPts`).
+- A seta de direção (`25_seta.js`, desenhada por `hudSeta` em `70_ui.js`) fica fixa no alto da tela e diz o que fazer na próxima esquina, do ponto de vista de quem dirige. Vem ligada e pode ser desligada em Ajustes (`set.seta`). As distâncias de aviso estão em `SETA`.
 - O posto (`stepPosto`): parar na zona por 5 s libera e tira as barreiras. Quem rompe a barreira é seguido pela viatura (`stepViatura`), que chega perto e pergunta se a pessoa vai parar. Sim: bronca de 10 s. Não: sirene e perseguição; um toque prende e o objetivo recomeça; ficar a mais de 80 m por 4 s despista. Os números estão em `BLITZ`.
 - Batidas (`stepBatidas`): na 11ª batida forte aparece a ronda (são 10 toleradas, em `BLITZ.batidas`, com a contagem na tela), com a mesma pergunta. Depois da primeira ronda são 30 toleradas (`BLITZ.batidasDepois`) e a contagem não aparece mais. Cada partida recomeça do zero. A ronda é o Puliça; para quem joga de Puliça, é a Federal.
 - O Puliça Federal está em `CHARS` com `npc: true`: aparece na lista de pilotos, mas não pode ser escolhido.
