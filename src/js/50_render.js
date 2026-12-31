@@ -252,6 +252,7 @@ function renderFrame(G, dt) {
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if ((V.frame & 127) === 0) trimChunks(world, V.frame, 260);
+  if (!G.attract) desenhaPostos(ctx, run);
   if (run.alvo && !G.attract) { // o destino da missão pulsa no chão
     const M = run.alvo, mx = scrX(M.x, M.y), my = scrY(M.x, M.y), f = (G.time * 0.8) % 1;
     if (mx > -90 && mx < W + 90 && my > -90 && my < H + 90) {

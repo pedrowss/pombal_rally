@@ -31,6 +31,7 @@ src/
   js/24_missao.js    fase aberta: o mapa inteiro sem trajeto, com um destino (missão)
   js/27_vida.js      lugares com placa, árvores em flor, pombos, pipas, bandeirinhas e trem (usado pela br5)
   js/28_ruas.js      o mesmo enfeite do 27 nas fases br1 a br4, sem mudar nenhum obstáculo
+  js/26_passeio.js   Cidade aberta: andar sem missão, com gasolina e postos
   js/25_seta.js      seta de direção da fase aberta: lê o caminho do GPS e diz para que lado virar
   js/21_scripts.js   STAGE_SCRIPTS: o "roteiro" de cada especial (retas, curvas, larguras)
   js/22_countries.js COUNTRIES, STAGES, RIVALS, pontuação, horário do dia/clima
@@ -93,6 +94,15 @@ Corrida comum, a primeira da lista `stages` do Brasil: por isso é a SS1, a do b
 - Batidas (`stepBatidas`): na 11ª batida forte aparece a ronda (são 10 toleradas, em `BLITZ.batidas`, com a contagem na tela), com a mesma pergunta. Depois da primeira ronda são 30 toleradas (`BLITZ.batidasDepois`) e a contagem não aparece mais. Cada partida recomeça do zero. A ronda é o Puliça; para quem joga de Puliça, é a Federal.
 - O Puliça Federal está em `CHARS` com `npc: true`: aparece na lista de pilotos, mas não pode ser escolhido.
 - No mapa aberto o norte fica para cima e uma unidade do jogo vale 1/6 de metro: `x = leste * 6`, `y = -norte * 6`, a partir da largada.
+
+## Cidade aberta (`br6`)
+
+O mapa do Bangu livre só para andar: sem missão, contagem, relógio, polícia nem ranking. É o lugar para testar ideias antes de levar para as outras fases.
+
+- `passeio: true`, em `22_countries.js`, liga as regras de `26_passeio.js`. `21_geo_br6.js` usa as listas da `br3`, sem copiar.
+- A fase nunca chega a `done`, então nada dela vai para o save nem para o ranking.
+- **Gasolina** (`set.gas`): os números estão em `GAS`. Os postos são os lugares do mapa com `tipo: "posto"`. Na reserva, `run.alvo` e `run.gps` apontam para o mais perto. Frear dentro do círculo enche o tanque; vazio e parado, o guincho leva ao posto.
+- A gasolina só vale aqui, porque mudaria os tempos das corridas. O velocímetro (`set.vel`) pode ser desligado em todas as fases.
 
 ## Correio do Pombal (`br4`)
 

@@ -195,6 +195,10 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-tr{right:var(--gr);top:calc(var(--st) + 14px);display:flex;align-items:flex-end;gap:10px}
 #h-speed{font-family:var(--disp);font-weight:800;font-size:40px;line-height:.9;font-variant-numeric:tabular-nums;text-align:right;min-width:2.4ch}
 #h-tr .u{color:var(--mute);line-height:1.5;text-align:left}
+#h-tr[hidden],#h-time[hidden],#h-prog[hidden]{display:none}
+/* tanque de gasolina (Cidade aberta) */
+#h-gas{position:relative;width:118px;height:16px;margin-top:5px;background:rgba(243,240,230,.18);border:2px solid var(--paper);border-radius:3px;box-sizing:border-box}#h-gas[hidden]{display:none}
+#h-gas i{display:block;height:100%;background:var(--good)}#h-gas.pouca i{background:var(--bad)}#h-gas.pouca{border-color:var(--bad)}
 #h-gear{color:var(--sun);font-size:14px;display:block}
 #h-pause{pointer-events:auto;position:absolute;right:var(--gr);top:calc(var(--st) + 70px);width:46px;height:46px;border-radius:4px;background:rgba(13,15,21,.72);display:grid;place-items:center}
 #h-pause i{display:block;width:16px;height:16px;border-left:5px solid var(--paper);border-right:5px solid var(--paper);box-sizing:border-box}
@@ -321,7 +325,7 @@ table.rk tr.vaga td{color:var(--mute);opacity:.55}
   <canvas id="game"></canvas>
   <div id="hud" hidden>
     <div id="h-prog"><i></i></div>
-    <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div><div id="h-prazo" hidden></div></div>
+    <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div><div id="h-prazo" hidden></div><div id="h-gas" hidden><i></i></div></div>
     <div id="h-tr" class="hbox"><div id="h-speed">0</div><div class="pix u"><span id="h-gear">1</span><span id="h-unit">km/h</span></div></div>
     <button id="h-pause" aria-label="Pausa"><i></i></button>
     <button id="h-reset">Recolocar</button>

@@ -39,6 +39,7 @@ const COUNTRIES = [
     missoes: [
       { id: 'br3', aberto: true, name: 'Bangu livre', tod: 'day', weather: 'petalas', blurb: 'O bairro inteiro aberto e três objetivos em sequência: Hospital da Mulher, Bangu Shopping e Caixa Econômica. As ruas, você escolhe.' },
       { id: 'br4', aberto: true, correio: true, nova: true, name: 'Correio do Pombal', tod: 'sunset', weather: 'clear', blurb: 'Seis cartas para entregar antes de escurecer, cada uma com o seu prazo. Pare no círculo para entregar.' },
+      { id: 'br6', aberto: true, passeio: true, nova: true, name: 'Cidade aberta', tod: 'day', weather: 'petalas', blurb: 'O bairro inteiro para andar à vontade, sem missão e sem relógio. Fique de olho na gasolina: os postos estão no mapa.' },
     ],
   },
   {

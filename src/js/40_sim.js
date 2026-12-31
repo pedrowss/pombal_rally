@@ -233,6 +233,7 @@ function stepRun(run, inp, fx) {
     else inp = { steer: clamp(-car.d * 0.03 - angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]) * 2, -1, 1), thr: 0, brk: car.speed > 4 ? 0.7 : 0, hb: false };
   }
   const pfi = car.fi;
+  if (run.gas) inp = comandosGas(run, inp);
   stepCar(run, car, inp, dt, fx);
   if (run.fura) { // viatura: parada contra um obstáculo e insistindo no acelerador, passa por dentro dele
     if (run.atravessa > 0) run.atravessa -= dt;

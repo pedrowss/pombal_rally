@@ -10,7 +10,7 @@ const RUAS_VIDA = {
   // bandeirinhas de um lado ao outro da rua, entre dois pontos
   varais: [[[-622, 40], [-640, -30]], [[-345, 274], [-300, 298]], [[165, -1420], [160, -1560]], [[137, -620], [134, -690]], [[-250, 270], [-215, 318]], [[-1098, -870], [-1096, -935]]],
 };
-const RUAS_FASE = { br1: { passo: 21, pombos: 130 }, br2: { passo: 21, pombos: 190 }, br3: { passo: 30, pombos: 260 }, br4: { passo: 30, pombos: 260 } };
+const RUAS_FASE = { br1: { passo: 21, pombos: 130 }, br2: { passo: 21, pombos: 190 }, br3: { passo: 30, pombos: 260 }, br4: { passo: 30, pombos: 260 }, br6: { passo: 30, pombos: 260 } };
 // lugares grandes ou só com placa (o prédio ou a praça já está no mapa)
 const SO_PLACA = { predio: 1, praca: 1, estacao: 1, estadio: 1, samba: 1, upa: 1 }, PLACA_ORDEM = ['estadio', 'samba', 'upa', 'estacao', 'saude', 'publico', 'praca', 'predio', 'igreja', 'escola', 'mercado', 'arena', 'posto', 'portaria', 'templo'];
 

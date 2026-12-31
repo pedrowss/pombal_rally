@@ -20,7 +20,7 @@ const UI = (() => {
 
   // ----- stage mini maps -----
   const _mini = {};
-  const numFase = (st) => st.aberto ? 'Missão ' + (st.si + 1) : 'SS' + (st.si + 1);
+  const numFase = (st) => st.passeio ? 'Passeio' : st.aberto ? 'Missão ' + (st.si + 1) : 'SS' + (st.si + 1);
   const compFase = (st) => (st.aberto ? GEO[st.id].comprimento / 1000 : kmOf(miniOf(st).len)).toFixed(1) + ' km';
   function miniOf(stage) {
     if (_mini[stage.id]) return _mini[stage.id];
@@ -35,6 +35,7 @@ const UI = (() => {
     const ox = (W - (b.x1 - b.x0) * sc) / 2, oy = (H - (b.y1 - b.y0) * sc) / 2;
     c.clearRect(0, 0, W, H); desenhaPlanta(c, def, b, sc, ox, oy);
     for (const [p, col] of [[def.rota[0], '#46d98a']].concat(def.objetivos.map(o => [o.p, '#ff5a5a']))) { c.fillStyle = col; c.strokeStyle = '#15171c'; c.lineWidth = 2; c.beginPath(); c.arc(ox + (p[0] - b.x0) * sc, oy + (-p[1] - b.y0) * sc, 5.5, 0, TAU); c.fill(); c.stroke(); }
+    if (stage.passeio) for (const l of def.lugares) if (l.tipo === 'posto') { c.fillStyle = '#f2c230'; c.strokeStyle = '#15171c'; c.lineWidth = 1.5; c.beginPath(); c.rect(ox + (l.p[0] - b.x0) * sc - 4, oy + (-l.p[1] - b.y0) * sc - 4, 8, 8); c.fill(); c.stroke(); }
   }
   // minimapa da missão: a planta em volta do carro, com o destino (preso na beira quando está longe)
   const MM = 0.16; // pixels por metro
@@ -62,7 +63,8 @@ const UI = (() => {
     // um ponto fora do quadro fica preso na beira, para mostrar o lado
     const ponto = (x, y, cor, raio, quad) => { const dx = sx(x) - h, dy = sy(y) - h, k = Math.min(1, (h - 6) / Math.max(Math.abs(dx), Math.abs(dy), 0.01)), qx = h + dx * k, qy = h + dy * k; c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.fillStyle = cor; c.beginPath(); if (quad) c.rect(qx - raio, qy - raio, raio * 2, raio * 2); else c.arc(qx, qy, raio, 0, TAU); c.fill(); c.stroke(); };
     if (P && ms.k === P.antes && ms.posto === 'pendente') ponto(P.x, P.y, '#f2c230', 3.5, true);
-    ponto(M.x, M.y, '#ff5a5a', 5);
+    if (run.gas && gasLigada()) { const q = postoPerto(run, car.x, car.y); for (const p of run.W.missao.postos) if ((q && p === q.p) || (Math.abs(sx(p.x) - h) < h && Math.abs(sy(p.y) - h) < h)) ponto(p.x, p.y, '#f2c230', 4, true); } // o mais perto fica preso na beira
+    if (M) ponto(M.x, M.y, '#ff5a5a', 5);
     for (const v of run.viaturas) if (v.estado === 'atras') ponto(v.car.x, v.car.y, (G.time * 4 | 0) & 1 ? '#2c6cf0' : '#e0262c', 4.5);
     c.save(); c.translate(h, h); c.rotate(car.a); c.fillStyle = '#46d98a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(8, 0); c.lineTo(-5, -5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.stroke(); c.restore();
   }
@@ -169,8 +171,8 @@ const UI = (() => {
       });
       (c.missoes || []).forEach((s) => {
         const r = (Save.d.missoes || {})[s.id];
-        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">' + (s.nova ? 'Fase nova · ' + compFase(s) : 'Fora da corrida · experimento') + '</span><b>' + s.name + '</b><div class="meta">' + s.blurb + '</div>' +
-          '<div class="best num">' + (r ? (s.correio ? medalDot(r.medal) : '') + fmtTime(r.t) : '<span style="color:var(--mute)">Ainda não concluída</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + s.id + '">Jogar</button></div>';
+        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + s.id + '"></canvas><div class="mid"><span class="pix ss">' + (s.passeio ? 'Novo · passeio' : s.nova ? 'Fase nova · ' + compFase(s) : 'Fora da corrida · experimento') + '</span><b>' + s.name + '</b><div class="meta">' + s.blurb + '</div>' +
+          '<div class="best num">' + (s.passeio ? '<span style="color:var(--mute)">Sem relógio e sem ranking</span>' : r ? (s.correio ? medalDot(r.medal) : '') + fmtTime(r.t) : '<span style="color:var(--mute)">Ainda não concluída</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + s.id + '">Jogar</button></div>';
       });
       h += '</div><div style="display:flex;flex-direction:column;gap:10px"><button class="panel carpick" data-a="chars"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>Trocar de piloto</span></div>' + ICON_FWD.replace('<svg', '<svg width="18" height="18"') + '</button>' +
         '<div class="panel side"><h3>Classificação' + (rb ? (rb.complete ? '' : ' após ' + rb.done + ' de ' + c.stages.length + ' especiais') : '') + '</h3>' + (rb ? boardRows(rb.rows, timeCells) : '<p class="note">Sete rivais estão esperando. Corra uma especial para entrar na tabela.</p>') +
@@ -204,6 +206,8 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Seta de direção</b><span>Na fase aberta, mostra no alto da tela para que lado virar na próxima esquina</span></div>' + seg('seta', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Tamanho do mapa</b><span>O mapa do canto da tela. Na fase aberta ele mostra as ruas em volta e o caminho sugerido</span></div>' + seg('mapa', [[1, 'Pequeno'], [2, 'Médio'], [3, 'Grande']]) + '</div>' +
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Velocímetro</b><span>Mostra a velocidade e a marcha, em todas as fases</span></div>' + seg('vel', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
+        '<div class="panel opt"><div><b>Gasolina</b><span>Só na Cidade aberta. O tanque esvazia e você abastece nos postos do mapa: entre no círculo amarelo e freie</span></div>' + seg('gas', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Velocidade em</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
         '<div class="panel opt"><div><b>Vibração</b><span>Nos celulares que têm</span></div>' + seg('vib', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Sombras</b><span>Desligue se o jogo estiver lento</span></div>' + seg('gfx', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
@@ -222,7 +226,7 @@ const UI = (() => {
     },
     pause() {
       const st = G.W.stage;
-      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + numFase(st) + ' ' + st.name + '</span><h2>Pausa</h2><button class="btn go" data-a="resume">Continuar</button><button class="btn" data-a="restart">Recomeçar ' + (st.aberto ? 'a missão' : 'a especial') + '</button><button class="btn" data-a="settings" data-v="pause">Ajustes</button><button class="btn" data-a="quit">Sair ' + (st.aberto ? 'da missão' : 'da especial') + '</button></div></section>';
+      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + numFase(st) + ' ' + st.name + '</span><h2>Pausa</h2><button class="btn go" data-a="resume">Continuar</button><button class="btn" data-a="restart">Recomeçar ' + (st.passeio ? 'o passeio' : st.aberto ? 'a missão' : 'a especial') + '</button><button class="btn" data-a="settings" data-v="pause">Ajustes</button><button class="btn" data-a="quit">Sair ' + (st.passeio ? 'do passeio' : st.aberto ? 'da missão' : 'da especial') + '</button></div></section>';
     },
     quadro(o) {
       return '<section class="screen"><div class="panel dlg quadro"><div class="qtop">' + (o.retrato ? '<canvas width="32" height="32" data-port="' + o.retrato + '"></canvas>' : '') + '<div>' + (o.selo ? '<span class="pix" style="color:var(--hot)">' + o.selo + '</span>' : '') + '<h2>' + o.titulo + '</h2></div></div><p>' + o.texto + '</p>' +
@@ -320,6 +324,7 @@ const UI = (() => {
     const s = set();
     Audio2.setVol(s.vol); Audio2.setMusic(s.music); Audio2.setVoice(s.voice);
     cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0; G.pace = clamp(+s.pace || 1, 0.5, 1);
+    $('h-tr').hidden = s.vel === 0;
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
@@ -337,7 +342,7 @@ const UI = (() => {
     lastStage = st; results = null;
     { const pc = CHAR_BY_ID[Save.d.char]; const poder = charOpen(pc) && !st.aberto; G.guia = !!(poder && pc.guia); G.fura = !!(poder && pc.fura); } // na missão, a Bibi e o Puliça dirigem como os outros
     show(''); $('hud').hidden = true;
-    $('l-ss').textContent = st.country.rally + ' · ' + numFase(st) + ' · ' + compFase(st) + ' · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
+    $('l-ss').textContent = st.country.rally + ' · ' + numFase(st) + (st.passeio ? '' : ' · ' + compFase(st)) + ' · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
     Audio2.music(false); Audio2.silence();
     const g = set().ghost && !st.aberto ? Save.ghost(id) : null;
@@ -346,7 +351,8 @@ const UI = (() => {
       $('loading').hidden = true; $('hud').hidden = false;
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
       $('h-notes').innerHTML = ''; $('h-rua').hidden = true; $('h-blitz').hidden = true; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
-      $('h-ss').textContent = numFase(st) + ' ' + st.name + (st.aberto && DEPURA.etapa ? ' · debug: ' + (DEPURA.posto ? 'antes do posto' : 'etapa ' + DEPURA.etapa) : '');
+      $('h-time').hidden = $('h-prog').hidden = !!st.passeio;
+      $('h-ss').textContent = (st.passeio ? '' : numFase(st) + ' ') + st.name + (st.aberto && DEPURA.etapa ? ' · debug: ' + (DEPURA.posto ? 'antes do posto' : 'etapa ' + DEPURA.etapa) : '');
       // split ticks on the progress bar
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
@@ -427,7 +433,7 @@ const UI = (() => {
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
     $('h-wrong').hidden = !wrong;
     // fora do trajeto, no modo livre: uma seta aponta de volta, sem obrigar
-    const ms = run.alvo, fora = run.state === 'run' && (ms ? true : !!run.livre && car.edge > 45), hr = $('h-rota');
+    const ms = run.alvo, fora = run.state === 'run' && (ms ? true : !run.W.aberto && !!run.livre && car.edge > 45), hr = $('h-rota');
     if (fora && ms) { // na missão a seta aponta sempre para o destino
       hr.firstElementChild.style.transform = 'rotate(' + Math.atan2(scrY(ms.x, ms.y) - scrY(car.x, car.y), scrX(ms.x, ms.y) - scrX(car.x, car.y)).toFixed(2) + 'rad)';
       hr.lastElementChild.textContent = ms.nome + ' · ' + Math.round(Math.hypot(ms.x - car.x, ms.y - car.y) / run.W.geo.upm) + ' m';
@@ -440,6 +446,7 @@ const UI = (() => {
     hudSeta(run, dt);
     // o prazo da carta da vez
     { const e = $('h-prazo'), p = run.W.stage.correio && run.state !== 'done' ? run.ms : null; e.hidden = !p; if (p) { e.textContent = p.atrasada ? 'Carta atrasada' : 'Prazo ' + Math.ceil(p.prazo) + ' s'; e.className = p.atrasada || p.prazo < 10 ? 'bad' : 'neu'; } }
+    { const e = $('h-gas'), g = run.gas && gasLigada() ? run.gas : null; e.hidden = !g; if (g) { e.firstElementChild.style.width = (g.v * 100).toFixed(1) + '%'; e.className = g.v < GAS.reserva && !g.enchendo ? 'pouca' : ''; } if (run.gas) { const t = g && g.enchendo ? 'Abastecendo' : run.W.stage.name, s = $('h-ss'); if (s.textContent !== t) s.textContent = t; } }
     // o nome da rua em que o carro está, embaixo
     { const e = $('h-rua'), t = run.state === 'run' && run.rua ? run.rua : ''; if (e.textContent !== t) e.textContent = t; e.hidden = !t; }
     // polícia atrás: quem é, e se a sirene já está ligada

@@ -149,6 +149,7 @@ function fazViatura(run, quem, motivo, casa) {
     inp: { steer: 0, thr: 0, brk: 0, hb: false }, pr: { W: run.W, state: 'run', livre: true, wet: false, atravessa: 1, hits: 0 } };
 }
 function iniciaMissao(run) {
+  if (run.W.stage.passeio) return iniciaPasseio(run);
   const M = run.W.missao, P = M.posto;
   run.ms = { k: 0, posto: 'pendente', dentro: false, parado: 0, avisou: false, gpsT: 0, falta0: 0, naoT: 0, batidas: 0, hits0: 0, rondas: 0 };
   run.alvo = M.alvos[0]; run.gps = null;
@@ -174,6 +175,7 @@ const perseguido = (run) => run.viaturas.find(n => n.estado === 'atras');
 
 // regras da missão, uma vez por passo da física
 function stepMissao(run, fx) {
+  if (run.W.stage.passeio) { stepPasseio(run, fx); return passaRua(run, fx); }
   const car = run.car, W = run.W, M = W.missao, ms = run.ms, dt = DT, alvo = run.alvo;
   if (car.speed > run.topSpeed) run.topSpeed = car.speed;
   run.falta = Math.hypot(alvo.x - car.x, alvo.y - car.y);
@@ -205,6 +207,11 @@ function stepMissao(run, fx) {
     if (M.posto && ms.k === M.posto.antes && ms.posto === 'pendente') run.gps = caminhoPts(M.grafo, car.x, car.y, M.posto.x, M.posto.y).concat(caminhoPts(M.grafo, M.posto.x, M.posto.y, a.x, a.y).slice(2));
     else run.gps = caminhoPts(M.grafo, car.x, car.y, a.x, a.y);
   }
+  passaRua(run, fx);
+}
+// o nome da rua debaixo do carro e a borda do mapa
+function passaRua(run, fx) {
+  const car = run.car, W = run.W;
   if (run.tick % 12 === 0) { // o nome da rua só troca depois de o carro firmar nela, não a cada esquina cruzada
     const n = geoNomeRua(W.geo, car.x, car.y);
     if (n && n !== run.rua) { run.ruaN = n === run.ruaV ? run.ruaN + 1 : 1; run.ruaV = n; if (run.ruaN >= 5) run.rua = n; }

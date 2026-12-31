@@ -12,11 +12,13 @@
 21_geo_br3.js
 21_geo_br4.js
 21_geo_br3_leste.js
+21_geo_br6.js
 21_geo_br5.js
 22_countries.js
 23_pars.js
 24_missao.js
 25_seta.js
+26_passeio.js
 27_vida.js
 28_ruas.js
 30_world.js
