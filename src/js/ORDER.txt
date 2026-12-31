@@ -14,6 +14,7 @@
 22_countries.js
 23_pars.js
 24_missao.js
+25_seta.js
 30_world.js
 40_sim.js
 50_render.js
