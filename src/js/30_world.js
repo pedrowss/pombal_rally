@@ -351,6 +351,8 @@ function placeScenery(W) {
     W.ox.push(x); W.oy.push(y); W.orot.push(rot); W.om.push(m ? mIdx(name) : -1); W.ofl.push(fl); W.or.push(r); W.ohx.push(hx); W.ohy.push(hy);
     return W.ox.length - 1;
   };
+  // para montaRuas: peça sem colisão nenhuma, e troca só do desenho de uma que já existe
+  const enfeite = { poe: (name, x, y, rot) => { W.ox.push(x); W.oy.push(y); W.orot.push(rot); W.om.push(mIdx(name)); W.ofl.push(0); W.or.push(0); W.ohx.push(0); W.ohy.push(0); }, troca: (i, name) => { W.om[i] = mIdx(name); } };
   const pick = (list) => { let t = 0; for (const e of list) t += e[1]; let r = rnd() * t; for (const e of list) { r -= e[1]; if (r <= 0) return e[0]; } return list[0][0]; };
   const hw = (i) => tr.w[clamp(Math.round(i), 0, tr.n - 1)];
   const at = (fi, off) => trackPoint(tr, clamp(fi, 0, tr.n - 1.001), off, P);
@@ -401,9 +403,10 @@ function placeScenery(W) {
     }
     const L = W.limite, lado = 130;
     for (let y = L[1] - 200; y < L[3] + 200; y += lado) for (let x = L[0] - 200; x < L[2] + 200; x += lado) if (rnd() < 0.5) add(pick(th.open.m), x + rnd() * lado, y + rnd() * lado, rnd() * TAU, { space: 5 });
+    montaRuas(W, enfeite);
     return congelaCenario(W, rnd);
   }
-  if (W.geo) montaLugares(W, { add, free }); // antes do público e das casas, para os lugares com nome ficarem onde são
+  if (VIDA[W.stage.id]) montaLugares(W, { add, free }); // antes do público e das casas, para os lugares com nome ficarem onde são
   // start and finish
   arch('arch_start', tr.startI); arch('arch_finish', tr.finishI);
   crowd(tr.startI - 34, tr.startI + 22, -1, 3); crowd(tr.startI - 34, tr.startI + 22, 1, 3);
@@ -562,6 +565,7 @@ function placeScenery(W) {
       }
     }
   }
+  montaRuas(W, enfeite);
   congelaCenario(W, rnd);
 }
 // passa o cenário para vetores compactos e monta a grade de busca

@@ -127,6 +127,21 @@ def('br_escola', { N: 64, col: [20, 10], night: true }, (n) => {
 });
 // lona cultural: tenda branca e azul sobre arquibancada
 def('br_arena', { N: 48, col: 19 }, () => { const v = new Vox(42, 42, 22); v.cyl(21, 21, 0, 6, 19, (x, y, z) => z % 2 ? 0x8a8478 : 0xb4aea0); v.cyl(21, 21, 6, 20, t => 20 * (1 - t) * (1 - t * 0.35) + 1.5, (x, y) => (Math.floor((Math.atan2(y - 21, x - 21) + Math.PI) / TAU * 12) & 1) ? 0x2f7fd0 : 0xf6f4ec); v.box(20, 20, 20, 22, 22, 22, 0xf2c230); return v; });
+// prédio público: escadaria, colunas e frontão
+def('br_publico', { N: 64, col: [17, 10], night: true }, (n) => {
+  const v = new Vox(36, 24, 22), P = 0xe8e2d2, F = 0x8a8478, V = n ? 0xffd77a : 0x2c3d57;
+  v.box(1, 1, 0, 35, 19, 15, (x, y, z) => (y === 18 || y === 1) && x % 6 > 1 && x % 6 < 5 && (z > 2 && z < 7 || z > 8 && z < 13) ? (y === 18 && x > 14 && x < 21 && z < 7 ? 0x5a3a26 : V) : z < 2 || z === 14 ? F : P);
+  v.box(1, 1, 15, 35, 19, 16, 0x9c9a94); for (let x = 9; x < 28; x += 5) v.box(x, 20, 1, x + 2, 22, 13, 0xf6f2e6);
+  v.box(8, 19, 0, 28, 24, 1, F); for (let k = 0; k < 5; k++) v.box(8 + k * 2, 19, 13 + k, 28 - k * 2, 22, 14 + k, k ? P : F);
+  return v;
+});
+// unidade de saúde: bloco branco com faixa azul e uma cruz azul na frente
+def('br_saude', { N: 64, col: [19, 10], night: true }, (n) => {
+  const v = new Vox(40, 23, 23), V = n ? 0xffd77a : 0x2c3d57, A = 0x2f8fa8;
+  v.box(1, 1, 0, 39, 20, 16, (x, y, z) => z === 8 || z === 15 ? A : (z > 2 && z < 7 || z > 9 && z < 14) && x % 5 < 3 && x > 2 && x < 37 && (y === 1 || y === 19) ? (y === 19 && x > 16 && x < 23 && z < 7 ? 0x9cc8d8 : V) : 0xf4f4ee);
+  v.box(1, 1, 16, 39, 20, 17, 0xa8aca8); v.box(15, 20, 7, 25, 23, 8, A); v.box(18, 19, 9, 22, 21, 21, (x, y, z) => A); v.box(14, 19, 13, 26, 21, 17, A);
+  return v;
+});
 def('br_portaria', { N: 64, col: [16, 4], night: true }, (n) => { const v = new Vox(34, 10, 14); v.box(0, 3, 0, 34, 5, 7, (x, y, z) => z === 6 ? 0x7a5a3c : 0xe6dcc4); v.box(4, 3, 0, 14, 5, 7, (x) => x & 1 ? 0x34363e : -1); v.box(4, 3, 0, 14, 5, 7, (x) => x & 1 ? 0x34363e : 0x5a5f68); v.box(17, 1, 0, 26, 9, 10, (x, y, z) => z > 3 && z < 7 && (x > 18 && x < 25) ? (n ? 0xffd77a : 0x2c3d57) : 0xe6dcc4); v.box(15, 0, 10, 28, 10, 12, 0xb9582a); return v; });
 def('br_mastro', { N: 1, col: 1.2 }, () => { const v = new Vox(4, 4, 29); v.box(1, 1, 0, 3, 3, 27, 0xe8e2d0); v.box(1, 1, 27, 3, 3, 29, 0xf2c230); return v; });
 // uma fatia do trem de subúrbio. O trem é uma fila destas, para poder sumir debaixo do viaduto

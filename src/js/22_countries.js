@@ -32,12 +32,12 @@ const COUNTRIES = [
     stages: [
       // a fase principal. O sorteio dos rivais usa "no", que é fixo: pôr esta na frente não muda os tempos deles nas outras
       { id: 'br5', no: 100, nova: true, name: 'Volta de Bangu', tod: 'manha', weather: 'petalas', blurb: 'Do Bangu Shopping ao Calçadão: o viaduto por cima do trem, a Estrada do Engenho, Nice, Bilbao e a Ministro inteira, com os ipês em flor.' },
-      { id: 'br1', name: 'Bangu', tod: 'day', weather: 'clear', blurb: 'Da Av. Maria Estrela à R. Ávila, por oito ruas do bairro.' },
-      { id: 'br2', name: 'Passeio no Shopping', tod: 'day', weather: 'clear', blurb: 'Da R. Bilbao ao Bangu Shopping, pelo viaduto, por cima do rio e da linha do trem.' },
+      { id: 'br1', name: 'Bangu', tod: 'day', weather: 'petalas', blurb: 'Da Av. Maria Estrela à R. Ávila, por oito ruas do bairro.' },
+      { id: 'br2', name: 'Passeio no Shopping', tod: 'day', weather: 'petalas', blurb: 'Da R. Bilbao ao Bangu Shopping, pelo viaduto, por cima do rio e da linha do trem.' },
     ],
     // fora da corrida: mapa aberto com objetivo. Não entra no campeonato, nas medalhas nem em STAGES
     missoes: [
-      { id: 'br3', aberto: true, name: 'Bangu livre', tod: 'day', weather: 'clear', blurb: 'O bairro inteiro aberto e três objetivos em sequência: Hospital da Mulher, Bangu Shopping e Caixa Econômica. As ruas, você escolhe.' },
+      { id: 'br3', aberto: true, name: 'Bangu livre', tod: 'day', weather: 'petalas', blurb: 'O bairro inteiro aberto e três objetivos em sequência: Hospital da Mulher, Bangu Shopping e Caixa Econômica. As ruas, você escolhe.' },
       { id: 'br4', aberto: true, correio: true, nova: true, name: 'Correio do Pombal', tod: 'sunset', weather: 'clear', blurb: 'Seis cartas para entregar antes de escurecer, cada uma com o seu prazo. Pare no círculo para entregar.' },
     ],
   },
