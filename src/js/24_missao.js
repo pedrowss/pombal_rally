@@ -5,8 +5,9 @@
 // (ruas, áreas e prédios) e `W.missao`: os objetivos em ordem, o posto da Federal e o grafo
 // das ruas, que serve ao GPS do minimapa e à viatura. O norte do mapa fica para cima.
 const MISSAO_RAIO = 9 * GEO_UPM; // distância do objetivo que conta como chegada
-// o posto e a ronda: tamanho da zona de parada, segundos parado, batidas toleradas e como a fuga termina
-const BLITZ = { zona: 60, saiu: 115, espera: 5, batidas: 5, longe: 80 * GEO_UPM, longeT: 4, multa: 10 };
+// o posto e a ronda: tamanho da zona de parada, segundos parado, batidas toleradas (antes da primeira ronda e antes das
+// seguintes) e como a fuga termina
+const BLITZ = { zona: 60, saiu: 115, espera: 5, batidas: 10, batidasDepois: 30, longe: 80 * GEO_UPM, longeT: 4, multa: 10 };
 
 // alinha o toco de pista com a primeira rua e tira dele tudo o que é de corrida
 function abreTrilha(tr, def) {
@@ -145,7 +146,7 @@ function fazViatura(run, quem, motivo, casa) {
 }
 function iniciaMissao(run) {
   const M = run.W.missao, P = M.posto;
-  run.ms = { k: 0, posto: 'pendente', dentro: false, parado: 0, avisou: false, gpsT: 0, falta0: 0, naoT: 0, batidas: 0, hits0: 0 };
+  run.ms = { k: 0, posto: 'pendente', dentro: false, parado: 0, avisou: false, gpsT: 0, falta0: 0, naoT: 0, batidas: 0, hits0: 0, rondas: 0 };
   run.alvo = M.alvos[0]; run.gps = null;
   const dePolicia = typeof Save !== 'undefined' && Save.d.char === 'policia';
   run.viaturas = [];
@@ -228,14 +229,16 @@ function stepPosto(run, fx) {
 }
 // liberado: as barreiras saem da frente
 function abreBarreira(W) { for (const o of W.missao.barreiras || []) W.ofl[o] |= OB_GONE; }
-// batidas: passou do limite, a ronda é chamada e aparece numa rua atrás do jogador
+// batidas: passou do limite, a ronda é chamada e aparece numa rua atrás do jogador.
+// Depois da primeira ronda o limite sobe e a contagem continua sem aparecer na tela, até o fim da partida
 function stepBatidas(run, fx) {
   const ms = run.ms, n = run.viaturas.find(v => v.motivo === 'batidas'), car = run.car;
   if (run.hits <= ms.hits0) return;
   const novas = run.hits - ms.hits0; ms.hits0 = run.hits;
   if (perseguido(run)) return; // já tem polícia atrás
   ms.batidas += novas;
-  if (ms.batidas <= BLITZ.batidas) { if (fx) fx.msg('Batida ' + ms.batidas + ' de ' + BLITZ.batidas); return; }
+  if (ms.batidas <= (ms.rondas ? BLITZ.batidasDepois : BLITZ.batidas)) { if (fx && !ms.rondas) fx.msg('Batida ' + ms.batidas + ' de ' + BLITZ.batidas); return; }
+  ms.rondas++;
   const G = run.W.missao.grafo, ca = Math.cos(car.a), sa = Math.sin(car.a);
   let m = -1, mp = 1e18;
   for (let i = 0; i < G.x.length; i++) {
@@ -291,7 +294,7 @@ function stepViatura(run, n, fx) {
       n.perguntou = true;
       const posto = n.motivo === 'posto', multa = () => { car.vx = car.vy = car.w = 0; run.penalty += BLITZ.multa; fimDaFuga(run, n); if (fx) fx.msg('Bronca: +' + BLITZ.multa + ' s'); };
       abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: posto ? 'Você passou da barreira' : 'Você está batendo em tudo',
-        texto: (posto ? 'Era para parar no posto e esperar a liberação.' : 'Já foram mais de ' + BLITZ.batidas + ' batidas.') + ' Vai parar? Se não parar, eu ligo a sirene e vou atrás. Se eu encostar, acabou.',
+        texto: (posto ? 'Era para parar no posto e esperar a liberação.' : 'Já foram mais de ' + (run.ms.rondas > 1 ? BLITZ.batidasDepois : BLITZ.batidas) + ' batidas.') + ' Vai parar? Se não parar, eu ligo a sirene e vou atrás. Se eu encostar, acabou.',
         botoes: [['Sim, vou parar', multa], ['Não', () => { n.sirene = true; n.espera = 2; }]] });
     }
     return;
