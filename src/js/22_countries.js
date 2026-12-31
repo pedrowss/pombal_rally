@@ -36,6 +36,7 @@ const COUNTRIES = [
     // fora da corrida: mapa aberto com objetivo. Não entra no campeonato, nas medalhas nem em STAGES
     missoes: [
       { id: 'br3', aberto: true, name: 'Bangu livre', tod: 'day', weather: 'clear', blurb: 'O bairro inteiro aberto e três objetivos em sequência: Hospital da Mulher, Bangu Shopping e Caixa Econômica. As ruas, você escolhe.' },
+      { id: 'br4', aberto: true, correio: true, nova: true, name: 'Correio do Pombal', tod: 'sunset', weather: 'clear', blurb: 'Seis cartas para entregar antes de escurecer, cada uma com o seu prazo. Pare no círculo para entregar.' },
     ],
   },
   {

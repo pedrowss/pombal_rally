@@ -27,7 +27,7 @@ src/
   js/12_stack.js     "sprite stacking": fatia o voxel em camadas e pré-renderiza as rotações
   js/13_models.js    cenário em voxel: árvores, pedras, casas, pessoas, animais, bandeiras, por país
   js/20_tracks.js    superfícies (asfalto, cascalho, neve...), linha central da pista, notas do navegador
-  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3)
+  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3); a br4 usa o mapa da br3
   js/24_missao.js    fase aberta: o mapa inteiro sem trajeto, com um destino (missão)
   js/21_scripts.js   STAGE_SCRIPTS: o "roteiro" de cada especial (retas, curvas, larguras)
   js/22_countries.js COUNTRIES, STAGES, RIVALS, pontuação, horário do dia/clima
@@ -67,6 +67,16 @@ Cerca de 70% do tamanho do arquivo são os dois blobs em base64 (voz e capa). O 
 - Batidas (`stepBatidas`): na sexta batida forte aparece a ronda (são 5 toleradas, em `BLITZ.batidas`), com a mesma pergunta. A ronda é o Puliça; para quem joga de Puliça, é a Federal.
 - O Puliça Federal está em `CHARS` com `npc: true`: aparece na lista de pilotos, mas não pode ser escolhido.
 - No mapa aberto o norte fica para cima e uma unidade do jogo vale 1/6 de metro: `x = leste * 6`, `y = -norte * 6`, a partir da largada.
+
+## Correio do Pombal (`br4`)
+
+Segunda fase no mapa aberto: seis cartas para entregar aos pilotos do jogo, no pôr do sol, com outra largada e outro trajeto.
+
+- `src/js/21_geo_br4.js` é escrito à mão e reaproveita as ruas da `br3` por referência (não copia os dados). Ali ficam a largada, as cartas (`objetivos`: quem recebe, onde, fala e dica) e os `desafios` montados na rua (`cones`, `feira`, `quebramola`, `obra`, `chegada`).
+- `correio: true` liga as regras do fim de `24_missao.js`: é preciso parar no círculo, cada carta tem um prazo e atrasar custa 10 s, mas não acaba com a fase. Não há posto; a ronda das batidas continua.
+- O prazo sai do comprimento do caminho e do carro escolhido (`CORREIO.ref` e `CORREIO.folga`). A medalha é pelo número de cartas no prazo: 6 ouro, 5 prata, 3 bronze.
+- O melhor tempo e a medalha ficam em `missoes.br4` no save. Não mexe no campeonato nem no que já estava salvo.
+- Para testar uma carta, só local: `index.html?fase=br4&depura=3`.
 
 ## Salvamento
 
