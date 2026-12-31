@@ -124,7 +124,7 @@ function frame(now) {
   G.fps += (1 / Math.max(dt, 0.001) - G.fps) * 0.05;
   if (!G.W || !G.run) { if (hasUI) UI.hud(G, dt); return; }
   // ritmo do jogo (Ajustes): numa corrida o tempo anda mais devagar, relógio incluído; o fundo do menu não muda
-  if (G.state === 'race') stepGame(dt * (G.pace || 1));
+  if (G.state === 'race') { G.run.ritmo = Math.min(G.run.ritmo || 1, G.pace || 1); stepGame(dt * (G.pace || 1)); } // o ranking só aceita a corrida toda no ritmo normal
   else if (G.state === 'attract') stepGame(dt);
   else if (G.state === 'paused') { /* frozen frame */ }
   // a slow phone drops the shadow pass by itself

@@ -1,0 +1,26 @@
+# API do ranking: um Worker do Cloudflare com um banco D1 (SQLite). Ver README.md desta pasta.
+name = "pombal-ranking"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# de onde o jogo pode chamar a API, separados por vírgula
+ORIGENS = "https://pedrowss.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pombal-ranking"
+database_id = "ceac6e19-805e-4baa-99b9-62c07860c11d"
+
+# por endereço de internet: quantos envios e quantas consultas por minuto
+[[ratelimits]]
+name = "LIMITE_ENVIO"
+namespace_id = "7901"
+simple = { limit = 8, period = 60 }
+
+[[ratelimits]]
+name = "LIMITE_LEITURA"
+namespace_id = "7902"
+simple = { limit = 60, period = 60 }
