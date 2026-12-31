@@ -41,6 +41,7 @@ src/
   js/60_audio.js     som 100% sintetizado com Web Audio (motor, pedras, etc.)
   js/61_voice.js     voz do navegador: um MP3 em base64 (~330 KB) + mapa de trechos
   js/65_career.js    progresso salvo, medalhas, prêmios, desbloqueio, campeonato
+  js/67_ranking.js   ranking online: o top 10 de cada fase e o apelido de quem entrou
   js/70_ui.js        telas e menus (título, lista de ralis, garagem, resultados)
   js/90_main.js      inicialização, laço principal (requestAnimationFrame), controles
   js/95_cover.js     imagem de capa (JPEG em base64, ~270 KB) para a prévia do link
@@ -117,6 +118,16 @@ Nenhuma mensagem aparece no meio da tela com o carro andando. As rápidas (`UI.t
 O progresso fica no `localStorage` do navegador (`dustline.save.v1` e `dustline.ghost.<especial>`).
 Dentro do Claude, o jogo também tenta salvar na conta (`window.claude.use('db')`).
 Fora do Claude essa API não existe, e o jogo usa só o `localStorage`, sem erro.
+
+## Ranking online
+
+O top 10 de cada fase, como nos fliperamas: quem entra escreve um apelido, sem login. O jogo (`67_ranking.js`) fala com uma API pequena no Cloudflare, na pasta [`ranking/`](ranking/README.md).
+
+- `RANK.url` é o endereço da API. Vazio, o ranking não aparece em lugar nenhum. Sem internet ou com a API fora do ar, só o quadro do resultado avisa.
+- Entram as fases de `RANK.fases`; na API, a mesma lista está em `FASES`, com o menor tempo aceito. Fase nova precisa dos dois. Se o trajeto de uma fase mudar muito, os tempos antigos deixam de valer: apague os dela no banco.
+- Só vale a corrida toda no ritmo Normal (`run.ritmo`). Tempos que já estavam no navegador não são enviados.
+- O apelido vem de outra pessoa: use sempre `textContent`, nunca `innerHTML`.
+- Para testar no computador: `index.html?ranking=http://localhost:8787`, com a API rodando local.
 
 ## Fluxo de edição
 

@@ -2,3 +2,5 @@ dist/
 CLAUDE.local.md
 __pycache__/
 *.pyc
+.wrangler/
+node_modules/

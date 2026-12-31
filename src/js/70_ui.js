@@ -107,14 +107,17 @@ const UI = (() => {
   const boardRows = (rows, timeFmt) => '<table class="board"><tbody>' + rows.map(r => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + (r.flag ? '<span class="fl">' + flagBand(r.flag) + '</span>' : '<span class="fl"><i style="background:#15171c"></i></span>') + r.name + '</td>' + timeFmt(r) + '</tr>').join('') + '</tbody></table>';
   const timeCells = (r) => '<td class="t">' + fmtTime(r.t) + '</td><td class="g">' + (r.gap > 0 ? '+' + r.gap.toFixed(2) : '') + '</td>';
 
+  const RK = '<div class="panel side" id="rk"><h3>Ranking online</h3></div>'; // preenchido por 67_ranking.js
+  const rankingDaChegada = () => { const run = G.run; if (DEPURA.etapa) $('rk').remove(); else Ranking.chegada($('rk'), { fase: run.W.stage.id, t: run.finishT, lento: run.ritmo < 1, piloto: Save.d.char }); };
   const SCREENS = {
+    ranking() { return '<section class="screen">' + bar('Ranking', 'title', '<span></span>') + '<div class="scroll"><div class="wrap" id="rk-tela"></div></div></section>'; },
     title() {
       const ns = firstStage(), mc = medalCount(), vis = STAGES.filter(s => !s.country.hidden), drove = vis.filter(s => Save.d.best[s.id]).length, ch = charOpen(CHAR_BY_ID[Save.d.char]) ? CHAR_BY_ID[Save.d.char] : null;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Pombal</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
         '<p>' + (SHOWN.length === 1 ? SHOWN[0].blurb : SHOWN.length + ' países, ' + vis.length + ' especiais.') + ' Cada árvore, casa e carro é uma pilha de fatias de pixels.</p></div>' +
         '<div class="tmenu">' + (ch ? '<button class="btn go" data-a="drive" data-v="' + ns.id + '">Correr<small>' + ch.name + ' · SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>'
           : '<button class="btn go" data-a="chars">Começar<small>Escolha o seu piloto</small></button>') +
-        '<div class="row"><button class="btn sm" data-a="rallies">Ralis</button><button class="btn sm" data-a="chars">Piloto</button><button class="btn sm" data-a="settings">Ajustes</button></div>' +
+        '<div class="row"><button class="btn sm" data-a="rallies">Ralis</button><button class="btn sm" data-a="chars">Piloto</button>' + (Ranking.liga() ? '<button class="btn sm" data-a="ranking">Ranking</button>' : '') + '<button class="btn sm" data-a="settings">Ajustes</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/' + vis.length + (vis.length === 1 ? ' especial' : ' especiais') + '</span><span><b>' + mc.n + '</b> medalhas</span><span><b>' + fmtCr(Save.d.credits) + '</b> créditos</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">Este navegador está bloqueando o salvamento</span>') + '</div></div></section>';
     },
     chars() {
@@ -227,7 +230,7 @@ const UI = (() => {
     },
     missao(o) {
       const st = G.W.stage, s = (n, um, mais) => n + ' ' + (n === 1 ? um : mais);
-      return '<section class="screen">' + bar('Missão cumprida', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">' + numFase(st) + ' · ' + st.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub"><span class="chip good">' + (st.correio ? 'Seis cartas entregues' : G.W.missao.alvos.length + ' objetivos cumpridos') + '</span>' + (st.correio ? '<span class="chip ' + ['', 'bronze', 'silver', 'gold'][o.medal] + '">' + o.noPrazo + ' de 6 no prazo' + (o.medal ? ' · ' + MEDAL_NAMES[o.medal] : '') + '</span>' : '') + (o.novo ? '<span class="chip good">' + (o.antes ? 'Novo recorde' : 'Primeira vez') + '</span>' : '<span class="chip">Seu melhor: ' + fmtTime(o.antes.t) + '</span>') + '<span class="chip">' + (o.hits ? s(o.hits, 'batida', 'batidas') : 'Sem batidas') + '</span>' + (G.run.penalty ? '<span class="chip bad">+' + G.run.penalty + (st.correio ? ' s de atraso ou bronca' : ' s de bronca') + '</span>' : '') + (G.run.prisoes ? '<span class="chip bad">' + s(G.run.prisoes, 'prisão', 'prisões') + '</span>' : '') + '</div></div>' + (st.correio ? '<p class="note">' + o.recado + '</p>' : '') +
+      return '<section class="screen">' + bar('Missão cumprida', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">' + numFase(st) + ' · ' + st.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub"><span class="chip good">' + (st.correio ? 'Seis cartas entregues' : G.W.missao.alvos.length + ' objetivos cumpridos') + '</span>' + (st.correio ? '<span class="chip ' + ['', 'bronze', 'silver', 'gold'][o.medal] + '">' + o.noPrazo + ' de 6 no prazo' + (o.medal ? ' · ' + MEDAL_NAMES[o.medal] : '') + '</span>' : '') + (o.novo ? '<span class="chip good">' + (o.antes ? 'Novo recorde' : 'Primeira vez') + '</span>' : '<span class="chip">Seu melhor: ' + fmtTime(o.antes.t) + '</span>') + '<span class="chip">' + (o.hits ? s(o.hits, 'batida', 'batidas') : 'Sem batidas') + '</span>' + (G.run.penalty ? '<span class="chip bad">+' + G.run.penalty + (st.correio ? ' s de atraso ou bronca' : ' s de bronca') + '</span>' : '') + (G.run.prisoes ? '<span class="chip bad">' + s(G.run.prisoes, 'prisão', 'prisões') + '</span>' : '') + '</div></div>' + (st.correio ? '<p class="note">' + o.recado + '</p>' : '') + RK +
         '<div class="acts" style="margin-top:12px"><button class="btn go" data-a="drive" data-v="' + st.id + '">Jogar de novo</button><button class="btn" data-a="rally" data-v="' + st.ci + '">Voltar às fases</button></div></div></div></section>';
     },
     results(o) {
@@ -240,7 +243,7 @@ const UI = (() => {
       if (o.champion) news += '<div class="news">Você é o campeão do Pombal Rally.</div>';
       const nextM = o.medal < 3 ? 'Próxima: ' + MEDAL_NAMES[o.medal + 1].toLowerCase() + ' em ' + fmtTime(mt[o.medal]) : 'Todas as medalhas desta especial são suas';
       const nxt = nextAfter(st);
-      return '<section class="screen">' + bar('Especial concluída', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">SS' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' de 8</span></div></div>' + news +
+      return '<section class="screen">' + bar('Especial concluída', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">SS' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' de 8</span></div></div>' + news + RK +
         '<div class="res"><div class="panel side"><h3>Tempos da especial</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Prêmios</h3>' + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + nextM + (G.run.penalty ? ' · inclui ' + G.run.penalty + 's de punição' : '') + '</p>' +
         '<div class="acts">' + (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Fim da temporada</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Próxima especial<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Tabela do rali</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Tentar de novo</button></div></div></div></div></div></section>';
     },
@@ -253,6 +256,9 @@ const UI = (() => {
     chars() { const ci = $('ccode'); if (ci) { ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') act('charcode', selChar); }); if (!touchMode) ci.focus({ preventScroll: true }); }
       document.querySelectorAll('[data-port]').forEach(cv => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 32, 32); c.drawImage(charPortrait(cv.dataset.port), 0, 0); }); },
     quadro() { AFTER.chars(); },
+    ranking() { Ranking.tela($('rk-tela')); },
+    results: rankingDaChegada,
+    missao: rankingDaChegada,
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() { const v = $('vol'); v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); },
   };
@@ -269,6 +275,7 @@ const UI = (() => {
     Audio2.init();
     switch (a) {
       case 'title': Audio2.back(); show('title'); break;
+      case 'ranking': Audio2.click(); show('ranking'); break;
       case 'rallies': Audio2.click(); show('rallies'); break;
       case 'chars': Audio2.click(); selChar = Save.d.char || ''; show('chars'); break;
       case 'char': Audio2.click(); selChar = v; show('chars'); break;
