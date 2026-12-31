@@ -24,6 +24,7 @@ function iniciaPasseio(run) {
   run.ms = { k: 0, posto: 'liberado', batidas: 0, hits0: 0, rondas: 0 }; // o que a viatura espera encontrar
   iniciaTransito(run);
   run.state = 'run'; run.count = 0; // não é corrida: sai andando, sem contagem
+  run.nitro = novoNitro(); // só aqui, porque a Cidade aberta não tem ranking
   run.gas = { v: 1, px: run.car.x, py: run.car.y, enchendo: false, avisou: false, quadro: false };
 }
 function postoPerto(run, x, y) {

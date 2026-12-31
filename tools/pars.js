@@ -4,14 +4,14 @@
 // Sem ids, mede todas. Não altera nenhum arquivo: imprime os tempos.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const raiz = path.join(__dirname, '..', 'src', 'js');
-const FORA = new Set(['60_audio.js', '61_voice.js', '65_career.js', '70_ui.js', '90_main.js', '95_cover.js', '99_gallery.js', '50_render.js']);
+const FORA = new Set(['60_audio.js', '61_voice.js', '65_career.js', '69_velocimetro.js', '70_ui.js', '90_main.js', '95_cover.js', '99_gallery.js', '50_render.js']);
 const ordem = fs.readFileSync(path.join(raiz, 'ORDER.txt'), 'utf8').split('\n').map(s => s.trim()).filter(Boolean).filter(f => !FORA.has(f));
 // um canvas de mentira: o robô não precisa ver nada
 const ctx = () => new Proxy({}, { get: (t, k) => k === 'getImageData' || k === 'createImageData' ? (a, b, w, h) => { w = w || a; h = h || b; return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h }; } : (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
 const sandbox = { document: { createElement: () => ({ width: 0, height: 0, getContext: ctx }), getElementById: () => null }, console, performance: { now: () => Date.now() }, Math, location: { hash: '' } };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-const codigo = ordem.map(f => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n') + '\n;globalThis.__api = { STAGES, STAGE_BY_ID, botTime, makeRun, luzDe, TRANS, stepRun, resetCar, surfaceAt, caminhoPts, RUAS_FASE, PARS, buildTrack, buildWorld, GEO: typeof GEO !== "undefined" ? GEO : {}, STAGE_SCRIPTS };';
+const codigo = ordem.map(f => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n') + '\n;globalThis.__api = { NITRO, STAGES, STAGE_BY_ID, botTime, makeRun, luzDe, TRANS, stepRun, resetCar, surfaceAt, caminhoPts, RUAS_FASE, PARS, buildTrack, buildWorld, GEO: typeof GEO !== "undefined" ? GEO : {}, STAGE_SCRIPTS };';
 vm.runInContext(codigo, sandbox, { filename: 'jogo.js' });
 const A = sandbox.__api;
 if (require.main === module) {

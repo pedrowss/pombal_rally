@@ -66,6 +66,7 @@ const Audio2 = (() => {
   A.revoada = () => { if (ready) for (let k = 0; k < 7; k++) burst(ac.currentTime + k * 0.055 + Math.random() * 0.02, 0.05, 0.07 * (1 - k * 0.1), 'bandpass', 900 + Math.random() * 500, 1.2, 500); }; // pombos levantando voo
   A.apito = () => { if (ready) for (const f of [311, 370]) { tone(f, ac.currentTime, 0.45, 'triangle', 0.06); tone(f, ac.currentTime + 0.6, 0.8, 'triangle', 0.06); } }; // apito do trem
   A.whoosh = () => { if (ready) burst(ac.currentTime, 0.35, 0.1, 'bandpass', 500, 1.5, 1600); };
+  A.nitro = () => { if (ready) { burst(ac.currentTime, 1.1, 0.2, 'bandpass', 900, 0.8, 3800); tone(70, ac.currentTime, 0.4, 'sawtooth', 0.1, 190); } };
   let crowdNear = 0;
   // sirene de viatura: dois tons alternados, ligada enquanto houver perseguição com a sirene acesa
   let sirO = null, sirG = null;
@@ -83,7 +84,7 @@ const Audio2 = (() => {
     const gainM = quiet ? (G.state === 'attract' ? 0.25 : 0) : 1;
     const sp = car.spec, rpm = car.rpm;
     const base = (sp.id === 'sabre' ? 62 : sp.id === 'tundra' ? 46 : sp.id === 'hopper' ? 70 : sp.id === 'pikku' ? 66 : 56);
-    const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1);
+    const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1) * (1 + 0.18 * (car.nos || 0));
     o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 1.505, t, 0.03);
     engFilt.frequency.setTargetAtTime(260 + rpm * 1500 + car.thr * 900, t, 0.05);
     engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM, t, 0.05);

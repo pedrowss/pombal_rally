@@ -38,7 +38,7 @@ function stepCar(run, car, inp, dt, fx) {
   car.surf = S.surf; car.shoulder = S.shoulder;
   const ca = Math.cos(car.a), sa = Math.sin(car.a);
   let vf = car.vx * ca + car.vy * sa, vl = -car.vx * sa + car.vy * ca;
-  const maxV = 269 * sp.top;
+  const maxV = 269 * sp.top, nos = car.nos || 0, topo = maxV * (1 + NITRO.top * nos); // sem nitro, topo é maxV
   if (car.air) {
     car.vz -= GRAV * dt; car.z += car.vz * dt;
     car.a += car.w * dt; car.w *= 1 - 1.5 * dt;
@@ -50,10 +50,11 @@ function stepCar(run, car, inp, dt, fx) {
   } else {
     // drive
     if (car.thr > 0 && run.state !== 'count') {
-      const r = vf / maxV;
+      const r = vf / topo;
       // like a real engine: full shove off the line, then the push falls away as speed builds and the air takes the rest, so the last quarter of the speed takes most of the time
-      vf += (vf < 0 ? 150 : 150 * Math.min(1, 62 / Math.max(vf, 1)) * Math.max(0, 1 - r * r)) * sp.power * trac * car.thr * dt;
+      vf += (vf < 0 ? 150 : 150 * Math.min(1, 62 / Math.max(vf, 1)) * Math.max(0, 1 - r * r)) * sp.power * (1 + NITRO.forca * nos) * trac * car.thr * dt;
     }
+    if (run.nitro && vf > topo) vf -= (vf - topo) * 0.9 * dt; // acabou o nitro: volta aos poucos à velocidade normal
     if (car.brk > 0) {
       // the brakes bite over a fifth of a second, then slow the car at a rate the surface allows
       car.bite = Math.min(1, (car.bite || 0) + dt * 5);
@@ -233,6 +234,7 @@ function stepRun(run, inp, fx) {
     else inp = { steer: clamp(-car.d * 0.03 - angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]) * 2, -1, 1), thr: 0, brk: car.speed > 4 ? 0.7 : 0, hb: false };
   }
   const pfi = car.fi;
+  if (run.nitro) inp = comandosNitro(run, inp, fx);
   if (run.gas) inp = comandosGas(run, inp);
   stepCar(run, car, inp, dt, fx);
   if (run.fura) { // viatura: parada contra um obstáculo e insistindo no acelerador, passa por dentro dele

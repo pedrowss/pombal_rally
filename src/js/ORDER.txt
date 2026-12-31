@@ -25,12 +25,14 @@
 29_transito.js
 30_world.js
 40_sim.js
+41_nitro.js
 50_render.js
 60_audio.js
 61_voice.js
 65_career.js
 66_chars.js
 67_ranking.js
+69_velocimetro.js
 70_ui.js
 90_main.js
 95_cover.js
