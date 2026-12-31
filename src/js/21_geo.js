@@ -26,11 +26,11 @@ function geoScript(def) {
     turn[i] = d; T[i] = t; R[i] = t / tn;
   }
   const total = seg.reduce((a, b) => a + b, 0), parc = (def.parciais || [1 / 3, 2 / 3]).map(f => f * total);
-  const tok = [], nomes = [];
+  const tok = def.norte ? ['h' + (hd[0] * 180 / Math.PI).toFixed(3)] : [], nomes = [];
   let carry = 0, acc = 0, pi = 0;
   for (let i = 0; i < n - 1; i++) {
     const tc = def.trechos.find(t => t.i === i);
-    if (tc) { tok.push('w' + Math.round(Math.max(tc.larg, 7) * upm * GEO_LARG)); tok.push('n' + nomes.length); nomes.push(tc.nome); }
+    if (tc) { tok.push('w' + Math.round(Math.max(tc.larg, 7) * upm * GEO_LARG)); tok.push('n' + nomes.length); nomes.push(tc.nome); if (tc.piso) tok.push('t' + tc.piso); }
     if (pi < parc.length && acc + seg[i] / 2 >= parc[pi]) { tok.push('c'); pi++; }
     acc += seg[i];
     // reta de comprimento exato, para a pista não se afastar do mapa

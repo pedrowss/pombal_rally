@@ -7,7 +7,7 @@ const RALLY_PAY = [3000, 2200, 1600, 1100, 800, 400, 200, 100];
 const UNLOCK_POS = 5;
 function defaultSave() {
   return {
-    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
+    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0, semNova: 0,
     set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, modo: 'normal', assist: 1, pace: 1, livre: 1, mapa: 2, seta: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0,
   };
@@ -25,6 +25,8 @@ const Save = {
     const d = defaultSave();
     for (const k in o) if (k === 'set' || k === 'stats') Object.assign(d[k], o[k]); else d[k] = o[k];
     if (!d.set.camV) { d.set.camV = 2; d.set.cam = 'fixed'; } // version 3 made the fixed view the default
+    // quem já tinha fechado o rali antes da Volta de Bangu (br5) continua com ele fechado: ela só entra na soma depois de corrida
+    if (o.semNova == null) d.semNova = d.best.br1 && d.best.br2 && !d.best.br5 ? 1 : 0;
     this.d = d;
     if (!(o.scoreV >= 3)) { // version 9 changed the handling: old times no longer compare, so they are cleared. Open rallies, cars and credits stay.
       let open = d.open || 0;
@@ -99,7 +101,7 @@ function rallyBoard(country) {
   rows.push({ name: 'Você', you: true, t: done.reduce((a, s) => a + best[s.id].t, 0) });
   rows.sort((a, b) => a.t - b.t);
   rows.forEach((r, i) => { r.pos = i + 1; r.gap = r.t - rows[0].t; });
-  return { rows, complete: done.length === country.stages.length, done: done.length, pos: rows.find(r => r.you).pos };
+  return { rows, complete: country.stages.every(s => best[s.id] || (s.nova && Save.d.semNova)), done: done.length, pos: rows.find(r => r.you).pos };
 }
 function rallyPos(country) { const b = rallyBoard(country); return b && b.complete ? b.pos : 0; }
 function unlocked(ci) { if (!COUNTRIES[ci] || COUNTRIES[ci].hidden) return false; if (COUNTRIES[ci].free) return true; if (ci === 0 || ci <= (Save.d.open || 0)) return true; const p = rallyPos(COUNTRIES[ci - 1]); return p > 0 && p <= UNLOCK_POS; }

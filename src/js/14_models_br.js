@@ -77,3 +77,58 @@ def('br_poste', { N: 24, col: 1.2, night: true }, (night) => {
   v.box(5, 2, 24, 9, 3, 25, 0x7a766c); v.box(7, 1, 23, 9, 4, 24, night ? 0xffe6a0 : 0xd8d8de, night ? 2 : 1);
   return v;
 });
+// ----- o que enfeita a Volta de Bangu (br5) -----
+// ipês e flamboyant: a copa inteira é flor; embaixo, as pétalas caídas (peça rente ao chão)
+const BR_FLOR = { amarelo: [0xd99a12, 0xf2c230, 0xffe066], roxo: [0x8a3fa0, 0xb060c4, 0xd890e0], rosa: [0xd06a94, 0xf09ac0, 0xffc8de], flamboyant: [0xb82a1c, 0xe0452a, 0xf5743c] };
+Object.keys(BR_FLOR).forEach((k, i) => {
+  const c = BR_FLOR[k], larga = k === 'flamboyant';
+  def('br_flor_' + k, { N: 24, col: 1.8, grain: 0.05 }, () => vBroad({ r: larga ? 12 : 9, h: larga ? 21 : 23, cr: larga ? 5 : 6.5, tr: 1.5, trunk: 0x5e4a3a, c, seed: 140 + i, blobs: 6 }));
+  def('br_petalas_' + k, { N: 16, outline: false, shadow: false }, () => { const v = new Vox(34, 34, 1); for (let y = 0; y < 34; y++) for (let x = 0; x < 34; x++) { const d = Math.hypot(x - 17, y - 17) / 17; if (hashf(x, y, 150 + i) < 0.34 * (1 - d)) v.set(x, y, 0, c[1 + ((x + y) & 1)], 3); } return v; });
+});
+// igreja de bairro: nave de telhado de barro, torre com sino e cruz, voltada para a rua
+def('br_igreja', { N: 64, col: [12, 15], night: true }, (n) => {
+  const v = new Vox(26, 32, 44), P = 0xf2ead6, F = 0x3f6aa0, T = 0xc8642e, V = n ? 0xffd77a : 0x3a5a86;
+  v.box(2, 1, 0, 24, 26, 14, (x, y, z) => z < 2 ? F : (x === 2 || x === 23) && y % 6 > 2 && y % 6 < 5 && z > 4 && z < 10 ? V : P);
+  for (let k = 0; k < 12; k++) v.box(1 + k, 0, 14 + k, 25 - k, 26, 15 + k, (x, y) => (y % 3) ? T : shadeCol(T, 0.86));
+  v.box(8, 24, 0, 18, 31, 28, (x, y, z) => z < 2 || z === 15 || z === 27 ? F : y === 30 && x > 10 && x < 15 && z < 9 ? 0x5a3a26 : (y === 30 && x > 11 && x < 14 && z > 16 && z < 19) ? V : z > 20 && z < 26 && ((x > 10 && x < 15) || (y > 25 && y < 29)) ? 0x23262e : P);
+  for (let k = 0; k < 5; k++) v.box(8 + k, 24 + k, 28 + k * 2, 18 - k, Math.max(31 - k, 25 + k), 30 + k * 2, T);
+  v.box(12, 27, 36, 14, 28, 43, 0xf2c230, 2); v.box(10, 27, 39, 16, 28, 41, 0xf2c230, 2);
+  return v;
+});
+// templo: salão de fachada alta e cruz na frente
+def('br_templo', { N: 64, col: [13, 11], night: true }, (n) => {
+  const v = new Vox(28, 24, 26), P = 0xe6e2d6, F = 0x35557f, V = n ? 0xffd77a : 0x2c3d57;
+  v.box(1, 1, 0, 27, 22, 12, (x, y, z) => (x === 1 || x === 26) && y % 5 < 2 && z > 3 && z < 9 ? V : P); v.box(1, 1, 12, 27, 22, 13, 0x9c9a94);
+  v.box(1, 21, 0, 27, 23, 17, (x, y, z) => x < 3 || x > 24 || z > 14 ? F : x > 10 && x < 17 && z < 8 ? V : P);
+  v.box(8, 21, 17, 20, 23, 20, F); v.box(13, 22, 11, 15, 24, 25, 0xf6f2e6); v.box(10, 22, 19, 18, 24, 21, 0xf6f2e6);
+  return v;
+});
+// lojas de rua: térrea com toldo listrado, porta de aço e sobreloja. A cor muda conforme o ramo
+[0xc7352e, 0xe8902c, 0x3f8a4a, 0x2a2d36, 0x2f5fa8, 0x9a4a9a].forEach((c, i) => def('br_loja' + i, { N: 64, col: [14, 9], night: true }, (n) => {
+  const v = new Vox(30, 24, 18), P = [0xf0e4c8, 0xe8e0d0, 0xdfe6da, 0xd8d4c8, 0xdde4ea, 0xf0dce4][i], V = n ? 0xffd77a : 0x2c3d57;
+  v.box(1, 1, 0, 29, 19, 15, (x, y, z) => y === 18 && z < 7 ? (x % 9 < 1 || x < 2 || x > 27 ? P : x < 11 ? 0xa8aeb4 - (z & 1) * 0x101010 : V) : z > 9 && z < 13 && ((x % 6 < 3 && x > 3 && x < 27) || y % 6 < 3) && (y === 18 || x === 1 || x === 28) ? V : z === 8 ? c : P);
+  v.box(1, 1, 15, 29, 19, 16, (x, y) => x < 2 || x > 27 || y < 2 || y > 17 ? c : 0x9c9a94); v.box(20, 4, 16, 25, 8, 18, 0x9aa0a8);
+  for (let k = 0; k < 4; k++) v.box(1, 19 + k, 8 - (k >> 1), 29, 20 + k, 9 - (k >> 1), (x) => (x >> 1) & 1 ? 0xf6f2e6 : c, 3);
+  return v;
+}));
+// posto de gasolina: cobertura alta sobre quatro pés e duas bombas
+def('br_posto', { N: 64, col: [17, 12] }, () => {
+  const v = new Vox(36, 26, 18);
+  v.box(1, 1, 0, 35, 25, 1, 0xb4b0a6); for (const [x, y] of [[4, 4], [30, 4], [4, 20], [30, 20]]) v.box(x, y, 1, x + 2, y + 2, 14, 0xe8e6de);
+  for (const x of [10, 22]) v.box(x, 11, 1, x + 4, 14, 7, (a, b, z) => z > 4 ? 0x2c3d57 : 0xd0362e);
+  v.box(0, 0, 14, 36, 26, 17, (x, y, z) => z === 16 ? (x < 2 || y < 2 || x > 33 || y > 23 ? 0xf2c230 : 0xf0eee6) : z === 15 ? 0xd0362e : 0xf2c230);
+  return v;
+});
+def('br_escola', { N: 64, col: [20, 10], night: true }, (n) => {
+  const v = new Vox(42, 22, 20), V = n ? 0xffd77a : 0x2c3d57;
+  v.box(1, 1, 0, 41, 21, 14, (x, y, z) => z < 2 || z === 7 ? 0x2f6a9a : (z > 2 && z < 6 || z > 8 && z < 12) && x % 5 < 3 && x > 2 && x < 39 && (y === 1 || y === 20) ? (y === 20 && x > 18 && x < 24 && z < 6 ? 0x8a5a3c : V) : 0xf0ece0);
+  for (let k = 0; k < 5; k++) v.box(k, k * 2, 14 + k, 42 - k, 22 - k * 2, 15 + k, (x, y, z) => (x % 3) ? 0xb9582a : 0xa84e24);
+  return v;
+});
+// lona cultural: tenda branca e azul sobre arquibancada
+def('br_arena', { N: 48, col: 19 }, () => { const v = new Vox(42, 42, 22); v.cyl(21, 21, 0, 6, 19, (x, y, z) => z % 2 ? 0x8a8478 : 0xb4aea0); v.cyl(21, 21, 6, 20, t => 20 * (1 - t) * (1 - t * 0.35) + 1.5, (x, y) => (Math.floor((Math.atan2(y - 21, x - 21) + Math.PI) / TAU * 12) & 1) ? 0x2f7fd0 : 0xf6f4ec); v.box(20, 20, 20, 22, 22, 22, 0xf2c230); return v; });
+def('br_portaria', { N: 64, col: [16, 4], night: true }, (n) => { const v = new Vox(34, 10, 14); v.box(0, 3, 0, 34, 5, 7, (x, y, z) => z === 6 ? 0x7a5a3c : 0xe6dcc4); v.box(4, 3, 0, 14, 5, 7, (x) => x & 1 ? 0x34363e : -1); v.box(4, 3, 0, 14, 5, 7, (x) => x & 1 ? 0x34363e : 0x5a5f68); v.box(17, 1, 0, 26, 9, 10, (x, y, z) => z > 3 && z < 7 && (x > 18 && x < 25) ? (n ? 0xffd77a : 0x2c3d57) : 0xe6dcc4); v.box(15, 0, 10, 28, 10, 12, 0xb9582a); return v; });
+def('br_mastro', { N: 1, col: 1.2 }, () => { const v = new Vox(4, 4, 29); v.box(1, 1, 0, 3, 3, 27, 0xe8e2d0); v.box(1, 1, 27, 3, 3, 29, 0xf2c230); return v; });
+// uma fatia do trem de subúrbio. O trem é uma fila destas, para poder sumir debaixo do viaduto
+const brTrem = (frente) => (n) => { const v = new Vox(16, 15, 16); v.box(0, 1, 0, 16, 14, 3, 0x2a2d36); v.box(0, 0, 3, 16, 15, 13, (x, y, z) => frente && x > 13 ? (z > 7 && z < 12 && y > 2 && y < 12 ? 0x23303f : z < 6 ? 0xf2c230 : 0x2f5fa8) : z > 7 && z < 11 && x % 8 > 1 ? (n ? 0xffe6a0 : 0x27364f) : z < 5 ? 0x2f5fa8 : 0xd4d8dc); v.box(0, 1, 13, 16, 14, 14, 0xb8bec4); if (!frente) v.box(4, 4, 14, 12, 11, 16, 0x8a9098); return v; };
+def('br_trem', { N: 64, outline: false, night: true }, brTrem(false)); def('br_trem_frente', { N: 64, outline: false, night: true }, brTrem(true));

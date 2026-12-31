@@ -1,0 +1,655 @@
+{
+ "fonte": "Overture Maps Foundation, versão 2026-12-16.0. Lugares: CDLA-Permissive-2.0 (Meta e outros). Plantas: Google Open Buildings (CC BY 4.0 / ODbL).",
+ "lugares": [
+  {
+   "nome": "Bangu Shopping",
+   "tipo": "predio",
+   "lat": -22.878685,
+   "lon": -43.466583,
+   "fonte": "overture:c1f5d386-134c-4067-9749-3868b5f12230",
+   "confianca": 1.0
+  },
+  {
+   "nome": "E. M. Antônio Austregésilo",
+   "tipo": "escola",
+   "lat": -22.877596,
+   "lon": -43.471775,
+   "fonte": "overture:c35981cb-4559-4e10-9722-ff41cbbf404a",
+   "confianca": 0.99,
+   "lado": "N"
+  },
+  {
+   "nome": "Gostinho do Sul",
+   "tipo": "loja1",
+   "lat": -22.877922,
+   "lon": -43.473377,
+   "fonte": "overture:aacaf107-21be-4192-96e2-358395dc67c2",
+   "confianca": 0.99
+  },
+  {
+   "nome": "Churrascaria Varandão Gaúcho",
+   "tipo": "loja0",
+   "lat": -22.87788,
+   "lon": -43.473701,
+   "fonte": "overture:42de20b1-c232-44eb-97ac-c87a98846ac7",
+   "confianca": 0.94
+  },
+  {
+   "nome": "Areninha Hermeto Pascoal",
+   "tipo": "arena",
+   "lat": -22.877327,
+   "lon": -43.472832,
+   "fonte": "overture:8ac5a6f0-2ac2-4067-9014-d0559e07713b",
+   "confianca": 0.99
+  },
+  {
+   "nome": "E. M. Getúlio Vargas",
+   "tipo": "predio",
+   "lat": -22.875908,
+   "lon": -43.467667,
+   "fonte": "overture:49f41c34-7ba6-4737-861b-36b5613eab47",
+   "confianca": 0.92
+  },
+  {
+   "nome": "Igreja MAPH",
+   "tipo": "templo",
+   "lat": -22.872292,
+   "lon": -43.469173,
+   "fonte": "overture:ced93c99-b93b-4b03-8022-9d9161e17cc5",
+   "confianca": 0.97,
+   "lado": "O"
+  },
+  {
+   "nome": "C. E. Bangu",
+   "tipo": "escola",
+   "lat": -22.870724,
+   "lon": -43.46928,
+   "fonte": "overture:90412cc5-8bd6-4185-ba21-d3d81c6e3872",
+   "confianca": 1.0,
+   "lado": "L",
+   "planta": [
+    [
+     -22.870857,
+     -43.469222
+    ],
+    [
+     -22.870835,
+     -43.468678
+    ],
+    [
+     -22.870605,
+     -43.468689
+    ],
+    [
+     -22.870608,
+     -43.468774
+    ],
+    [
+     -22.870754,
+     -43.468767
+    ],
+    [
+     -22.87076,
+     -43.468904
+    ],
+    [
+     -22.870701,
+     -43.468907
+    ],
+    [
+     -22.870697,
+     -43.468815
+    ],
+    [
+     -22.870593,
+     -43.46882
+    ],
+    [
+     -22.870602,
+     -43.469049
+    ],
+    [
+     -22.870765,
+     -43.469041
+    ],
+    [
+     -22.870769,
+     -43.469139
+    ],
+    [
+     -22.870624,
+     -43.469146
+    ],
+    [
+     -22.870627,
+     -43.469233
+    ]
+   ],
+   "planta_fonte": "Google Open Buildings"
+  },
+  {
+   "nome": "Oplá Hortifruti",
+   "tipo": "loja2",
+   "lat": -22.870193,
+   "lon": -43.469414,
+   "fonte": "overture:84dcaaa0-1038-4a0d-8d77-cb9c9bb4fa79",
+   "confianca": 0.99,
+   "lado": "L"
+  },
+  {
+   "nome": "Toca Bikers",
+   "tipo": "loja3",
+   "lat": -22.870226,
+   "lon": -43.469643,
+   "fonte": "overture:066f477d-7d37-4b2d-b8ad-1a93f9975fb2",
+   "confianca": 0.97,
+   "lado": "O"
+  },
+  {
+   "nome": "Auto Peças CM",
+   "tipo": "loja4",
+   "lat": -22.869555,
+   "lon": -43.46981,
+   "fonte": "overture:fedef3cb-afcc-42ae-888b-0cd0e811061f",
+   "confianca": 0.77,
+   "lado": "O"
+  },
+  {
+   "nome": "1ª Igreja Batista Estr. do Engenho",
+   "tipo": "igreja",
+   "lat": -22.868488,
+   "lon": -43.470249,
+   "fonte": "overture:a922db6d-413a-49df-a30c-abd9514254b9",
+   "confianca": 0.78,
+   "lado": "O"
+  },
+  {
+   "nome": "Amore Mio Festas",
+   "tipo": "loja5",
+   "lat": -22.868176,
+   "lon": -43.470158,
+   "fonte": "overture:3ea81c44-0558-47c9-892b-bcd6b993ac10",
+   "confianca": 0.97,
+   "lado": "O"
+  },
+  {
+   "nome": "Costela na Brasa",
+   "tipo": "loja0",
+   "lat": -22.867859,
+   "lon": -43.470066,
+   "fonte": "overture:05b3d691-c712-4e77-8dfc-5f950072899e",
+   "confianca": 0.97,
+   "lado": "L"
+  },
+  {
+   "nome": "Bazar do Orlando",
+   "tipo": "loja1",
+   "lat": -22.867847,
+   "lon": -43.470287,
+   "fonte": "overture:f3248438-d406-4e1d-8bce-84e89e2c63c9",
+   "confianca": 0.84,
+   "lado": "O"
+  },
+  {
+   "nome": "Escola Flamengo",
+   "tipo": "loja3",
+   "lat": -22.867399,
+   "lon": -43.470348,
+   "fonte": "overture:224bb389-2133-478f-af61-1be7d84a56c7",
+   "confianca": 0.94,
+   "lado": "O"
+  },
+  {
+   "nome": "CIEP Chiquinha Gonzaga",
+   "tipo": "escola",
+   "lat": -22.866169,
+   "lon": -43.47131,
+   "fonte": "overture:59cf494b-f5bf-4e1b-9aa8-2c219217ba34",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Supermarket",
+   "tipo": "mercado",
+   "lat": -22.865778,
+   "lon": -43.471291,
+   "fonte": "overture:d364cbb7-485d-4771-8739-bfab958f4543",
+   "confianca": 0.71,
+   "lado": "L",
+   "planta": [
+    [
+     -22.865849,
+     -43.471078
+    ],
+    [
+     -22.865817,
+     -43.470825
+    ],
+    [
+     -22.865644,
+     -43.470846
+    ],
+    [
+     -22.865636,
+     -43.470793
+    ],
+    [
+     -22.865506,
+     -43.470815
+    ],
+    [
+     -22.865513,
+     -43.470861
+    ],
+    [
+     -22.865455,
+     -43.470867
+    ],
+    [
+     -22.865481,
+     -43.471131
+    ],
+    [
+     -22.865426,
+     -43.471137
+    ],
+    [
+     -22.865454,
+     -43.471422
+    ],
+    [
+     -22.865861,
+     -43.471346
+    ],
+    [
+     -22.865823,
+     -43.471082
+    ]
+   ],
+   "planta_fonte": "Google Open Buildings"
+  },
+  {
+   "nome": "Drogaria Majestic",
+   "tipo": "loja2",
+   "lat": -22.865465,
+   "lon": -43.471729,
+   "fonte": "overture:efc1f084-e8e0-41d4-9067-e003528e601f",
+   "confianca": 0.95,
+   "lado": "L"
+  },
+  {
+   "nome": "R3 Embalagens",
+   "tipo": "loja4",
+   "lat": -22.863691,
+   "lon": -43.472687,
+   "fonte": "overture:02e42b50-e592-45e8-b6b0-c4adb6618325",
+   "confianca": 0.98,
+   "lado": "O"
+  },
+  {
+   "nome": "Jardim Escola Aline",
+   "tipo": "loja1",
+   "lat": -22.863487,
+   "lon": -43.472687,
+   "fonte": "overture:aca0bcf1-4c54-42e5-8506-d5f403c8feaf",
+   "confianca": 1.0,
+   "lado": "O"
+  },
+  {
+   "nome": "S&V Vidraçaria",
+   "tipo": "loja4",
+   "lat": -22.863304,
+   "lon": -43.472668,
+   "fonte": "overture:e93ed0d0-c612-4152-b268-a569b0bedfca",
+   "confianca": 0.95,
+   "lado": "O"
+  },
+  {
+   "nome": "Salão Imperial",
+   "tipo": "loja5",
+   "lat": -22.862101,
+   "lon": -43.472534,
+   "fonte": "overture:6e404415-e6a6-4f91-bfda-eb21bce94ec4",
+   "confianca": 0.81,
+   "lado": "O"
+  },
+  {
+   "nome": "Igreja do Nazareno",
+   "tipo": "templo",
+   "lat": -22.861761,
+   "lon": -43.471916,
+   "fonte": "overture:60c61e5c-e83e-4ac1-a1d8-bd1209e5e7d2",
+   "confianca": 0.98
+  },
+  {
+   "nome": "Igreja Adventista Piquirobi",
+   "tipo": "igreja",
+   "lat": -22.861752,
+   "lon": -43.470673,
+   "fonte": "overture:2e7720a3-7f5c-4e35-add1-f02f18e59066",
+   "confianca": 0.96
+  },
+  {
+   "nome": "Vivendas de Bangu",
+   "tipo": "portaria",
+   "lat": -22.862051,
+   "lon": -43.468426,
+   "fonte": "overture:578f942d-3523-43f3-91a6-0a54c0096dde",
+   "confianca": 0.89
+  },
+  {
+   "nome": "Padaria Ministro",
+   "tipo": "loja1",
+   "lat": -22.861176,
+   "lon": -43.467983,
+   "fonte": "overture:fea4e039-f8fc-4fda-a0cf-5a50ecdd8a79",
+   "confianca": 0.86,
+   "lado": "L"
+  },
+  {
+   "nome": "Green Park",
+   "tipo": "portaria",
+   "lat": -22.861797,
+   "lon": -43.467541,
+   "fonte": "overture:b971bd5d-cfc0-4131-a4d0-99ec52b7d111",
+   "confianca": 0.94
+  },
+  {
+   "nome": "Especialité Autopeças",
+   "tipo": "loja4",
+   "lat": -22.863226,
+   "lon": -43.46513,
+   "fonte": "overture:f82f2907-22e8-4359-97a3-3f0b3c972ec6",
+   "confianca": 0.99,
+   "lado": "L"
+  },
+  {
+   "nome": "Posto Shell",
+   "tipo": "posto",
+   "lat": -22.86459,
+   "lon": -43.465263,
+   "fonte": "overture:08444293-fb14-436f-ba63-7386697a4de2",
+   "confianca": 0.94,
+   "lado": "O"
+  },
+  {
+   "nome": "Kreaupe",
+   "tipo": "loja3",
+   "lat": -22.865564,
+   "lon": -43.464951,
+   "fonte": "overture:c83d2933-c1f4-4032-bea9-84bd33d2b859",
+   "confianca": 0.88,
+   "lado": "L"
+  },
+  {
+   "nome": "Mecânica GNV",
+   "tipo": "loja4",
+   "lat": -22.865667,
+   "lon": -43.465164,
+   "fonte": "overture:ceb77df7-2cef-4810-9dbc-67367d329e3c",
+   "confianca": 0.99,
+   "lado": "O"
+  },
+  {
+   "nome": "Mega Centro Automotivo",
+   "tipo": "loja3",
+   "lat": -22.865887,
+   "lon": -43.464973,
+   "fonte": "overture:470a438f-7789-4183-a24c-f89f4c436b23",
+   "confianca": 0.98,
+   "lado": "L"
+  },
+  {
+   "nome": "Miss Bangu Pedras",
+   "tipo": "loja5",
+   "lat": -22.866364,
+   "lon": -43.464977,
+   "fonte": "overture:166952f7-4424-41b0-8135-106618be650b",
+   "confianca": 0.88,
+   "lado": "L"
+  },
+  {
+   "nome": "Karetas Festas",
+   "tipo": "loja5",
+   "lat": -22.866478,
+   "lon": -43.465038,
+   "fonte": "overture:893af90b-41b9-4d58-ae6b-f91c3dbba6e9",
+   "confianca": 0.92,
+   "lado": "O"
+  },
+  {
+   "nome": "Auto Nível",
+   "tipo": "loja4",
+   "lat": -22.866716,
+   "lon": -43.465275,
+   "fonte": "overture:f163d826-a2ec-4980-87ec-4a0374a4736d",
+   "confianca": 0.97,
+   "lado": "O"
+  },
+  {
+   "nome": "Bar da Olinda",
+   "tipo": "loja1",
+   "lat": -22.866844,
+   "lon": -43.465263,
+   "fonte": "overture:4a67149f-38e9-4a92-96dc-9926a7ee2d36",
+   "confianca": 0.92,
+   "lado": "O"
+  },
+  {
+   "nome": "Importx1 Motos",
+   "tipo": "loja3",
+   "lat": -22.867056,
+   "lon": -43.465118,
+   "fonte": "overture:0072c908-fba6-406a-b43d-9a5ea28cccc0",
+   "confianca": 0.99,
+   "lado": "O"
+  },
+  {
+   "nome": "Paróquia São Lourenço",
+   "tipo": "igreja",
+   "lat": -22.867516,
+   "lon": -43.465134,
+   "fonte": "overture:88bebe6f-40f1-46f7-afa8-2e48333d348e",
+   "confianca": 1.0,
+   "lado": "L"
+  },
+  {
+   "nome": "Açougue do Chicão",
+   "tipo": "loja0",
+   "lat": -22.867527,
+   "lon": -43.465134,
+   "fonte": "overture:37500dce-c890-4b2c-ad18-acf23c1ae3f1",
+   "confianca": 0.95,
+   "lado": "O"
+  },
+  {
+   "nome": "Auto Escola Boina Vermelha",
+   "tipo": "loja0",
+   "lat": -22.86912,
+   "lon": -43.464951,
+   "fonte": "overture:9675178b-54ca-4b2b-8aec-0dbf171e2aa1",
+   "confianca": 0.99,
+   "lado": "L"
+  },
+  {
+   "nome": "Colégio João Paulo I",
+   "tipo": "escola",
+   "lat": -22.869656,
+   "lon": -43.46489,
+   "fonte": "overture:1f7d006e-b7f6-442a-8ed2-5b9d9b54fdb4",
+   "confianca": 0.91,
+   "lado": "L"
+  },
+  {
+   "nome": "Machado Imóveis",
+   "tipo": "loja4",
+   "lat": -22.869549,
+   "lon": -43.465118,
+   "fonte": "overture:244d3a4f-1b7f-4ae1-abe7-2bed3c03b407",
+   "confianca": 0.99,
+   "lado": "O"
+  },
+  {
+   "nome": "Padaria Pão Nosso",
+   "tipo": "loja1",
+   "lat": -22.870077,
+   "lon": -43.464756,
+   "fonte": "overture:dbaff6e8-3cf7-4f02-ab08-74c9540bac61",
+   "confianca": 0.83,
+   "lado": "L"
+  },
+  {
+   "nome": "Resenha Society",
+   "tipo": "loja2",
+   "lat": -22.870485,
+   "lon": -43.464691,
+   "fonte": "overture:5ce35d4f-8e10-471b-b128-6f74f66b158b",
+   "confianca": 0.98,
+   "lado": "L"
+  },
+  {
+   "nome": "Igreja Verbo da Vida",
+   "tipo": "templo",
+   "lat": -22.870506,
+   "lon": -43.465248,
+   "fonte": "overture:6668d93b-78c1-4d70-a001-965c65dfcd34",
+   "confianca": 0.99,
+   "lado": "O"
+  },
+  {
+   "nome": "INSS",
+   "tipo": "publico",
+   "lat": -22.871275,
+   "lon": -43.464794,
+   "fonte": "overture:795fdf65-a2d9-4cf5-ac25-0a31e1f78d0b",
+   "confianca": 0.93,
+   "lado": "L",
+   "planta": [
+    [
+     -22.871383,
+     -43.464852
+    ],
+    [
+     -22.871368,
+     -43.464373
+    ],
+    [
+     -22.871199,
+     -43.464379
+    ],
+    [
+     -22.871213,
+     -43.464858
+    ]
+   ],
+   "planta_fonte": "Google Open Buildings"
+  },
+  {
+   "nome": "Caixa",
+   "tipo": "loja4",
+   "lat": -22.87151,
+   "lon": -43.465107,
+   "fonte": "overture:5858bc21-da7d-4e24-8cef-39735a0f049f",
+   "confianca": 0.97,
+   "lado": "O"
+  },
+  {
+   "nome": "Roseira de Ouro Flores",
+   "tipo": "loja5",
+   "lat": -22.872087,
+   "lon": -43.465019,
+   "fonte": "overture:5fe47b40-8d30-400a-b908-b7ccad9070d6",
+   "confianca": 0.98,
+   "lado": "O"
+  },
+  {
+   "nome": "Superdoce",
+   "tipo": "loja5",
+   "lat": -22.872875,
+   "lon": -43.464783,
+   "fonte": "overture:2fd2286f-7b64-4e4b-93f7-a0271f157efa",
+   "confianca": 0.97,
+   "lado": "L"
+  },
+  {
+   "nome": "Bradesco",
+   "tipo": "loja0",
+   "lat": -22.872963,
+   "lon": -43.465153,
+   "fonte": "overture:86c9d29e-9060-48ef-a363-669b60ab9e6f",
+   "confianca": 0.88,
+   "lado": "O"
+  },
+  {
+   "nome": "Oplá Hortifruti",
+   "tipo": "loja2",
+   "lat": -22.873219,
+   "lon": -43.465031,
+   "fonte": "overture:2f70f104-411e-409a-b01f-8921b16b7a84",
+   "confianca": 0.89,
+   "lado": "O"
+  },
+  {
+   "nome": "Ortobom",
+   "tipo": "loja3",
+   "lat": -22.87324,
+   "lon": -43.46487,
+   "fonte": "overture:96841d61-d56d-4412-b6b0-353dd45722fb",
+   "confianca": 0.96,
+   "lado": "L"
+  },
+  {
+   "nome": "Hospital dos Óculos",
+   "tipo": "loja4",
+   "lat": -22.873642,
+   "lon": -43.464729,
+   "fonte": "overture:427cda11-3a12-4901-a4b9-58850ab31112",
+   "confianca": 0.9,
+   "lado": "L"
+  },
+  {
+   "nome": "Drogarias Pacheco",
+   "tipo": "loja0",
+   "lat": -22.873671,
+   "lon": -43.464832,
+   "fonte": "overture:9f70d7cc-6a2a-4af4-939e-ff8fa57bfa3e",
+   "confianca": 0.98,
+   "lado": "O"
+  },
+  {
+   "nome": "Posto São Lourenço",
+   "tipo": "posto",
+   "lat": -22.873625,
+   "lon": -43.464981,
+   "fonte": "overture:203818e3-43a2-4672-a0da-2b48382cc7ea",
+   "confianca": 0.97,
+   "lado": "O"
+  },
+  {
+   "nome": "Igreja Universal",
+   "tipo": "templo",
+   "lat": -22.873957,
+   "lon": -43.464729,
+   "fonte": "overture:49eb8da1-cd2a-43aa-a087-2c650f06efb5",
+   "confianca": 0.96,
+   "lado": "L"
+  },
+  {
+   "nome": "Matilde Shopping",
+   "tipo": "loja5",
+   "lat": -22.87397,
+   "lon": -43.464897,
+   "fonte": "overture:f291beec-eee5-43c1-ac43-1840d6af32c0",
+   "confianca": 0.77,
+   "lado": "O"
+  },
+  {
+   "nome": "Guanabara",
+   "tipo": "mercado",
+   "lat": -22.874439,
+   "lon": -43.464626,
+   "fonte": "overture:e283c4f6-e190-4b27-a21d-7502bcb1c7ab",
+   "confianca": 1.0,
+   "lado": "L"
+  }
+ ]
+}
