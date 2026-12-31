@@ -210,6 +210,11 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #t-left{left:calc(var(--gl) + 2px);bottom:calc(var(--sb) + 30px)}
 #t-right{left:calc(var(--gl) + 100px);bottom:calc(var(--sb) + 30px)}
 #t-gas{right:calc(var(--gr) + 2px);bottom:calc(var(--sb) + 30px)}
+/* joystick flutuante: a zona é invisível e ocupa o quarto de baixo à esquerda, com um recorte onde aparece o nome da rua (#h-rua) */
+#t-joy{position:absolute;left:0;top:50%;width:50%;bottom:var(--sb);pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 64px),calc(44% - 18px) calc(100% - 64px),calc(44% - 18px) 100%,0 100%)}
+#joy{position:absolute;height:52px;margin-top:-26px;box-sizing:border-box;border-radius:26px;background:rgba(13,15,21,.34);border:2px solid rgba(255,255,255,.34);pointer-events:none}
+#joy i{position:absolute;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.5)}
+#touch.joy #t-left,#touch.joy #t-right,#touch:not(.joy) #t-joy{display:none}
 #t-brake{right:calc(var(--gr) + 100px);bottom:calc(var(--sb) + 30px)}
 #t-hb{right:calc(var(--gr) + 108px);bottom:calc(var(--sb) + 128px);width:70px;height:70px}
 #touch.auto #t-gas{display:none}
@@ -286,6 +291,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
     <div id="h-rua" hidden></div>
     <div id="h-blitz" hidden></div>
     <div id="touch" hidden>
+      <div id="t-joy"></div><div id="joy" hidden><i></i></div>
       <button class="tb" id="t-left" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" fill="currentColor"/></svg></button>
       <button class="tb" id="t-right" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z" fill="currentColor"/></svg></button>
       <button class="tb" id="t-brake" aria-label="Freio"><span>Freio</span></button>

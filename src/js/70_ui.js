@@ -6,6 +6,8 @@ const UI = (() => {
   let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, selChar = '', garageFrom = 'title', settingsFrom = 'title', ang = 0;
   let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, setaT = 0, setaK = '', setaV = '', setaN = 0, lastStage = null, confirmReset = false, quadroAtual = null;
   const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
+  const JOY = { raio: 56, morta: 0.1, borda: 6, minimo: 14 }; // joystick: curso em px até o máximo e zona morta (fração do curso)
+  const joy = { id: null, x: 0, esq: 0, v: 0 }; // o dedo que dirige, onde ele encostou, o curso para a esquerda e o valor de -1 a 1
   const set = () => Save.d.set;
   const fmtCr = (n) => Math.round(n).toLocaleString('pt-BR');
   const ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
@@ -89,7 +91,7 @@ const UI = (() => {
 
   // ----- screens -----
   function show(name, arg) {
-    screen = name;
+    screen = name; soltaJoy(); // pausa, aviso ou troca de tela: o dedo que estava na tela deixa de dirigir
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause' || name === 'quadro');
     if (name === '') { ui.innerHTML = ''; return; }
@@ -195,6 +197,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Modo livre</b><span>Ligado, você roda por onde quiser e uma seta mostra o trajeto. Desligado, sair do trajeto recoloca o carro na pista</span></div>' + seg('livre', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Ritmo do jogo</b><span>Deixa a corrida mais devagar, para quem achar rápido demais. O relógio desacelera junto</span></div>' + seg('pace', [[1, 'Normal'], [0.85, 'Calmo'], [0.7, 'Lento']]) + '</div>' +
         '<div class="panel opt"><div><b>Acelerar sozinho</b><span>O carro anda para a frente por conta própria. Você vira e freia</span></div><div class="seg">' + [[1, 'Ligado'], [0, 'Desligado']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
+        '<div class="panel opt"><div><b>Virar no celular</b><span>Joystick: encoste o polegar à esquerda e arraste para o lado. Botões: duas setas fixas</span></div>' + seg('volante', [['joy', 'Joystick'], ['botoes', 'Botões']]) + '</div>' +
         '<div class="panel opt"><div><b>Seta de direção</b><span>Na fase aberta, mostra no alto da tela para que lado virar na próxima esquina</span></div>' + seg('seta', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
         '<div class="panel opt"><div><b>Tamanho do mapa</b><span>O mapa do canto da tela. Na fase aberta ele mostra as ruas em volta e o caminho sugerido</span></div>' + seg('mapa', [[1, 'Pequeno'], [2, 'Médio'], [3, 'Grande']]) + '</div>' +
         '<div class="panel opt"><div><b>Carro fantasma</b><span>Corra contra a sua melhor passagem</span></div>' + seg('ghost', [[1, 'Ligado'], [0, 'Desligado']]) + '</div>' +
@@ -208,7 +211,7 @@ const UI = (() => {
     help(stageId) {
       const auto = set().auto == null ? touchMode : !!set().auto;
       return '<section class="screen"><div class="panel dlg"><h2>Como dirigir</h2>' +
-        (touchMode ? '<div class="keys"><kbd>Lado esquerdo</kbd><span>Direção. Deslize o polegar entre as duas setas</span><kbd>Freio</kbd><span>Reduz. Parado, segure para dar ré</span><kbd>Freio de mão</kbd><span>Solta a traseira nas curvas fechadas</span>' + (auto ? '<kbd>Acelerador</kbd><span>O carro acelera sozinho. Mude isso em Ajustes</span>' : '<kbd>Acelerador</kbd><span>Acelera</span>') + '</div>'
+        (touchMode ? '<div class="keys"><kbd>Lado esquerdo</kbd><span>' + (set().volante === 'joy' ? 'Direção. Encoste o polegar na metade de baixo e arraste para o lado: quanto mais longe, mais vira' : 'Direção. Deslize o polegar entre as duas setas') + '</span><kbd>Freio</kbd><span>Reduz. Parado, segure para dar ré</span><kbd>Freio de mão</kbd><span>Solta a traseira nas curvas fechadas</span>' + (auto ? '<kbd>Acelerador</kbd><span>O carro acelera sozinho. Mude isso em Ajustes</span>' : '<kbd>Acelerador</kbd><span>Acelera</span>') + '</div>'
           : '<div class="keys"><kbd>Setas / WASD</kbd><span>Direção, acelerar, frear e dar ré</span><kbd>Espaço</kbd><span>Freio de mão, para as curvas fechadas</span><kbd>R</kbd><span>Recoloca o carro na pista</span><kbd>C</kbd><span>Troca a câmera</span><kbd>Esc</kbd><span>Pausa</span></div><p>Controle de videogame também funciona.</p>') +
         '<p>Os cartões no alto são as notas do copiloto. O número diz o quanto a curva é fechada: 1 é um grampo, 6 é quase reta.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Vai</button></div></section>';
     },
@@ -259,6 +262,8 @@ const UI = (() => {
   }
 
   // ----- actions -----
+  const usaJoy = () => touchMode && set().volante === 'joy';
+  const faltaAjuda = () => !Save.d.seen.help || (usaJoy() && !Save.d.seen.joy); // quem já jogava com os botões vê a ajuda mais uma vez
   function act(a, v, el) {
     Audio2.init();
     switch (a) {
@@ -274,7 +279,7 @@ const UI = (() => {
       } break;
       case 'charok': { // o piloto traz o carro: não há troca
         const ch = CHAR_BY_ID[v]; if (!charOpen(ch) || ch.npc) break; Save.d.char = ch.id; Save.d.car = ch.car; Save.d.owned[ch.car] = 1; Save.d.paint[ch.car] = ch.paint; Save.store(); Audio2.click();
-        const ns = firstStage(); if (!Save.d.seen.help) show('help', ns.id); else startStage(ns.id);
+        const ns = firstStage(); if (faltaAjuda()) show('help', ns.id); else startStage(ns.id);
       } break;
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
       case 'locked': Audio2.deny(); toast('Termine entre os ' + UNLOCK_POS + ' primeiros: ' + COUNTRIES[+v - 1].name); break;
@@ -292,8 +297,8 @@ const UI = (() => {
       case 'noerase': confirmReset = false; show('settings'); break;
       case 'erase': Save.reset(); confirmReset = false; applySettings(); show('title'); toast('Progresso apagado'); break;
       case 'full': try { if (document.fullscreenElement) document.exitFullscreen(); else $('stage').requestFullscreen().catch(() => toast('Tela cheia não está disponível aqui')); } catch (e) { toast('Tela cheia não está disponível aqui'); } break;
-      case 'drive': Audio2.click(); if (!Save.d.seen.help) show('help', v); else startStage(v); break;
-      case 'go': Save.d.seen.help = 1; Save.store(); startStage(v); break;
+      case 'drive': Audio2.click(); if (faltaAjuda()) show('help', v); else startStage(v); break;
+      case 'go': Save.d.seen.help = 1; if (usaJoy()) Save.d.seen.joy = 1; Save.store(); startStage(v); break;
       case 'resume': resume(); break;
       case 'q': { const o = quadroAtual; quadroAtual = null; if (!o) break; Audio2.click(); show(''); G.state = 'race'; G.last = performance.now(); o.botoes[+v][1](); } break;
       case 'pause': if (settingsFrom === 'pause') { show('pause'); } break;
@@ -309,6 +314,7 @@ const UI = (() => {
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
+    $('touch').classList.toggle('joy', s.volante === 'joy');
     $('touch').hidden = !touchMode;
     $('h-reset').hidden = !touchMode;
     if (lastStage && G.W && !G.attract && G.W.stage === lastStage) montaMapa(lastStage);
@@ -512,6 +518,20 @@ const UI = (() => {
     if (edge(3) && G.state === 'race') resetCar(G.run, 0);
     if (edge(0) && screen && screen !== 'pause') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
   }
+  // joystick flutuante: o ponto onde o dedo encosta é o centro; só o eixo X conta
+  function soltaJoy() { joy.id = null; joy.v = 0; $('joy').hidden = true; }
+  function moveJoy(x) {
+    const d = clamp(x - joy.x, -joy.esq, JOY.raio), f = d / (d < 0 ? joy.esq : JOY.raio), m = Math.abs(f);
+    joy.v = m <= JOY.morta ? 0 : sign(f) * (m - JOY.morta) / (1 - JOY.morta); // sai da zona morta a partir de zero, sem degrau
+    $('joy').firstElementChild.style.left = (joy.esq + 24 + d) + 'px';
+  }
+  function pegaJoy(e) {
+    const r = $('touch').getBoundingClientRect(), b = $('joy');
+    joy.id = e.pointerId; joy.x = e.clientX;
+    joy.esq = clamp(e.clientX - r.left - JOY.borda, JOY.minimo, JOY.raio); // perto da borda o curso encolhe, para ainda dar para virar tudo à esquerda
+    b.style.left = (e.clientX - r.left - joy.esq - 26) + 'px'; b.style.top = (e.clientY - r.top) + 'px'; b.style.width = (joy.esq + JOY.raio + 52) + 'px';
+    b.hidden = false; moveJoy(e.clientX);
+  }
   U.readInput = (inp) => {
     const s = set(), auto = s.auto == null ? touchMode : !!s.auto;
     let steer = (keys.right || tb.right ? 1 : 0) - (keys.left || tb.left ? 1 : 0);
@@ -519,6 +539,7 @@ const UI = (() => {
     if (pad.on) { if (Math.abs(pad.steer) > Math.abs(steer)) steer = clamp(pad.steer, -1, 1); thr = Math.max(thr, pad.thr); brk = Math.max(brk, pad.brk); hb = hb || pad.hb; }
     if (auto && !brk && !hb) thr = 1;
     if (auto && hb) thr = Math.max(thr, 0.6);
+    inp.joy = Math.abs(joy.v) > Math.abs(steer); if (inp.joy) steer = joy.v;
     inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb;
   };
   const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb' };
@@ -535,7 +556,7 @@ const UI = (() => {
       Audio2.init();
     });
     window.addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
-    window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in tb) tb[k] = 0; });
+    window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in tb) tb[k] = 0; soltaJoy(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race') pause(); Audio2.suspend(true); } else Audio2.suspend(false); });
     $('ui').addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) act(el.dataset.a, el.dataset.v, el); });
     $('h-pause').addEventListener('click', () => { Audio2.init(); pause(); });
@@ -543,6 +564,12 @@ const UI = (() => {
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
     window.addEventListener('touchstart', setTouch, { passive: true });
     if (window.matchMedia && matchMedia('(pointer:coarse)').matches) touchMode = true;
+    { const el = $('t-joy');
+      el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false }); // sem rolagem, zoom, seleção nem o gesto de voltar da borda
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); Audio2.init(); if (joy.id !== null || G.state !== 'race') return; try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } pegaJoy(e); });
+      el.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) { e.preventDefault(); moveJoy(e.clientX); } });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, (e) => { if (e.pointerId === joy.id) soltaJoy(); });
+    }
     // steering pad: one thumb can slide between the two arrows
     const steerIds = {};
     const steerAt = (x) => { const l = $('t-left').getBoundingClientRect(), r = $('t-right').getBoundingClientRect(); const mid = (l.right + r.left) / 2; return x < mid ? 'left' : 'right'; };

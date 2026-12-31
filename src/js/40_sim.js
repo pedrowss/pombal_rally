@@ -270,8 +270,9 @@ function stepRun(run, inp, fx) {
 // ---------- robot driver ----------
 const _bp = { x: 0, y: 0, a: 0 };
 // a full-lock press from a key or button is softened at speed, so a tap is a small correction. Nothing steers for the player.
+// The touch joystick (inp.joy) is softened over its whole range: otherwise 99% of the travel would turn more than 100%.
 function softenSteer(run, inp) {
-  if (Math.abs(inp.steer) === 1 && run.state === 'run') inp.steer *= 1 - 0.3 * clamp(run.car.speed / 260, 0, 1);
+  if ((inp.joy || Math.abs(inp.steer) === 1) && run.state === 'run') inp.steer *= 1 - 0.3 * clamp(run.car.speed / 260, 0, 1);
 }
 // tyres give up some of their bite at speed, so a fast corner makes the car run wide and slide
 function gripAtSpeed(v, loose) { return 1 - (0.3 + 0.16 * (loose || 0)) * smooth(clamp((v - 90) / 170, 0, 1)); }
