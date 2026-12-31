@@ -523,7 +523,7 @@ const UI = (() => {
     pad.steer = dz(gp.axes[0] || 0) + (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0);
     pad.thr = Math.max(b(7), pr(0) ? 1 : 0); pad.brk = Math.max(b(6), pr(2) ? 1 : 0); pad.hb = pr(1) || pr(5);
     const edge = (i) => { const now = pr(i), was = padPrev[i]; padPrev[i] = now; return now && !was; };
-    if (edge(9)) { if (G.state === 'race') pause(); else if (G.state === 'paused') resume(); }
+    if (edge(9)) { if (G.state === 'race') pause(); else if (G.state === 'paused' && screen !== 'quadro') resume(); } // um aviso só fecha com uma resposta
     if (edge(3) && G.state === 'race') resetCar(G.run, 0);
     if (edge(0) && screen && screen !== 'pause') { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.a ? document.activeElement : $('ui').querySelector('.btn.go'); if (f) f.click(); }
   }
