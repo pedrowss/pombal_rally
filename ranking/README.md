@@ -32,10 +32,12 @@ Abra http://localhost:8000/?ranking=http://localhost:8787
 ```
 cd ranking
 npx wrangler login
-npx wrangler d1 create pombal-ranking        # só na primeira vez: copie o database_id para o wrangler.toml
+npx wrangler d1 create pombal-ranking        # só para começar outro banco: o atual já está no wrangler.toml
 npx wrangler d1 migrations apply pombal-ranking --remote
 npx wrangler deploy                          # mostra o endereço, que vai em RANK.url (src/js/67_ranking.js)
 ```
+
+Se o endereço do jogo mudar, acrescente o novo em `ORIGENS`, no `wrangler.toml`, e publique de novo.
 
 Mudar a API pede um `wrangler deploy` novo: o merge na `main` publica só o jogo.
 

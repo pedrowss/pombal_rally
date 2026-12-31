@@ -2,7 +2,7 @@
 // ---------- ranking online: o top 10 de cada fase, como nos fliperamas ----------
 // A API é o Worker da pasta ranking/. Sem internet ou com ela fora do ar, o jogo segue igual: só o quadro do ranking avisa.
 const RANK = {
-  url: '', // endereço da API, sem a barra no fim. Vazio: o ranking não aparece em lugar nenhum
+  url: 'https://pombal-ranking.pedrowss.workers.dev', // endereço da API, sem a barra no fim. Vazio: o ranking não aparece em lugar nenhum
   top: 10, letras: 12, espera: 8000, // ms até desistir da resposta
   fases: ['br5', 'br1', 'br2', 'br3', 'br4'],
 };

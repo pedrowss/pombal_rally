@@ -3,6 +3,7 @@ name = "pombal-ranking"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+preview_urls = false
 
 [vars]
 # de onde o jogo pode chamar a API, separados por vírgula
@@ -11,7 +12,7 @@ ORIGENS = "https://pedrowss.github.io"
 [[d1_databases]]
 binding = "DB"
 database_name = "pombal-ranking"
-database_id = "00000000-0000-0000-0000-000000000000" # trocado pelo id de verdade quando o banco for criado
+database_id = "ceac6e19-805e-4baa-99b9-62c07860c11d"
 
 # por endereço de internet: quantos envios e quantas consultas por minuto
 [[ratelimits]]
