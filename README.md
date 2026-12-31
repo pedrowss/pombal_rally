@@ -101,6 +101,18 @@ Segunda fase no mapa aberto: seis cartas para entregar aos pilotos do jogo, no p
 - O melhor tempo e a medalha ficam em `missoes.br4` no save. Não mexe no campeonato nem no que já estava salvo.
 - Para testar uma carta, só local: `index.html?fase=br4&depura=3`.
 
+## Testes
+
+`node tools/testes.js` roda tudo em menos de um minuto. É o mesmo que o GitHub roda em cada PR (`.github/workflows/testes.yml`).
+
+- `montagem`: o `build.py` roda, todo módulo está no `ORDER.txt` e o JavaScript não tem erro de sintaxe.
+- `corrida:<fase>`: o piloto robô termina sem bater nem ser recolocado, no máximo 10% acima do tempo em `PARS`.
+- `aberto:<fase>`: cada objetivo tem rua até a largada, e um robô dirige a missão inteira.
+- `enfeites`: o `tools/colisao.js`.
+- `navegador:<fase>` e `navegador:menu`: abrem `dist/index.html` no Chrome e jogam pelos botões. Precisam do Playwright.
+
+Para rodar um só: `node tools/testes.js corrida:br5`. Fase nova em `22_countries.js` entra sozinha.
+
 ## Controles no celular
 
 - São dois modos (`set.modo`), escolhidos na tela "Como dirigir", que abre uma vez no celular, ou em Ajustes. **Normal** (`normal`, o padrão): duas setas. **Leão** (`leao`): joystick flutuante.
