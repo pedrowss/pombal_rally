@@ -2,7 +2,7 @@
 
 Jogo de corrida no navegador, nas ruas de Bangu, no Rio de Janeiro. Funciona no computador (teclado ou controle) e no celular.
 
-**Jogar:** https://pedrowss.github.io/pombal_rally/
+**Jogar:** https://pombal.pages.dev
 
 O código nasceu de uma cópia do "Dustline Rally", separada em módulos. Alguns nomes internos ainda vêm de lá, como as chaves do progresso salvo (`dustline.*`): trocá-las apagaria o progresso de quem já joga.
 
@@ -13,7 +13,7 @@ O código nasceu de uma cópia do "Dustline Rally", separada em módulos. Alguns
 | Volta de Bangu | `br5` | corrida, a principal |
 | Bangu | `br1` | corrida |
 | Passeio no Shopping | `br2` | corrida |
-| Bangu livre | `br3` | mapa aberto, com três objetivos |
+| Bangu livre | `br3` | mapa aberto, com três objetivos; vai até o Estádio Moça Bonita, a UPA e a quadra da Mocidade |
 | Correio do Pombal | `br4` | mapa aberto, com seis cartas para entregar |
 
 Os outros países do jogo original continuam no código com `hidden: true`, mas não aparecem em nenhuma tela.
@@ -35,7 +35,7 @@ Também dá para abrir `dist/index.html` direto no navegador.
 O arquivo `dustline-rally.html` é o jogo original, guardado só como referência. Ele não tem nenhuma das fases de Bangu e o `build.py` não o atualiza.
 
 Só precisa de Python 3, sem npm. O jogo é HTML + CSS + JavaScript puro, desenhado num `<canvas>` 2D.
-A única dependência externa são as fontes do Google Fonts. Sem internet, o navegador usa as fontes de reserva.
+De fora, ele só usa as fontes do Google Fonts e a API do [ranking online](#ranking-online). Sem internet, o navegador usa as fontes de reserva e o jogo segue sem o ranking.
 
 ## Estrutura
 
@@ -51,7 +51,7 @@ src/
   js/13_models.js    cenário em voxel: árvores, pedras, casas, pessoas, animais, bandeiras, por país
   js/14_models_br.js cenário de Bangu em voxel: casas, comércios, postes, árvores (prefixo br_)
   js/20_tracks.js    superfícies (asfalto, cascalho, neve...), linha central da pista, notas do navegador
-  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3, br5); a br4 usa o mapa da br3
+  js/21_geo*.js      fases feitas de mapa real: o motor (21_geo.js) e os dados gerados (br1, br2, br3, br5); a br4 usa o mapa da br3; br3_leste é a ampliação da br3
   js/24_missao.js    fase aberta: o mapa inteiro sem trajeto, com um destino (missão)
   js/27_vida.js      lugares com placa, árvores em flor, pombos, pipas, bandeirinhas e trem (usado pela br5)
   js/28_ruas.js      o mesmo enfeite do 27 nas fases br1 a br4, sem mudar nenhum obstáculo
@@ -66,6 +66,7 @@ src/
   js/61_voice.js     voz do navegador: um MP3 em base64 (~330 KB) + mapa de trechos
   js/65_career.js    progresso salvo, medalhas, prêmios, desbloqueio, campeonato
   js/66_chars.js     CHARS: pilotos, com retrato e carro próprio
+  js/67_ranking.js   ranking online: o top 10 de cada fase e o apelido de quem entrou
   js/70_ui.js        telas e menus (título, lista de ralis, garagem, resultados)
   js/90_main.js      inicialização, laço principal (requestAnimationFrame), controles
   js/95_cover.js     imagem de capa (JPEG em base64, ~270 KB) para a prévia do link
@@ -76,7 +77,13 @@ tools/osm2fase.py    transforma os dados de mapas/ em src/js/21_geo_br*.js
 tools/pars.js        roda o piloto robô para medir o tempo de cada especial
 tools/colisao.js     confere que os enfeites não mudaram nenhum obstáculo
 build.py             junta src/ em dist/index.html e dist/admin.html
-.github/workflows/   publica o jogo no GitHub Pages a cada merge na main
+tools/testes.js      roda todos os testes (ver "Testes")
+tools/overture2leste.py  gera a ampliação da br3 para o leste
+tools/logo.py        desenha o logo e os ícones de site/; tools/previa.js faz a imagem de prévia do link
+site/                ícones e imagem de prévia, copiados para dist/
+ranking/             API do ranking online, no Cloudflare
+endereco-antigo/     página que leva do GitHub Pages ao endereço novo
+.github/workflows/   testes em cada PR e o endereço antigo no GitHub Pages
 ```
 
 Cerca de metade do tamanho do arquivo são os dois blobs em base64 (voz e capa). O resto é código e dados de mapa.
@@ -109,12 +116,14 @@ Corrida comum, a primeira da lista `stages` do Brasil: por isso é a SS1, a do b
 
 ## Fase aberta (missão)
 
-`Bangu livre` (`br3`) é um experimento fora da corrida: o recorte inteiro do mapa (cerca de 3,8 x 3,8 km), sem trajeto, com três objetivos em sequência e o posto da Federal no caminho.
+`Bangu livre` (`br3`) é um experimento fora da corrida: o recorte inteiro do mapa (cerca de 3,8 x 3,8 km, mais a ampliação para o leste), sem trajeto, com três objetivos em sequência e o posto da Federal no caminho.
 
 - Fica em `missoes` do país, em `22_countries.js`, e não em `stages`: por isso não entra no campeonato, nas medalhas, nos prêmios nem em `tools/pars.js`.
 - `aberto: true` liga as regras de `24_missao.js`: superfície pelas ruas do mapa, recolocação na rua mais próxima, chegada por distância ao destino, seta e minimapa com as ruas.
 - O melhor tempo fica em `missoes` dentro do save, separado de `best`. Não há fantasma.
 - Os dados saem de `python3 -I tools/osm2fase.py br3` (a entrada `"tudo": True` leva o recorte inteiro). A largada, os `objetivos` (nome, latitude, longitude) e o `posto` ficam nessa entrada; `posto_antes` diz antes de qual objetivo o posto é obrigatório.
+- O lado leste (Estádio Moça Bonita, UPA Bangu, quadra da Mocidade e 43 km de ruas) fica em `21_geo_br3_leste.js`, gerado por `python3 -I tools/overture2leste.py`, e só a `br3` usa: `geoAmplia` acrescenta e `geoCresce` povoa depois do mapa antigo, com sorteio próprio. Assim as ruas e os obstáculos de antes não mudam, menos o que estava onde agora passa uma rua nova. A `br4` continua com o mapa antigo.
+- Os lugares do leste ficam em `mapas/overture-bangu/leste.json`; ruas, áreas e plantas, em `leste-mapa.json` (`--baixa` refaz esse arquivo). `ZONA`, no script, diz até onde o mapa cresce. Na R. Nice e na R. Bilbao nenhum comércio ou igreja passou no critério, por isso não há placa nova ali.
 - A cada objetivo cumprido abre um quadro com a próxima missão. O minimapa (três tamanhos, em Ajustes) mostra o caminho sugerido, calculado no grafo das ruas (`fazGrafo`, `caminhoPts`).
 - A seta de direção (`25_seta.js`, desenhada por `hudSeta` em `70_ui.js`) fica fixa no alto da tela e diz o que fazer na próxima esquina, do ponto de vista de quem dirige. Vem ligada e pode ser desligada em Ajustes (`set.seta`). As distâncias de aviso estão em `SETA`.
 - O posto (`stepPosto`): parar na zona por 5 s libera e tira as barreiras. Quem rompe a barreira é seguido pela viatura (`stepViatura`), que chega perto e pergunta se a pessoa vai parar. Sim: bronca de 10 s. Não: sirene e perseguição; um toque prende e o objetivo recomeça; ficar a mais de 80 m por 4 s despista. Os números estão em `BLITZ`.
@@ -132,12 +141,32 @@ Segunda fase no mapa aberto: seis cartas para entregar aos pilotos do jogo, no p
 - O melhor tempo e a medalha ficam em `missoes.br4` no save. Não mexe no campeonato nem no que já estava salvo.
 - Para testar uma carta, só local: `index.html?fase=br4&depura=3`.
 
+## Testes
+
+`node tools/testes.js` roda tudo em menos de um minuto. É o mesmo que o GitHub roda em cada PR (`.github/workflows/testes.yml`).
+
+- `montagem`: o `build.py` roda, todo módulo está no `ORDER.txt` e o JavaScript não tem erro de sintaxe.
+- `corrida:<fase>`: o piloto robô termina sem bater nem ser recolocado, no máximo 10% acima do tempo em `PARS`.
+- `aberto:<fase>`: cada objetivo tem rua até a largada, e um robô dirige a missão inteira.
+- `enfeites`: o `tools/colisao.js`.
+- `navegador:<fase>` e `navegador:menu`: abrem `dist/index.html` no Chrome e jogam pelos botões. Precisam do Playwright.
+
+Para rodar um só: `node tools/testes.js corrida:br5`. Fase nova em `22_countries.js` entra sozinha.
+
 ## Controles no celular
 
 - São dois modos (`set.modo`), escolhidos na tela "Como dirigir", que abre uma vez no celular, ou em Ajustes. **Normal** (`normal`, o padrão): duas setas. **Leão** (`leao`): joystick flutuante.
 - No Modo Leão, encostar o dedo na zona `#t-joy` (quarto de baixo à esquerda) define o centro, e arrastar para o lado vira na proporção do deslocamento. Soltar, pausar ou abrir um aviso zera a direção.
 - O curso (px) e a zona morta estão em `JOY`, em `70_ui.js`. Perto da borda esquerda o curso encolhe, para ainda caber a curva toda.
 - `inp.steer` é contínuo de -1 a 1. `softenSteer` (`40_sim.js`) suaviza a direção em velocidade: no teclado e nas setas, só o toque cheio; no joystick (`inp.joy`), o curso inteiro.
+
+## Logo e prévia do link
+
+O pombo no carro é desenhado pixel a pixel em `tools/logo.py`, que grava os ícones em `site/`. O `build.py` copia essa pasta para `dist/`.
+
+- Para mudar o desenho: `python3 tools/logo.py`, `python3 build.py`, `node tools/previa.js` (precisa do Playwright) e `python3 build.py` de novo.
+- O título, a descrição e o endereço da imagem estão no começo de `src/head.html`. O endereço precisa ser completo, e a imagem, menor que 600 KB (limite do WhatsApp).
+- Os aplicativos guardam a prévia por um tempo. Para forçar a troca, mude o nome de `previa.jpg` (em `head.html` e `previa.js`).
 
 ## Mensagens durante a corrida
 
@@ -149,9 +178,9 @@ O crédito aparece no fim da tela Ajustes (`CREDITO_MAPAS`, em `70_ui.js`). As l
 
 | Fonte | O que vem dela | Licença |
 | --- | --- | --- |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores do OpenStreetMap) | ruas, áreas, rio e trilhos: `mapas/osm-*` e `src/js/21_geo_br*.js` | [ODbL](https://opendatacommons.org/licenses/odbl/) |
-| [Overture Maps Foundation](https://docs.overturemaps.org/attribution), overturemaps.org | lugares com nome: `mapas/overture-bangu/` | CDLA-Permissive-2.0 |
-| [Google Open Buildings](https://sites.research.google/open-buildings/) | contorno de alguns prédios (`planta`, em `lugares.json`), afastado da rua quando preciso | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores do OpenStreetMap) | ruas, áreas, rio e trilhos: `mapas/osm-*`, `mapas/overture-bangu/leste-mapa.json` (via Overture) e `src/js/21_geo_br*.js` | [ODbL](https://opendatacommons.org/licenses/odbl/) |
+| [Overture Maps Foundation](https://docs.overturemaps.org/attribution), overturemaps.org | lugares com nome: `lugares.json`, `bairro.json` e `leste.json`, em `mapas/overture-bangu/` | CDLA-Permissive-2.0 |
+| [Google Open Buildings](https://sites.research.google/open-buildings/) | contorno de alguns prédios (`planta`, em `lugares.json`, e a UPA, em `leste-mapa.json`), afastado da rua quando preciso | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Salvamento
 
@@ -159,12 +188,31 @@ O progresso fica no `localStorage` do navegador (`dustline.save.v1` e `dustline.
 Dentro do Claude, o jogo também tenta salvar na conta (`window.claude.use('db')`).
 Fora do Claude essa API não existe, e o jogo usa só o `localStorage`, sem erro.
 
+## Ranking online
+
+O top 10 de cada fase, como nos fliperamas: quem entra escreve um apelido, sem login. O jogo (`67_ranking.js`) fala com uma API pequena no Cloudflare, na pasta [`ranking/`](ranking/README.md).
+
+- `RANK.url` é o endereço da API. Vazio, o ranking não aparece em lugar nenhum. Sem internet ou com a API fora do ar, só o quadro do resultado avisa.
+- Entram as fases de `RANK.fases`; na API, a mesma lista está em `FASES`, com o menor tempo aceito. Fase nova precisa dos dois. Se o trajeto de uma fase mudar muito, os tempos antigos deixam de valer: apague os dela no banco.
+- Só vale a corrida toda no ritmo Normal (`run.ritmo`). Tempos que já estavam no navegador não são enviados.
+- O apelido vem de outra pessoa: use sempre `textContent`, nunca `innerHTML`.
+- Para testar no computador: `index.html?ranking=http://localhost:8787`, com a API rodando local.
+
 ## Fluxo de edição
 
 1. Edite os arquivos em `src/`
 2. `python3 build.py`
 3. Abra `dist/index.html` para testar
-4. Abra um pull request. O merge na `main` monta o jogo e publica no GitHub Pages (`.github/workflows/pages.yml`), sem a página de admin.
+4. Abra um PR. O merge na `main` publica o jogo.
+
+## Publicação
+
+O jogo fica em https://pombal.pages.dev, no Cloudflare Pages (projeto `pombal`), ligado a este repositório.
+
+- O merge na `main` publica. Cada PR ganha um link de teste, em um comentário do Cloudflare. O link de teste mostra o ranking, mas não grava recorde.
+- O build é `python3 build.py && rm -f dist/admin.html`, com saída em `dist`. Essa configuração fica no painel do Cloudflare, não aqui.
+- O endereço antigo, https://pedrowss.github.io/pombal_rally/, só leva ao novo (`endereco-antigo/`, publicado por `.github/workflows/pages.yml`).
+- A API do ranking é publicada à parte: veja [`ranking/`](ranking/README.md).
 
 ## Admin (catálogo de componentes)
 

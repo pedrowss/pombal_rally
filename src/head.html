@@ -1,4 +1,22 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Corrida de rali em pixels pelas ruas de Bangu. Jogue grátis no navegador.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pombal Rally">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Pombal Rally">
+<meta property="og:description" content="Corrida de rali em pixels pelas ruas de Bangu. Jogue grátis no navegador.">
+<meta property="og:url" content="https://pombal.pages.dev/">
+<meta property="og:image" content="https://pombal.pages.dev/previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Um pombo dirigindo um carro de rali laranja, com o nome Pombal Rally">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32">
+<link rel="icon" type="image/png" href="icone-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Pombal Rally">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Pombal Rally</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Saira+Extra+Condensed:ital,wght@0,600;0,800;0,900&family=Silkscreen&display=swap">
@@ -56,7 +74,7 @@ button:focus-visible,.swatch:focus-visible{outline:3px solid var(--sun);outline-
 .logo .plate{font-family:var(--disp);font-weight:900;font-size:clamp(26px,7vw,44px);line-height:1;padding:6px 22px 7px;margin-left:8px;letter-spacing:.12em}
 .logo p{margin:14px 0 0;font-weight:500;font-size:17px;max-width:30ch;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .tmenu{padding:0 var(--gr) calc(22px + var(--sb)) var(--gl);display:flex;flex-direction:column;gap:10px;max-width:520px;width:100%;box-sizing:border-box}
-.tmenu .row{display:flex;gap:10px}.tmenu .row .btn{flex:1}
+.tmenu .row{display:flex;gap:10px}.tmenu .row .btn{flex:1}.tmenu .row .btn:nth-child(4):last-child,.tmenu .row .btn:has(~.btn:nth-child(4)){padding-left:6px;padding-right:6px}
 .tmenu .btn.go{font-size:34px;min-height:70px;flex-direction:column;gap:2px}
 .tstat{display:flex;gap:16px;flex-wrap:wrap;font-weight:600;font-size:14px;color:var(--mute);margin-top:2px}
 .tstat b{color:var(--paper);font-family:var(--disp);font-size:20px;font-weight:800}
@@ -289,6 +307,15 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .modos .on{border-color:var(--hot);background:var(--paper);color:#15171c}.modos .on span{color:#4a4d55}
 .ccard.secreto span{color:var(--mute)}.ccard.secreto canvas{opacity:.9}
 .ccod{display:flex;gap:10px;align-items:stretch;margin-top:8px}.ccod input{flex:1;min-width:0;font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:4px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:var(--paper)}.ccod input:focus{outline:none;border-color:var(--hot)}.ccod .btn{flex:none}
+/* ranking online */
+.rkg{font-family:var(--disp);font-weight:900;font-size:30px;line-height:1;text-transform:uppercase;color:var(--sun);margin:2px 0 10px}
+.rkf{display:flex;gap:10px;align-items:stretch;max-width:460px}
+.rkf input{flex:1;min-width:0;box-sizing:border-box;font-family:var(--disp);font-weight:800;font-size:28px;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-radius:4px;border:2px solid var(--sun);background:rgba(0,0,0,.35);color:var(--paper);-webkit-user-select:text;user-select:text}.rkf input:focus{outline:none;border-color:var(--hot)}.rkf .btn{flex:none;background:var(--sun);border-color:var(--sun);color:#221a00}
+.rkf~.note{margin-bottom:8px}
+table.rk{max-width:560px;table-layout:fixed}table.rk td:nth-child(1){width:26px}table.rk td:nth-child(2){font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis}table.rk td.t{width:78px}
+table.rk td{height:26px;padding-top:4px;padding-bottom:4px}table.rk canvas{width:26px;height:26px;image-rendering:pixelated;vertical-align:-6px;margin-right:9px;border-radius:2px}
+table.rk tr.vaga td{color:var(--mute);opacity:.55}
+.rkt{display:flex;gap:8px;flex-wrap:wrap}.rkt .on{background:var(--paper);border-color:var(--paper);color:#15171c}
 </style>
 <div id="stage">
   <canvas id="game"></canvas>

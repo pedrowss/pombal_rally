@@ -1,0 +1,53 @@
+// Abre o jogo montado (dist/index.html) num Chrome sem janela e joga como uma pessoa, pelos botões.
+// Pega o que a simulação do Node não vê: menus, desenho, som, HUD e tela de resultado.
+// Qualquer erro de JavaScript na página é falha. Chamado por tools/testes.js.
+const path = require('path'), { pathToFileURL } = require('url');
+
+module.exports = async function navegador(id) {
+  let pw; try { pw = require('playwright-core'); } catch (e) { pw = require('playwright'); }
+  const nav = await pw.chromium.launch(process.env.CHROME_CANAL ? { channel: process.env.CHROME_CANAL } : {});
+  try {
+    const p = await nav.newPage({ viewport: { width: 640, height: 360 } }), erros = [];
+    p.setDefaultTimeout(30e3);
+    const anota = (t) => { if (!erros.includes(t) && erros.length < 5) erros.push(t); }; // um erro no laço do jogo se repete a cada quadro
+    p.on('pageerror', e => anota(e.stack || String(e)));
+    p.on('console', m => { if (m.type() === 'error') anota('console: ' + m.text()); });
+    // um erro na página costuma deixar o passo seguinte esperando à toa: mostra o erro, não a espera
+    const passo = async (nome, f) => {
+      try { await f(); } catch (e) { throw new Error((erros.length ? 'erro na página em "' + nome + '":\n' + erros.join('\n') : 'não passou de "' + nome + '": ' + e.message.replace(/\x1b\[\d+m/g, ''))); }
+      if (erros.length) throw new Error('erro na página em "' + nome + '":\n' + erros.join('\n'));
+    };
+    const estado = (e) => p.waitForFunction(s => G.state === s, e);
+    // quadros que param o jogo (primeira carta, objetivo cumprido) saem pelo botão
+    const fechaQuadros = async () => { while (await p.locator('#ui [data-a="q"]').count()) await p.locator('#ui [data-a="q"]').first().click(); };
+    await passo('abrir o jogo', async () => { await p.goto(pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href); await estado('attract'); });
+
+    if (id === 'menu') { // o caminho de quem abre o jogo pela primeira vez
+      await passo('escolher o piloto', async () => { await p.locator('#ui [data-a="chars"]').first().click(); await p.locator('#ui [data-a="char"]').first().click(); await p.locator('#ui [data-a="charok"]').first().click(); });
+      await passo('largar', async () => { await p.locator('#ui [data-a="go"]').click(); await estado('race'); });
+      await passo('acelerar pelo teclado', async () => { await p.keyboard.down('ArrowUp'); await p.waitForFunction(() => G.run.state === 'run' && G.run.car.speed > 40); await p.keyboard.up('ArrowUp'); });
+      await passo('pausar e voltar', async () => { await p.locator('#h-pause').click(); await estado('paused'); await p.locator('#ui [data-a="resume"]').click(); await estado('race'); });
+      await passo('ajustes', async () => { await p.locator('#h-pause').click(); await p.locator('#ui [data-a="settings"]').click(); await p.locator('#ui [data-a="set"]').first().click(); });
+      return 'piloto, largada, teclado, pausa e ajustes sem erro';
+    }
+
+    await passo('carregar a fase', async () => { await p.evaluate(i => { Save.d.seen.help = 1; UI.startStage(i); }, id); await p.waitForFunction(i => G.W.stage.id === i && document.getElementById('loading').hidden, id); });
+    await passo('andar com o jogo desenhando', async () => {
+      await fechaQuadros(); await estado('race');
+      await p.evaluate(() => { G.run.count = 0; }); await p.keyboard.down('ArrowUp');
+      await p.waitForFunction(() => G.run.car.speed > 40); await p.keyboard.up('ArrowUp');
+    });
+    await passo('chegar ao fim', async () => {
+      // corrida: o robô do jogo leva até a chegada, em passos rápidos. Mapa aberto: põe o carro parado no último
+      // objetivo, porque o trajeto inteiro já é dirigido em "aberto"
+      await p.evaluate(() => {
+        const r = G.run;
+        if (r.W.aberto) { const a = r.W.missao.alvos; r.ms.k = a.length - 1; r.alvo = a[a.length - 1]; r.ms.posto = 'liberado'; paraCarro(r.car, r.alvo.x, r.alvo.y, 0); }
+        else for (let s = 0; s < 400 && r.state !== 'done'; s++) __dbg.sim(1, 0.9);
+      });
+      await p.waitForFunction(() => G.run.state === 'done');
+    });
+    await passo('tela de resultado', async () => { await p.locator('#ui .acts [data-a="drive"], #ui .acts [data-a="rally"], #ui .acts [data-a="champ"]').first().waitFor(); });
+    return 'carregou, andou, chegou e mostrou o resultado sem erro';
+  } finally { await nav.close(); }
+};

@@ -11,6 +11,7 @@
 21_geo_br2.js
 21_geo_br3.js
 21_geo_br4.js
+21_geo_br3_leste.js
 21_geo_br5.js
 22_countries.js
 23_pars.js
@@ -25,6 +26,7 @@
 61_voice.js
 65_career.js
 66_chars.js
+67_ranking.js
 70_ui.js
 90_main.js
 95_cover.js
