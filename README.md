@@ -64,7 +64,7 @@ Cerca de 70% do tamanho do arquivo são os dois blobs em base64 (voz e capa). O 
 - Os dados saem de `python3 -I tools/osm2fase.py br3` (a entrada `"tudo": True` leva o recorte inteiro). A largada, os `objetivos` (nome, latitude, longitude) e o `posto` ficam nessa entrada; `posto_antes` diz antes de qual objetivo o posto é obrigatório.
 - A cada objetivo cumprido abre um quadro com a próxima missão. O minimapa (três tamanhos, em Ajustes) mostra o caminho sugerido, calculado no grafo das ruas (`fazGrafo`, `caminhoPts`).
 - O posto (`stepPosto`): parar na zona por 5 s libera e tira as barreiras. Quem rompe a barreira é seguido pela viatura (`stepViatura`), que chega perto e pergunta se a pessoa vai parar. Sim: bronca de 10 s. Não: sirene e perseguição; um toque prende e o objetivo recomeça; ficar a mais de 80 m por 4 s despista. Os números estão em `BLITZ`.
-- Batidas (`stepBatidas`): na sexta batida forte aparece a ronda (são 5 toleradas, em `BLITZ.batidas`), com a mesma pergunta. A ronda é o Puliça; para quem joga de Puliça, é a Federal.
+- Batidas (`stepBatidas`): na 11ª batida forte aparece a ronda (são 10 toleradas, em `BLITZ.batidas`, com a contagem na tela), com a mesma pergunta. Depois da primeira ronda são 30 toleradas (`BLITZ.batidasDepois`) e a contagem não aparece mais. Cada partida recomeça do zero. A ronda é o Puliça; para quem joga de Puliça, é a Federal.
 - O Puliça Federal está em `CHARS` com `npc: true`: aparece na lista de pilotos, mas não pode ser escolhido.
 - No mapa aberto o norte fica para cima e uma unidade do jogo vale 1/6 de metro: `x = leste * 6`, `y = -norte * 6`, a partir da largada.
 
