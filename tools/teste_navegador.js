@@ -32,6 +32,11 @@ module.exports = async function navegador(id) {
     }
 
     await passo('carregar a fase', async () => { await p.evaluate(i => { Save.d.seen.help = 1; UI.startStage(i); }, id); await p.waitForFunction(i => G.W.stage.id === i && document.getElementById('loading').hidden, id); });
+    if (await p.evaluate(() => !!G.W.stage.passeio)) await passo('escolher um destino no mapa grande', async () => {
+      await p.locator('#ui [data-a="mdest"]').nth(3).click(); await p.locator('#mvai').click(); await estado('race');
+      await p.waitForFunction(() => G.run.destino && G.run.gps && G.run.alvo === G.run.destino);
+      await p.locator('#h-map').click(); await p.locator('#mapao').click({ position: { x: 60, y: 60 } }); await p.locator('#ui [data-a="mlivre"]').click(); await estado('race');
+    });
     await passo('andar com o jogo desenhando', async () => {
       await fechaQuadros(); await estado('race');
       await p.evaluate(() => { G.run.count = 0; }); await p.keyboard.down('ArrowUp');

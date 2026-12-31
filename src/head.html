@@ -196,6 +196,19 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #h-speed{font-family:var(--disp);font-weight:800;font-size:40px;line-height:.9;font-variant-numeric:tabular-nums;text-align:right;min-width:2.4ch}
 #h-tr .u{color:var(--mute);line-height:1.5;text-align:left}
 #h-tr[hidden],#h-time[hidden],#h-prog[hidden]{display:none}
+/* mapa grande da Cidade aberta */
+#hud.passeio #h-map{pointer-events:auto;cursor:pointer}
+.mapao{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 var(--gr) calc(10px + var(--sb)) var(--gl)}
+.mapao canvas{display:block;width:100%;height:min(46vh,86vw);flex:none;background:rgba(13,15,21,.75);border:2px solid rgba(243,240,230,.35);border-radius:6px;box-sizing:border-box;touch-action:manipulation;cursor:pointer}
+.mlado{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.mlado .note{margin:0;min-height:1.3em}
+.mlista{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:5px}
+.mlista button{flex:none;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;box-sizing:border-box;padding:5px 12px 5px 8px;background:rgba(21,23,28,.85);border:2px solid transparent;border-radius:5px;color:var(--paper);text-align:left}
+.mlista b{flex:1;font-family:var(--disp);font-weight:800;font-size:20px;line-height:1.05;text-transform:uppercase}.mlista span{color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.mlista i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--paper);color:#15171c;font:800 13px/26px sans-serif;text-align:center}.mlista i.p{border-radius:4px;background:#f2c230}
+.mlista .on{border-color:var(--hot)}.mlista .on i{background:var(--hot);color:#fff}
+.mbot{flex:none;display:flex;gap:8px}.mbot .btn{flex:1}.mbot .btn:disabled{opacity:.4}
+@media (orientation:landscape){.mapao{flex-direction:row}.mapao canvas{width:58%;height:100%}}
+@media (orientation:landscape) and (max-height:480px){.mbot .btn{font-size:17px;padding:8px 6px;min-height:42px}.mlista button{min-height:38px}}
 /* tanque de gasolina (Cidade aberta) */
 #h-gas{position:relative;width:118px;height:16px;margin-top:5px;background:rgba(243,240,230,.18);border:2px solid var(--paper);border-radius:3px;box-sizing:border-box}#h-gas[hidden]{display:none}
 #h-gas i{display:block;height:100%;background:var(--good)}#h-gas.pouca i{background:var(--bad)}#h-gas.pouca{border-color:var(--bad)}

@@ -79,7 +79,21 @@ function passeio(A, W, ligado) {
   run.car.x = 0; run.car.y = -6000; A.resetCar(run, 0); run.gas.v = 0.001;
   for (let i = 0; i < 120 * 60 && run.gas.v < 0.4; i++) { inp.steer = 0; inp.thr = 1; inp.brk = 0; A.stepRun(run, inp, null); }
   confere(run.gas.v >= 0.4 && M.postos.some(p => Math.hypot(p.x - run.car.x, p.y - run.car.y) < 60), 'sem gasolina, o guincho não levou o carro ao posto');
-  return M.postos.length + ' postos com rota, abasteceu em ' + t.toFixed(0) + ' s, guincho ok';
+  // o mapa grande: todo destino tem rota, e o robô chega a um deles no meio do trânsito
+  confere(M.destinos.length >= 10, 'só ' + M.destinos.length + ' destinos: algum nome de DESTINOS mudou em lugares');
+  for (const d of M.destinos) ligado('"' + d.nome + '"', d);
+  run.gas.v = 1; run.destino = M.destinos.slice().sort((a, b) => Math.hypot(a.x - run.car.x, a.y - run.car.y) - Math.hypot(b.x - run.car.x, b.y - run.car.y))[1]; run.gpsT = 0; const nome = run.destino.nome;
+  confere(anda(() => !run.destino, 300), 'o robô não chegou ao destino "' + nome + '" em 5 minutos');
+  // o trânsito flui: em um minuto parado, quase todos os carros estão andando e dentro da rua
+  const r2 = A.makeRun(W, 'kestrel', 0, 'bot'), zero = { steer: 0, thr: 0, brk: 0, hb: false }, S = {}; let n = 0, parados = 0, fora = 0;
+  for (let i = 0; i < 120 * 60; i++) { A.stepRun(r2, zero, null); if (i > 1200 && i % 60 === 0) for (const c of r2.transito.carros) if (c.vivo) { n++; if (c.v < 2) parados++; if (!A.surfaceAt(W, c.x, c.y, 0, S).on) fora++; } }
+  confere(n > 800, 'quase não há trânsito perto da largada'); confere(parados < n * 0.25 && fora < n * 0.03, 'o trânsito travou ou saiu da rua: ' + (parados / n * 100).toFixed(0) + '% parados, ' + (fora / n * 100).toFixed(0) + '% fora');
+  // derrubar alguém chama a ronda, e quem para leva só a bronca
+  const g = r2.transito.gente.find(q => q.vivo && q.est === 'anda'), c = r2.car, msgs = [], fx = new Proxy({ msg: (m) => msgs.push(m), quadro: (o) => o.botoes[0][1]() }, { get: (o, k) => o[k] || (() => { }) });
+  c.x = g.x - 10; c.y = g.y; c.a = 0; c.vx = 120; c.vy = 0;
+  for (let i = 0; i < 120 * 90 && !msgs.includes('Levou uma bronca'); i++) A.stepRun(r2, zero, fx);
+  confere(r2.transito.atropelos && msgs.includes('Levou uma bronca'), 'derrubar um pedestre não trouxe a ronda: ' + msgs.join(', '));
+  return M.postos.length + ' postos e ' + M.destinos.length + ' destinos com rota, abasteceu em ' + t.toFixed(0) + ' s, guincho ok, chegou a ' + nome + ', trânsito com ' + (parados / n * 100).toFixed(0) + '% parados, ronda ok';
 }
 // robô do mapa aberto: segue o caminho do GPS com a física do jogador, freia nas esquinas, para no posto
 // e nos círculos das cartas, e dá ré quando encosta em alguma coisa

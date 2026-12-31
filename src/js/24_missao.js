@@ -62,12 +62,12 @@ function geoNomeRua(g, x, y) {
 
 // ---------- grafo das ruas: um nó em cada ponto das ruas do mapa; ruas que se cruzam dividem o nó ----------
 function fazGrafo(g) {
-  const id = new Map(), G = { x: [], y: [], adj: [] };
+  const id = new Map(), G = { x: [], y: [], adj: [], trechos: [] };
   const no = (p, q) => { const k = p[0] + ',' + p[1]; let i = id.get(k); if (i === undefined) { i = G.x.length; id.set(k, i); G.x.push(q[0]); G.y.push(q[1]); G.adj.push([]); } return i; };
   g.def.ruas.forEach((r, ri) => {
     if (r.ped) return;
     const w = g.ruas[ri]; let a = -1;
-    r.pts.forEach((p, k) => { const b = no(p, w.pts[k]); if (a >= 0 && a !== b) { const L = Math.hypot(G.x[a] - G.x[b], G.y[a] - G.y[b]); G.adj[a].push(b, L); G.adj[b].push(a, L); } a = b; });
+    r.pts.forEach((p, k) => { const b = no(p, w.pts[k]); if (a >= 0 && a !== b) { const L = Math.hypot(G.x[a] - G.x[b], G.y[a] - G.y[b]); G.adj[a].push(b, L); G.adj[b].push(a, L); G.trechos.push([a, b, ri]); } a = b; });
   });
   // só valem os nós ligados à largada: pedaços soltos do mapa não entram em caminho nenhum
   const n = G.x.length; G.ok = new Uint8Array(n); G.d = new Float64Array(n); G.ant = new Int32Array(n);
@@ -93,22 +93,26 @@ function trechoPerto(G, x, y) {
 // caminho mais curto pelas ruas de um ponto a outro, em pontos [x, y, x, y, ...].
 // Os dois pontos entram pelo trecho de rua em que estão, e não pelo nó mais próximo, que pode
 // ficar em outra rua. A busca (Dijkstra) parte do destino e cobre o grafo inteiro.
-function caminhoPts(G, x0, y0, x1, y1) {
+// Com G.veda (Cidade aberta) respeita a mão das ruas; se assim não houver caminho, vale qualquer sentido.
+function caminhoPts(G, x0, y0, x1, y1, livre) {
+  const veda = !livre && G.veda;
   const d = G.d, ant = G.ant, hd = [], hn = [], out = [x0, y0];
   const poe = (v, nd, de) => { if (nd >= d[v]) return; d[v] = nd; ant[v] = de; let i = hn.length; hd.push(nd); hn.push(v); while (i > 0) { const p = (i - 1) >> 1; if (hd[p] <= nd) break; hd[i] = hd[p]; hn[i] = hn[p]; i = p; } hd[i] = nd; hn[i] = v; };
   d.fill(1e18);
   const e1 = trechoPerto(G, x1, y1), e0 = trechoPerto(G, x0, y0);
-  for (const v of [G.ea[e1], G.eb[e1]]) poe(v, Math.hypot(G.x[v] - x1, G.y[v] - y1), -1);
+  for (const v of [G.ea[e1], G.eb[e1]]) if (!veda || !veda(v, v === G.ea[e1] ? G.eb[e1] : G.ea[e1])) poe(v, Math.hypot(G.x[v] - x1, G.y[v] - y1), -1);
   while (hn.length) {
     const du = hd[0], u = hn[0], ld = hd.pop(), ln = hn.pop(); // tira o menor e desce o último
     if (hn.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= hn.length) break; if (c + 1 < hn.length && hd[c + 1] < hd[c]) c++; if (hd[c] >= ld) break; hd[i] = hd[c]; hn[i] = hn[c]; i = c; } hd[i] = ld; hn[i] = ln; }
     if (du > d[u]) continue;
     const l = G.adj[u];
-    for (let k = 0; k < l.length; k += 2) poe(l[k], du + l[k + 1], u);
+    for (let k = 0; k < l.length; k += 2) if (!veda || !veda(l[k], u)) poe(l[k], du + l[k + 1], u);
   }
   if (e0 !== e1) { // no mesmo trecho o caminho é a linha reta
     const a = G.ea[e0], b = G.eb[e0];
-    let u = Math.hypot(G.x[a] - x0, G.y[a] - y0) + d[a] <= Math.hypot(G.x[b] - x0, G.y[b] - y0) + d[b] ? a : b;
+    const custo = (v, w) => veda && veda(w, v) ? 1e18 : Math.hypot(G.x[v] - x0, G.y[v] - y0) + d[v], ka = custo(a, b), kb = custo(b, a);
+    if (veda && Math.min(ka, kb) >= 1e18) return caminhoPts(G, x0, y0, x1, y1, true);
+    let u = ka <= kb ? a : b;
     for (; u >= 0; u = ant[u]) out.push(G.x[u], G.y[u]);
   }
   out.push(x1, y1);
@@ -175,7 +179,11 @@ const perseguido = (run) => run.viaturas.find(n => n.estado === 'atras');
 
 // regras da missão, uma vez por passo da física
 function stepMissao(run, fx) {
-  if (run.W.stage.passeio) { stepPasseio(run, fx); return passaRua(run, fx); }
+  if (run.W.stage.passeio) {
+    stepPasseio(run, fx); stepTransito(run, fx);
+    for (const n of run.viaturas) if (n.estado === 'atras' || n.estado === 'volta') stepViatura(run, n, fx);
+    return passaRua(run, fx);
+  }
   const car = run.car, W = run.W, M = W.missao, ms = run.ms, dt = DT, alvo = run.alvo;
   if (car.speed > run.topSpeed) run.topSpeed = car.speed;
   run.falta = Math.hypot(alvo.x - car.x, alvo.y - car.y);
@@ -250,6 +258,12 @@ function stepBatidas(run, fx) {
   ms.batidas += novas;
   if (ms.batidas <= (ms.rondas ? BLITZ.batidasDepois : BLITZ.batidas)) { if (fx && !ms.rondas) fx.msg('Batida ' + ms.batidas + ' de ' + BLITZ.batidas); return; }
   ms.rondas++;
+  chamaRonda(run, n);
+  if (fx) fx.msg('Bateu demais: ' + n.nome + ' vem aí');
+}
+// a viatura aparece numa rua perto, de preferência atrás do jogador
+function chamaRonda(run, n) {
+  const car = run.car;
   const G = run.W.missao.grafo, ca = Math.cos(car.a), sa = Math.sin(car.a);
   let m = -1, mp = 1e18;
   for (let i = 0; i < G.x.length; i++) {
@@ -259,7 +273,6 @@ function stepBatidas(run, fx) {
   }
   n.casa = { x: G.x[m], y: G.y[m], a: Math.atan2(car.y - G.y[m], car.x - G.x[m]) };
   paraCarro(n.car, n.casa.x, n.casa.y, n.casa.a); soltaViatura(n);
-  if (fx) fx.msg('Bateu demais: ' + n.nome + ' vem aí');
 }
 function soltaViatura(n) { n.estado = 'atras'; n.rota = []; n.rotaT = 0; n.longeT = 0; n.pertoT = 0; n.espera = 0; n.perguntou = false; n.sirene = false; }
 // a perseguição acabou sem prisão (parou, levou a bronca ou despistou): a viatura vai embora
@@ -277,7 +290,7 @@ function stepViatura(run, n, fx) {
   let ax = tx, ay = ty;
   if (dist > 300) {
     n.rotaT -= dt;
-    if (n.rotaT <= 0 || !n.rota.length) { n.rotaT = 0.6; n.rota = caminhoPts(G, c.x, c.y, tx, ty); n.rota.splice(0, 2); }
+    if (n.rotaT <= 0 || !n.rota.length) { n.rotaT = 0.6; n.rota = caminhoPts(G, c.x, c.y, tx, ty, true); n.rota.splice(0, 2); }
     while (n.rota.length > 2 && Math.hypot(n.rota[0] - c.x, n.rota[1] - c.y) < 55) n.rota.splice(0, 2);
     ax = n.rota[0]; ay = n.rota[1];
   } else n.rota.length = 0;
@@ -303,9 +316,9 @@ function stepViatura(run, n, fx) {
     if (d < 110) n.pertoT += dt;
     if (n.pertoT > 0.7 || d < 17) {
       n.perguntou = true;
-      const posto = n.motivo === 'posto', multa = () => { car.vx = car.vy = car.w = 0; run.penalty += BLITZ.multa; fimDaFuga(run, n); if (fx) fx.msg('Bronca: +' + BLITZ.multa + ' s'); };
-      abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: posto ? 'Você passou da barreira' : 'Você está batendo em tudo',
-        texto: (posto ? 'Era para parar no posto e esperar a liberação.' : 'Já foram mais de ' + (run.ms.rondas > 1 ? BLITZ.batidasDepois : BLITZ.batidas) + ' batidas.') + ' Vai parar? Se não parar, eu ligo a sirene e vou atrás. Se eu encostar, acabou.',
+      const posto = n.motivo === 'posto', passeio = n.motivo === 'atropelo', multa = () => { car.vx = car.vy = car.w = 0; run.penalty += BLITZ.multa; fimDaFuga(run, n); if (fx) fx.msg(passeio ? 'Levou uma bronca' : 'Bronca: +' + BLITZ.multa + ' s'); };
+      abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: passeio ? 'Você derrubou uma pessoa' : posto ? 'Você passou da barreira' : 'Você está batendo em tudo',
+        texto: (passeio ? 'Foi só um susto, ela já levantou. Mas pedestre tem a preferência.' : posto ? 'Era para parar no posto e esperar a liberação.' : 'Já foram mais de ' + (run.ms.rondas > 1 ? BLITZ.batidasDepois : BLITZ.batidas) + ' batidas.') + ' Vai parar? Se não parar, eu ligo a sirene e vou atrás. Se eu encostar, acabou.',
         botoes: [['Sim, vou parar', multa], ['Não', () => { n.sirene = true; n.espera = 2; }]] });
     }
     return;
@@ -322,6 +335,7 @@ function prisao(run, n, fx) {
   ms.dentro = false; ms.parado = 0; ms.batidas = 0; ms.hits0 = run.hits; ms.gpsT = 0; ms.falta0 = 0;
   const r = geoRuaPerto(run.W.geo, de.x, de.y);
   paraCarro(run.car, r.x, r.y, r.a); run.prisoes = (run.prisoes || 0) + 1;
+  if (run.W.stage.passeio) return abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: 'Você foi preso', texto: 'A viatura encostou. Você volta para onde o passeio começou.', botoes: [['Voltar a passear', () => { }]] });
   if (run.W.stage.correio) run.car.a = abrePrazo(run, r.x, r.y); // a mesma carta, com o prazo inteiro de novo e já virado para o caminho
   abreQuadro(fx, { retrato: n.quem, selo: n.nome, titulo: 'Você foi preso', texto: 'A viatura encostou e o carro não sai mais do lugar. ' + (run.W.stage.correio ? 'Você volta para onde pegou esta carta' + (ms.atrasada ? '.' : ', com o prazo inteiro de novo.') : 'Você volta para ' + (ms.k > 0 ? de.nome : 'a largada') + ' e recomeça este objetivo: ' + run.alvo.nome + '.'), botoes: [['Recomeçar o objetivo', () => { }]] });
 }

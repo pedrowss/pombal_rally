@@ -56,6 +56,7 @@ src/
   js/27_vida.js      lugares com placa, árvores em flor, pombos, pipas, bandeirinhas e trem (usado pela br5)
   js/28_ruas.js      o mesmo enfeite do 27 nas fases br1 a br4, sem mudar nenhum obstáculo
   js/26_passeio.js   Cidade aberta: andar sem missão, com gasolina e postos
+  js/29_transito.js  Cidade aberta: carros, ônibus e pedestres
   js/25_seta.js      seta de direção da fase aberta: lê o caminho do GPS e diz para que lado virar
   js/21_scripts.js   STAGE_SCRIPTS: o "roteiro" de cada especial (retas, curvas, larguras)
   js/22_countries.js COUNTRIES, STAGES, RIVALS, pontuação, horário do dia/clima
@@ -134,11 +135,13 @@ Corrida comum, a primeira da lista `stages` do Brasil: por isso é a SS1, a do b
 
 ## Cidade aberta (`br6`)
 
-O mapa do Bangu livre só para andar: sem missão, contagem, relógio, polícia nem ranking. É o lugar para testar ideias antes de levar para as outras fases.
+O mapa do Bangu livre só para andar: sem missão, contagem, relógio nem ranking. É o lugar para testar ideias antes de levar para as outras fases.
 
 - `passeio: true`, em `22_countries.js`, liga as regras de `26_passeio.js`. `21_geo_br6.js` usa as listas da `br3`, sem copiar.
 - A fase nunca chega a `done`, então nada dela vai para o save nem para o ranking.
 - **Gasolina** (`set.gas`): os números estão em `GAS`. Os postos são os lugares do mapa com `tipo: "posto"`. Na reserva, `run.alvo` e `run.gps` apontam para o mais perto. Frear dentro do círculo enche o tanque; vazio e parado, o guincho leva ao posto.
+- **Mapa grande** (`abreMapa`, em `70_ui.js`): abre na largada e ao tocar no mapa do canto (ou tecla M), com o jogo pausado. Os pontos importantes estão em `DESTINOS`; tocar em qualquer rua também serve. O escolhido vira `run.destino`, que o GPS e a seta seguem.
+- **Trânsito e pedestres** (`29_transito.js`, `set.transito` e `set.gente`): só existem perto do jogador e nascem fora da tela. As quantidades e velocidades estão em `TRANS`. A mão das ruas vem de `21_geo_maos.js`, gerado por `python3 -I tools/maos.py`; rode de novo se as ruas da `br3` mudarem. Derrubar alguém chama a mesma ronda das batidas.
 - A gasolina só vale aqui, porque mudaria os tempos das corridas. O velocímetro (`set.vel`) pode ser desligado em todas as fases.
 
 ## Correio do Pombal (`br4`)
